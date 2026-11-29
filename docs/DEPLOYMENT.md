@@ -221,9 +221,12 @@ through the boundary instead:
    rather than creating a second row.
 3. Sign in with `andrewmartin@catcus.com` / `Password@12` if `SEED_DEMO` was set.
 4. Sign out, then open `/dashboard` directly: it must redirect to `/login`.
-5. In the browser devtools, confirm the `catcus_session` cookie is `HttpOnly`
-   and `Secure`, and that its value is a JWT.
-6. Tamper with the cookie value and reload `/dashboard`: it must redirect to
+5. In browser devtools, confirm both `catcus_session` and `catcus_refresh`
+   cookies are `HttpOnly` and `Secure`. The access cookie contains a JWT; the
+   refresh cookie contains an opaque token.
+6. Wait for the access token to expire or replace its cookie with an invalid
+   value, then reload `/dashboard`: the refresh token should rotate and the
+   dashboard should still load. Tampering with both cookies must redirect to
    `/login`.
 
 A dashboard check hits `/auth/me` on every render, so a valid cookie whose token

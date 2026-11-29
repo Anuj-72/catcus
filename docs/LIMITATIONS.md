@@ -23,13 +23,13 @@ Future work.
 
 ## Token lifecycle
 
-- `revoked_tokens` rows are never pruned. Each logout adds one row; the table
-  grows until a Phase 4 cleanup job is added.
-- No refresh tokens or sliding sessions. Tokens last 1 hour, or 30 days with
-  Remember Me, then the user signs in again.
+- `revoked_tokens` and consumed/expired `refresh_tokens` rows are never pruned.
+  They grow until a cleanup job is added.
+- Refresh rotation has a fixed absolute lifetime: 7 days by default or 30 days
+  with Remember Me. Active use does not extend that lifetime.
 - The route proxy verifies signature, issuer, audience and expiry only.
-  Revocation is enforced by the dashboard's `/auth/me` call and by every
-  protected API request, not by the proxy.
+  Access-token revocation is enforced by the dashboard's `/auth/me` call and by
+  every protected API request, not by the proxy.
 - If FastAPI is unreachable, the dashboard falls back to the locally verified
   unexpired token because revocation cannot be checked. Deactivation is also
   not visible until the API returns.

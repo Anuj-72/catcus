@@ -1,11 +1,18 @@
 import { cookies } from "next/headers";
 import {
+  REFRESH_COOKIE,
   SESSION_COOKIE,
+  authCookieOptions,
   verifySessionToken,
   type SessionUser,
 } from "./jwt";
 
-export { SESSION_COOKIE, verifySessionToken, type SessionUser };
+export {
+  REFRESH_COOKIE,
+  SESSION_COOKIE,
+  verifySessionToken,
+  type SessionUser,
+};
 
 /**
  * Store the backend token unchanged. Server Actions only.
@@ -13,20 +20,30 @@ export { SESSION_COOKIE, verifySessionToken, type SessionUser };
  */
 export async function createSession(
   token: string,
-  maxAgeSeconds: number,
+  accessMaxAgeSeconds: number,
+  refreshToken: string,
+  refreshMaxAgeSeconds: number,
 ): Promise<void> {
-  (await cookies()).set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: maxAgeSeconds,
-  });
+  const cookieStore = await cookies();
+  cookieStore.set(
+    SESSION_COOKIE,
+    token,
+    authCookieOptions(accessMaxAgeSeconds),
+  );
+  cookieStore.set(
+    REFRESH_COOKIE,
+    refreshToken,
+    authCookieOptions(refreshMaxAgeSeconds),
+  );
 }
 
 /** Raw cookie value. Unverified: only pass it to the backend or after the proxy. */
 export async function readSessionToken(): Promise<string | null> {
   return (await cookies()).get(SESSION_COOKIE)?.value ?? null;
+}
+
+export async function readRefreshToken(): Promise<string | null> {
+  return (await cookies()).get(REFRESH_COOKIE)?.value ?? null;
 }
 
 export async function readSession(): Promise<SessionUser | null> {
@@ -37,5 +54,7 @@ export async function readSession(): Promise<SessionUser | null> {
 
 /** Server Actions and Route Handlers only; Server Components cannot mutate cookies. */
 export async function destroySession(): Promise<void> {
-  (await cookies()).delete(SESSION_COOKIE);
+  const cookieStore = await cookies();
+  cookieStore.delete(SESSION_COOKIE);
+  cookieStore.delete(REFRESH_COOKIE);
 }

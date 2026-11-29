@@ -32,9 +32,9 @@ npm run check:responsive   # no scrollbars across six viewports
 ```
 
 Signup and login run through Next.js Server Actions to FastAPI; accounts live in
-PostgreSQL. FastAPI issues the JWT stored in the HttpOnly session cookie, the
-dashboard verifies it against `/auth/me`, and logout revokes it. The browser
-never calls the API directly. Vercel runs both services in one project with
+PostgreSQL. FastAPI issues short-lived access JWTs and rotating refresh tokens;
+Next.js stores them in separate HttpOnly cookies, and logout revokes the session.
+The browser never calls the API directly. Vercel runs both services in one project with
 FastAPI on a private binding and Neon for the database; see
 [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). This is still a prototype, and the
 known gaps are listed in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md). The

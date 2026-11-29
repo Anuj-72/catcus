@@ -46,6 +46,7 @@ src/
     ui/                     TextField, Checkbox, PrimaryButton, SocialButton
     dashboard/              Sidebar, HeaderBar, WelcomeBanner, AccountCard, LogoutButton
   lib/auth/                 jwt.ts, session.ts, backend.ts, actions.ts, validation.ts, user.ts
+  app/api/auth/refresh/     refresh-token Route Handler
   proxy.ts                  route protection (Next 16 proxy, verifies the JWT)
 scripts/                    visual / geometry / functional checks
 public/assets/              the eight SVGs, copied unchanged from design-assets/
@@ -109,10 +110,11 @@ Border widths are the exception: the 1.167 Figma px input border uses
 ## Auth flow
 
 - `lib/auth/actions.ts` — `loginAction`, `signupAction`, `logoutAction` (`"use server"`), used through `useActionState`. Failure returns `{ error, ...values }` so the typed email survives; a wrong password and an unknown email return the same message.
-- `lib/auth/backend.ts` — server-only FastAPI client. It calls `/auth/register`, `/auth/login`, `/auth/me` and `/auth/logout` with a 5-second timeout and maps `409`/`401`/unreachable responses to form messages. The browser never sees the backend URL.
+- `lib/auth/backend.ts` — server-only FastAPI client. It calls `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/me` and `/auth/logout` with a 15-second timeout and maps `409`/`401`/unreachable responses to form messages. The browser never sees the backend URL.
 - `lib/auth/jwt.ts` — verifies the backend token with `jose`: HS256 signature, issuer, audience and expiry. There is no frontend signing.
-- `lib/auth/session.ts` — stores the backend token unchanged in `catcus_session`: `httpOnly`, `sameSite: lax`, `secure` in production, `maxAge` from the backend `expires_in` (1 hour by default, 30 days with "Remember Me").
-- `src/proxy.ts` — redirects unauthenticated `/dashboard/*` to `/login` and signed-in users away from `/login` and `/signup`; the dashboard calls `/auth/me` server-side on every render.
+- `lib/auth/session.ts` — stores the access JWT in `catcus_session` and the opaque refresh token in `catcus_refresh`; both are `httpOnly`, `sameSite: lax`, and `secure` in production. Access tokens last 1 hour; refresh tokens last 7 days by default or 30 days with "Remember Me".
+- `src/proxy.ts` — redirects unauthenticated `/dashboard/*` to `/login`, sends signed-in users away from `/login` and `/signup`, and routes expired sessions to the refresh handler without doing backend I/O in Proxy.
+- `app/api/auth/refresh/route.ts` — rotates refresh tokens through FastAPI, writes replacement HttpOnly cookies, and redirects back to the requested dashboard path. Refresh credentials never enter browser JavaScript or `sessionStorage`.
 - The dashboard redirects to `/api/auth/clear-session`, which deletes the cookie and returns to `/login`, when the backend rejects the token. If the backend is unreachable, the dashboard keeps the locally verified session instead of signing everyone out; revocation cannot be checked until the API is back.
 
 ## Checks
@@ -122,7 +124,7 @@ default to `BASE_URL=http://localhost:3100`; override it if your port differs.
 
 ```bash
 BASE_URL=http://localhost:3000 npm run check:geometry     # 52 box/style assertions, +-0.5 px
-BASE_URL=http://localhost:3000 npm run check:functional   # 25 auth/route/cookie/token checks
+BASE_URL=http://localhost:3000 npm run check:functional   # auth/route/cookie/token checks
 BASE_URL=http://localhost:3000 npm run check:visual       # 2880x1800 screenshots + pixelmatch
 BASE_URL=http://localhost:3000 npm run check:responsive   # no scrollbars at 6 viewport sizes
 ```

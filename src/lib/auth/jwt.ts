@@ -6,6 +6,17 @@ import { jwtVerify } from "jose";
  */
 
 export const SESSION_COOKIE = "catcus_session";
+export const REFRESH_COOKIE = "catcus_refresh";
+
+export function authCookieOptions(maxAge: number) {
+  return {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge,
+  };
+}
 
 export type SessionUser = {
   id: string;

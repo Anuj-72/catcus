@@ -45,7 +45,7 @@ def migrated_database() -> None:
 @pytest.fixture(autouse=True)
 def clean_users(migrated_database: None) -> None:
     with SessionLocal() as db:
-        db.execute(text("TRUNCATE TABLE revoked_tokens, users"))
+        db.execute(text("TRUNCATE TABLE refresh_tokens, revoked_tokens, users"))
         db.commit()
     yield
 

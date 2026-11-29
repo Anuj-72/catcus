@@ -5,9 +5,16 @@ import {
   BackendError,
   authenticateUser,
   logout as revokeToken,
+  refreshSession as renewSession,
   registerUser,
 } from "./backend";
-import { createSession, destroySession, readSessionToken } from "./session";
+import {
+  createSession,
+  destroySession,
+  readRefreshToken,
+  readSessionToken,
+  verifySessionToken,
+} from "./session";
 import { validateSignup } from "./validation";
 
 /**
@@ -61,12 +68,17 @@ export async function loginAction(
   }
 
   try {
-    const { token, expiresIn } = await authenticateUser({
+    const {
+      token,
+      expiresIn,
+      refreshToken,
+      refreshExpiresIn,
+    } = await authenticateUser({
       email,
       password,
       remember,
     });
-    await createSession(token, expiresIn);
+    await createSession(token, expiresIn, refreshToken, refreshExpiresIn);
   } catch (error) {
     return { error: loginError(error), email };
   }
@@ -97,12 +109,17 @@ export async function signupAction(
   if (validationError) return { error: validationError, ...values };
 
   try {
-    const { token, expiresIn } = await registerUser({
+    const {
+      token,
+      expiresIn,
+      refreshToken,
+      refreshExpiresIn,
+    } = await registerUser({
       full_name: `${firstName} ${lastName}`,
       email,
       password,
     });
-    await createSession(token, expiresIn);
+    await createSession(token, expiresIn, refreshToken, refreshExpiresIn);
   } catch (error) {
     return { error: signupError(error), ...values };
   }
@@ -113,9 +130,15 @@ export async function signupAction(
 
 export async function logoutAction(): Promise<void> {
   const token = await readSessionToken();
-  if (token) {
+  const refreshToken = await readRefreshToken();
+  if (token || refreshToken) {
     try {
-      await revokeToken(token);
+      if (refreshToken && (!token || !(await verifySessionToken(token)))) {
+        const refreshed = await renewSession(refreshToken, token ?? undefined);
+        await revokeToken(refreshed.token, refreshed.refreshToken);
+      } else {
+        await revokeToken(token ?? undefined, refreshToken ?? undefined);
+      }
     } catch (error) {
       // Never block sign-out on revocation; the cookie is cleared regardless.
       console.error("auth: token revocation failed", error);

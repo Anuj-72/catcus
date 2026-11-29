@@ -18,6 +18,8 @@ export type BackendUser = {
 export type AuthResult = {
   token: string;
   expiresIn: number;
+  refreshToken: string;
+  refreshExpiresIn: number;
   user: BackendUser;
 };
 
@@ -128,13 +130,20 @@ function parseAuthResponse(value: unknown): AuthResult {
     record.token_type !== "bearer" ||
     typeof record.expires_in !== "number" ||
     !Number.isFinite(record.expires_in) ||
-    record.expires_in <= 0
+    record.expires_in <= 0 ||
+    typeof record.refresh_token !== "string" ||
+    !record.refresh_token ||
+    typeof record.refresh_expires_in !== "number" ||
+    !Number.isFinite(record.refresh_expires_in) ||
+    record.refresh_expires_in <= 0
   ) {
     throw new BackendError("invalid_response");
   }
   return {
     token: record.access_token,
     expiresIn: record.expires_in,
+    refreshToken: record.refresh_token,
+    refreshExpiresIn: record.refresh_expires_in,
     user: parseUser(record.user),
   };
 }
@@ -169,9 +178,26 @@ export async function getCurrentUser(token: string): Promise<BackendUser> {
   );
 }
 
-export async function logout(token: string): Promise<void> {
+export async function refreshSession(
+  refreshToken: string,
+  accessToken?: string,
+): Promise<AuthResult> {
+  return parseAuthResponse(
+    await request("/auth/refresh", {
+      method: "POST",
+      body: { refresh_token: refreshToken, access_token: accessToken },
+      unauthorized: "invalid_token",
+    }),
+  );
+}
+
+export async function logout(
+  token?: string,
+  refreshToken?: string,
+): Promise<void> {
   await request("/auth/logout", {
     method: "POST",
+    body: refreshToken ? { refresh_token: refreshToken } : {},
     token,
     unauthorized: "invalid_token",
   });

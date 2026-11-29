@@ -2,7 +2,7 @@
 
 FastAPI is the private auth backend, backed by PostgreSQL through a pooled SQLAlchemy engine.
 Next.js Server Actions are the browser-facing BFF: signup and login call this API, then store the
-backend-issued JWT in the HttpOnly `catcus_session` cookie.
+backend-issued access JWT and opaque refresh token in separate HttpOnly cookies.
 
 ## Run it
 
@@ -49,8 +49,9 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 The API listens on loopback only. The browser never calls it: `src/lib/auth/backend.ts` is a
 server-only client used by the Server Actions. `BACKEND_URL` selects the API base URL
 (`http://127.0.0.1:8000` by default). FastAPI issues the JWT stored in the HttpOnly
-`catcus_session` cookie, validates the same token on protected endpoints, and records revoked
-`jti` values in PostgreSQL.
+`catcus_session` cookie and opaque `catcus_refresh` cookie. FastAPI validates access tokens on
+protected endpoints, stores only refresh-token hashes in PostgreSQL, rotates refresh tokens once
+used, and revokes refresh-token families on reuse or logout.
 
 ## API
 
@@ -59,19 +60,22 @@ server-only client used by the Server Actions. `BACKEND_URL` selects the API bas
 | `GET` | `/health` | `200 {"status":"ok"}`, or `503` when PostgreSQL is unreachable |
 | `POST` | `/auth/register` | `201` auth response; `409 {"detail":"email_taken"}` for a duplicate |
 | `POST` | `/auth/login` | `200` auth response; `401 {"detail":"invalid_credentials"}` |
+| `POST` | `/auth/refresh` | `200` rotated access/refresh tokens; `401 {"detail":"invalid_token"}` |
 | `GET` | `/auth/me` | `200` current user with a bearer token; `401 {"detail":"invalid_token"}` |
-| `POST` | `/auth/logout` | `204` and the bearer token's `jti` is revoked; `401` otherwise |
+| `POST` | `/auth/logout` | `204` revokes the access token and/or refresh-token family; `401` without a valid credential |
 
 Registration accepts `full_name`, `email` and `password` (8–128 characters), stores the email
 lower-case and hashes the password with Argon2id through `pwdlib`. Login checks the Argon2id hash and
-rejects inactive accounts with the same `invalid_credentials` response. Both endpoints issue a
-token and return:
+rejects inactive accounts with the same `invalid_credentials` response. Both endpoints issue
+access and refresh tokens and return:
 
 ```json
 {
   "access_token": "<jwt>",
+  "refresh_token": "<opaque random token>",
   "token_type": "bearer",
   "expires_in": 3600,
+  "refresh_expires_in": 604800,
   "user": {
     "id": "<uuid>",
     "email": "user@example.com",
@@ -81,12 +85,13 @@ token and return:
 }
 ```
 
-Registration always uses the 1-hour lifetime. Login accepts `remember: true` for the 30-day
-lifetime. Tokens are `HS256`, issuer `catcus-api`, audience `catcus-web`, with `sub` (user UUID),
-`email`, `name`, `jti`, `iat` and `exp` claims. Protected routes decode the token, reject a
-revoked `jti`, and reject missing, inactive or deleted users as `invalid_token`. `/auth/logout`
-inserts the `jti` into `revoked_tokens`; a revoked token then fails both `/auth/me` and a second
-logout.
+The access JWT always lasts 1 hour. Registration and ordinary login issue a refresh token valid
+for 7 days; login accepts `remember: true` for a 30-day refresh lifetime. Refresh tokens are
+rotated on use without extending the original session expiry. Only their SHA-256 hashes are stored.
+Reusing a rotated token revokes its entire token family. Access JWTs are `HS256`, issuer
+`catcus-api`, audience `catcus-web`, with `sub` (user UUID), `email`, `name`, `jti`, `iat` and `exp`
+claims. Protected routes reject revoked `jti` values and missing, inactive or deleted users as
+`invalid_token`. Logout revokes the access token and refresh-token family.
 
 JWT settings, all overridable from `backend/.env`:
 
@@ -97,7 +102,8 @@ JWT settings, all overridable from `backend/.env`:
 | `JWT_ISSUER` | `catcus-api` | Validated on decode |
 | `JWT_AUDIENCE` | `catcus-web` | Validated on decode |
 | `ACCESS_TOKEN_TTL` | `3600` | Seconds |
-| `REMEMBER_TOKEN_TTL` | `2592000` | Seconds (30 days) |
+| `REFRESH_TOKEN_TTL` | `604800` | Seconds (7 days) |
+| `REMEMBER_TOKEN_TTL` | `2592000` | Seconds (30 days, refresh lifetime) |
 
 ## Database
 
@@ -110,7 +116,9 @@ JWT settings, all overridable from `backend/.env`:
 - `users` columns use `text`; length limits live in Pydantic, not `varchar(n)`.
 - `revoked_tokens` (migration `0002_revoked_tokens`) stores `jti` (UUID primary key), `user_id`
   (FK to `users`, `ON DELETE CASCADE`), `expires_at` and `revoked_at`, with an index on
-  `expires_at` for later pruning. Active sessions stay stateless.
+  `expires_at` for later pruning.
+- `refresh_tokens` (migration `0003_refresh_tokens`) stores only a token hash, family ID, user ID,
+  expiry, and consumed/revoked timestamps. Refresh records remain until a cleanup job is added.
 
 ## Connection pool
 
@@ -155,7 +163,8 @@ pytest -q
 ```
 
 Tests use `TEST_DATABASE_URL` (the `catcus_test` database), run Alembic once, and truncate
-`revoked_tokens` and `users` between tests. They cover registration, case-insensitive duplicates,
+`refresh_tokens`, `revoked_tokens` and `users` between tests. They cover registration, token
+rotation and replay rejection, case-insensitive duplicates,
 Argon2id hashes, login success and failure, inactive users, `/health`, token claims and lifetimes,
 `/auth/me`, every invalid-token case (missing, malformed, tampered, expired, wrong issuer,
 wrong audience, missing claim, inactive or deleted user) and logout revocation. The pool test opens

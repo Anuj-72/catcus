@@ -41,12 +41,40 @@ record("dashboard shows the new user's name", dashText.includes("Rosa Vega"));
 record("dashboard shows the new user's email", dashText.includes(newEmail));
 record("avatar initials are derived (RV)", badges > 0);
 
-const signupCookie = (await context.cookies()).find((c) => c.name === "catcus_session");
-const signupToken = signupCookie?.value ?? "";
+let signupCookie = (await context.cookies()).find((c) => c.name === "catcus_session");
+let signupToken = signupCookie?.value ?? "";
+const signupRefreshCookie = (await context.cookies()).find((c) => c.name === "catcus_refresh");
 record(
   "session cookie contains a backend JWT",
   signupToken.split(".").length === 3,
 );
+record(
+  "refresh token is stored in its own HttpOnly cookie",
+  !!signupRefreshCookie?.value && signupRefreshCookie.httpOnly,
+);
+record(
+  "auth tokens are absent from sessionStorage",
+  await page.evaluate(() => sessionStorage.length === 0),
+);
+
+/* Force an invalid access cookie to verify the proxy can rotate the refresh
+   token and retry the protected navigation. */
+const oldRefreshToken = signupRefreshCookie?.value;
+await context.addCookies([
+  {
+    name: "catcus_session",
+    value: "invalid.access.token",
+    domain: "localhost",
+    path: "/",
+  },
+]);
+await page.goto(`${BASE}/dashboard`);
+await settle();
+signupCookie = (await context.cookies()).find((c) => c.name === "catcus_session");
+const rotatedRefreshCookie = (await context.cookies()).find((c) => c.name === "catcus_refresh");
+signupToken = signupCookie?.value ?? "";
+record("expired access session is refreshed before dashboard render", page.url().endsWith("/dashboard"));
+record("proxy rotation replaces the refresh token", !!rotatedRefreshCookie?.value && rotatedRefreshCookie.value !== oldRefreshToken);
 
 /* 2. Logout clears the session, revokes the token, and /dashboard is protected. */
 await page.click('form button[type="submit"]');
@@ -121,11 +149,15 @@ await page.goto(`${BASE}/signup`);
 await page.waitForURL("**/dashboard");
 record("signed-in /signup redirects to /dashboard", page.url().endsWith("/dashboard"));
 
-/* 6. Cookie lifetime: 1 hour by default, 30 days with Remember Me. */
+/* 6. Access cookies last 1 hour; refresh cookies last 7 or 30 days. */
 const hourCookie = (await context.cookies()).find((c) => c.name === "catcus_session");
 const hourDays = (hourCookie.expires * 1000 - Date.now()) / 86_400_000;
 record("default session cookie lasts ~1 hour", hourDays > 0.035 && hourDays < 0.05, `${(hourDays * 24).toFixed(1)} hours`);
 record("session cookie is httpOnly", hourCookie.httpOnly === true);
+const weekCookie = (await context.cookies()).find((c) => c.name === "catcus_refresh");
+const weekDays = (weekCookie.expires * 1000 - Date.now()) / 86_400_000;
+record("default refresh cookie lasts ~7 days", weekDays > 6.95 && weekDays < 7.05, `${weekDays.toFixed(1)} days`);
+record("refresh cookie is httpOnly", weekCookie.httpOnly === true);
 
 await signOut();
 await page.goto(`${BASE}/login`);
@@ -135,15 +167,22 @@ await page.fill("#password", "Password@12");
 await page.check("#remember");
 await page.click('button[type="submit"]');
 await page.waitForURL("**/dashboard");
-const monthCookie = (await context.cookies()).find((c) => c.name === "catcus_session");
+const rememberAccessCookie = (await context.cookies()).find((c) => c.name === "catcus_session");
+const rememberAccessDays = (rememberAccessCookie.expires * 1000 - Date.now()) / 86_400_000;
+record("Remember Me keeps access tokens short-lived", rememberAccessDays > 0.035 && rememberAccessDays < 0.05);
+const monthCookie = (await context.cookies()).find((c) => c.name === "catcus_refresh");
 const monthDays = (monthCookie.expires * 1000 - Date.now()) / 86_400_000;
-record("Remember Me extends the cookie to ~30 days", monthDays > 29 && monthDays < 31, `${monthDays.toFixed(1)} days`);
+record("Remember Me refresh cookie lasts ~30 days", monthDays > 29 && monthDays < 31, `${monthDays.toFixed(1)} days`);
 
 /* 7. Revoking the token behind a still-present cookie closes the dashboard. */
-const monthToken = monthCookie.value;
+const monthToken = rememberAccessCookie.value;
 const directRevoke = await fetch(`${BACKEND}/auth/logout`, {
   method: "POST",
-  headers: { authorization: `Bearer ${monthToken}` },
+  headers: {
+    authorization: `Bearer ${monthToken}`,
+    "content-type": "application/json",
+  },
+  body: JSON.stringify({ refresh_token: monthCookie.value }),
 });
 record(
   "backend logout revokes the token directly",

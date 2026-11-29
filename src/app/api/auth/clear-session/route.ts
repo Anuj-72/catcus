@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE } from "@/lib/auth/jwt";
+import { REFRESH_COOKIE, SESSION_COOKIE } from "@/lib/auth/jwt";
 
 /**
  * Server Components cannot delete cookies, so the dashboard redirects here
@@ -12,5 +12,6 @@ export function GET(request: NextRequest): NextResponse {
 
   const response = NextResponse.redirect(url);
   response.cookies.delete(SESSION_COOKIE);
+  response.cookies.delete(REFRESH_COOKIE);
   return response;
 }

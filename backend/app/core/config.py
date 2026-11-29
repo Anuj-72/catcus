@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     jwt_issuer: str = "catcus-api"
     jwt_audience: str = "catcus-web"
     access_token_ttl: int = Field(default=3600, gt=0)
+    refresh_token_ttl: int = Field(default=604800, gt=0)
     remember_token_ttl: int = Field(default=2592000, gt=0)
 
 

@@ -1,4 +1,5 @@
 from app.models.revoked_token import RevokedToken
+from app.models.refresh_token import RefreshToken
 from app.models.user import User
 
-__all__ = ["RevokedToken", "User"]
+__all__ = ["RefreshToken", "RevokedToken", "User"]
