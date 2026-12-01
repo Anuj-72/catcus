@@ -9,22 +9,23 @@ backend-issued access JWT and opaque refresh token in separate HttpOnly cookies.
 First time only:
 
 ```bash
+cd frontend
 npm install
-cp backend/.env.example backend/.env        # change POSTGRES_PASSWORD if you want
+cp ../backend/.env.example ../backend/.env  # change POSTGRES_PASSWORD if you want
 npm run backend:setup                       # creates backend/.venv and installs Python deps
 ```
 
 Start the database, migrate, seed and run both servers:
 
 ```bash
-npm run up
+cd frontend && npm run up
 ```
 
-`npm run up` runs `docker compose up -d --wait`, `alembic upgrade head`, the idempotent demo seed,
+`npm run up` (from `frontend/`) runs `docker compose -f ../docker-compose.yml up -d --wait`, `alembic upgrade head`, the idempotent demo seed,
 then `next dev` on `127.0.0.1:3000` and `uvicorn` on `127.0.0.1:8000` under `concurrently`.
 Ctrl+C stops both servers; PostgreSQL keeps running.
 
-Useful scripts:
+Useful scripts (run from `frontend/`):
 
 | Script | Effect |
 |---|---|
@@ -36,7 +37,7 @@ Useful scripts:
 | `npm run backend:migrate` | Run Alembic and the demo seed |
 | `npm run backend:dev` | FastAPI only, with reload |
 
-Manual backend run:
+Manual backend run (from the repository root):
 
 ```bash
 cd backend
@@ -46,7 +47,7 @@ python -m scripts.seed
 uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-The API listens on loopback only. The browser never calls it: `src/lib/auth/backend.ts` is a
+The API listens on loopback only. The browser never calls it: `frontend/src/lib/auth/backend.ts` is a
 server-only client used by the Server Actions. `BACKEND_URL` selects the API base URL
 (`http://127.0.0.1:8000` by default). FastAPI issues the JWT stored in the HttpOnly
 `catcus_session` cookie and opaque `catcus_refresh` cookie. FastAPI validates access tokens on
@@ -97,7 +98,7 @@ JWT settings, all overridable from `backend/.env`:
 
 | Setting | Default | Notes |
 |---|---|---|
-| `JWT_SECRET` | none | Required, 32+ characters; must match root `.env.local` |
+| `JWT_SECRET` | none | Required, 32+ characters; must match `frontend/.env.local` |
 | `JWT_ALGORITHM` | `HS256` | Fixed |
 | `JWT_ISSUER` | `catcus-api` | Validated on decode |
 | `JWT_AUDIENCE` | `catcus-web` | Validated on decode |
@@ -156,6 +157,8 @@ One session is created per request by `get_db()`, rolled back on an exception an
 `finally`; closing returns its connection to the pool. There is no global `Session`.
 
 ## Tests
+
+From the repository root:
 
 ```bash
 cd backend

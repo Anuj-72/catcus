@@ -2,7 +2,7 @@
 
 How CATCUS runs on Vercel: one project, two services, one managed PostgreSQL
 database. Local development is unchanged; nothing in this document is needed for
-`npm run up`.
+`cd frontend && npm run up`.
 
 ## Topology
 
@@ -32,7 +32,7 @@ FastAPI: `api` has no rewrite, so Vercel never routes public traffic to it, and
 deployment's `web` service calls that same preview's `api` service.
 
 `vercel.json` at the repository root declares both services. The Next.js app is
-at the root, FastAPI is in `backend/`.
+in `frontend/`, FastAPI is in `backend/`.
 
 ## Prerequisites
 
@@ -46,7 +46,7 @@ at the root, FastAPI is in `backend/`.
 
 The condensed runbook. Sections 1–7 explain each step; this is the order to run
 them in. Every command runs from the repository root. Nothing here touches local
-development, and nothing here is required for `npm run up`.
+development, and nothing here is required for `cd frontend && npm run up`.
 
 ```bash
 cd /mnt/LocalDisk/Project_1
@@ -102,8 +102,9 @@ re-seeding it.
 
 ## 1. Create the project
 
-Root Directory must be the repository root, not `backend/`, because
-`vercel.json` declares both services relative to it.
+Root Directory must be the repository root, not `backend/` or `frontend/`,
+because `vercel.json` declares both services relative to it. Inside that root,
+`web` builds from `frontend/` and `api` from `backend/`.
 
 ```bash
 cd /mnt/LocalDisk/Project_1
@@ -195,7 +196,7 @@ vercel deploy --prod    # production
 
 Each build does two things:
 
-- `web`: `next build`.
+- `web`: `next build` in `frontend/`.
 - `api`: installs dependencies from `backend/pyproject.toml`, then runs the
   build command declared in `[tool.vercel.scripts]` — `python -m
   scripts.deploy_setup`. That takes a PostgreSQL advisory lock, runs `alembic
@@ -291,7 +292,7 @@ across instances; Neon's pooler accepts up to 10,000 client connections.
 ## 10. Optional: run the services locally through Vercel
 
 `vercel dev --local` runs both services the way the platform does, including the
-generated binding variables. It is optional; `npm run up` remains the normal
+generated binding variables. It is optional; `cd frontend && npm run up` remains the normal
 local workflow.
 
 ## References

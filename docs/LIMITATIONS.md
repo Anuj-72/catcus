@@ -67,8 +67,8 @@ Future work.
   database failures to a designed 503 response.
 - A FastAPI outage shows the designed form-level login/signup failure; other
   backend failures surface as generic form errors.
-- Functional checks require PostgreSQL and FastAPI. `npm run dev` alone is not
-  enough.
+- Functional checks require PostgreSQL and FastAPI. The frontend alone
+  (`cd frontend && npm run dev`) is not enough.
 
 ## Product scope
 

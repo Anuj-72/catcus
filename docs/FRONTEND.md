@@ -13,6 +13,7 @@ backend-backed auth. Server Actions call FastAPI, which stores accounts in Postg
 ## Run it
 
 ```bash
+cd frontend
 npm install
 cp .env.example .env.local      # then put the same 32+ char JWT_SECRET as backend/.env
 npm run up                      # PostgreSQL + FastAPI + Next.js
@@ -22,7 +23,7 @@ npm run up                      # PostgreSQL + FastAPI + Next.js
 and is read only on the server. FastAPI issues the session JWT (HS256) and Next.js
 verifies it with `JWT_SECRET`, `JWT_ISSUER` and `JWT_AUDIENCE`. The secret is
 required: the app throws if it is missing or shorter than 32 characters, and it
-must be identical in root `.env.local` and `backend/.env`. Generate one with
+must be identical in `frontend/.env.local` and `backend/.env`. Generate one with
 `openssl rand -base64 32`.
 
 **Seeded account:** `andrewmartin@catcus.com` / `Password@12` (the same strings
@@ -30,6 +31,8 @@ that appear as placeholder copy in the design), inserted by `npm run up`. New
 accounts created via `/signup` are stored in PostgreSQL and survive restarts.
 
 ## Layout of the code
+
+All paths below are relative to `frontend/`.
 
 ```
 src/
@@ -61,8 +64,8 @@ Every colour lives in `src/app/globals.css` as a CSS custom property
 are the ratios measured from Figma (`--lh-manrope: 1.366`, `--lh-dm: 1.302`,
 `--lh-marcellus: 1.2539`, `--lh-pinyon: 1.2476`).
 
-Assets are served straight from `public/assets/` (plain `<img>`); `design-assets/`
-still holds the originals. **Never run SVGO on them** — the logo contains the
+Assets are served straight from `frontend/public/assets/` (plain `<img>`);
+`frontend/design-assets/` still holds the originals. **Never run SVGO on them** — the logo contains the
 grain filter and the ellipses contain blur filters, and both break when
 optimised.
 
@@ -119,7 +122,7 @@ Border widths are the exception: the 1.167 Figma px input border uses
 
 ## Checks
 
-Start the full stack first (`npm run up`, default port 3000). The scripts
+Start the full stack first (`cd frontend && npm run up`, default port 3000). The scripts
 default to `BASE_URL=http://localhost:3100`; override it if your port differs.
 
 ```bash
@@ -129,14 +132,14 @@ BASE_URL=http://localhost:3000 npm run check:visual       # 2880x1800 screenshot
 BASE_URL=http://localhost:3000 npm run check:responsive   # no scrollbars at 6 viewport sizes
 ```
 
-`check:visual` writes `visual-checks/mine/<view>.png` and, when a reference
-exists at `visual-checks/reference/<view>.png`, a diff at
-`visual-checks/diff/<view>.png` plus the percentage of differing pixels. The
+`check:visual` writes `frontend/visual-checks/mine/<view>.png` and, when a reference
+exists at `frontend/visual-checks/reference/<view>.png`, a diff at
+`frontend/visual-checks/diff/<view>.png` plus the percentage of differing pixels. The
 signup, login and login-error frames are in place at 2880×1800. The dashboard
 frame could only be obtained at 1600×1000 before the Figma API rate limit, so add
-`visual-checks/reference/dashboard.png` at 2880×1800 when it becomes available.
+`frontend/visual-checks/reference/dashboard.png` at 2880×1800 when it becomes available.
 
 Expected acceptable differences: font anti-aliasing, grain speckle (phase, not
 amplitude) and sub-pixel border snapping.
 
-Results of the last run: `visual-checks/RESULTS.md`.
+Results of the last run: `frontend/visual-checks/RESULTS.md`.
