@@ -282,6 +282,7 @@ across instances; Neon's pooler accepts up to 10,000 client connections.
 
 | Symptom | Cause and fix |
 |---|---|
+| Preview build fails in `scripts.deploy_setup` with `database_url` / `jwt_secret` required | Preview deployments do not inherit Production variables. The script now skips cleanly when a preview has no credentials; the UI builds, but auth routes need Preview-scoped variables. Add them only if they point at a non-production database (for example a Neon branch). |
 | Signup and login fail with the unreachable message | The binding is missing. Confirm the framework preset is `Services` and the `api` service exists in `vercel.json`. |
 | Build fails at `Database setup complete` | The database variables are not set for that environment. Add the Neon resource to it. |
 | `prepared statement ... does not exist` under load | Prepared statements must stay disabled behind the pooler. `prepare_threshold=None` in `backend/app/db/session.py` handles this. |
