@@ -51,7 +51,33 @@ def _seed_demo_user() -> None:
     seed_main()
 
 
+def _is_unconfigured_preview() -> bool:
+    """True for a Vercel preview that has no credentials of its own.
+
+    Preview deployments do not inherit the project's Production environment
+    variables, and ``backend/.env`` is not present in the build image. There is
+    nothing to migrate, so failing the build would block every pull request.
+    A preview wired to its own database (for example a Neon branch) sets the
+    variables and takes the normal path instead.
+    """
+    if os.environ.get("VERCEL_ENV", "").strip().lower() != "preview":
+        return False
+    database_configured = bool(
+        os.environ.get("DATABASE_URL_UNPOOLED") or os.environ.get("DATABASE_URL")
+    )
+    return not (database_configured and os.environ.get("JWT_SECRET"))
+
+
 def main() -> None:
+    if _is_unconfigured_preview():
+        print(
+            "Preview deployment without database/JWT credentials; skipping "
+            "database setup. To migrate in previews, add Preview-scoped "
+            "DATABASE_URL, DATABASE_URL_UNPOOLED and JWT_SECRET pointing at a "
+            "non-production database."
+        )
+        return
+
     url = _direct_database_url()
 
     # app.core.config caches its Settings on first import, and alembic's env.py
