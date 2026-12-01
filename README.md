@@ -1,9 +1,11 @@
 # CATCUS
 
 Login / create-account / dashboard flow built from the Figma design captured in
-[`STYLE.md`](STYLE.md), with backend-backed auth.
+[`STYLE.md`](STYLE.md), with backend-backed auth. The Next.js app lives in
+[`frontend/`](frontend/); FastAPI and PostgreSQL live in [`backend/`](backend/).
 
 ```bash
+cd frontend
 npm install
 cp .env.example .env.local     # set JWT_SECRET, same value as backend/.env
 npm run up                     # PostgreSQL + FastAPI + Next.js
@@ -20,9 +22,9 @@ First-time backend setup is in [`docs/BACKEND.md`](docs/BACKEND.md).
 - Vercel deployment: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md)
 - Prototype limitations: [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md)
 - Where the build differs from Figma: [`DEVIATIONS.md`](DEVIATIONS.md)
-- Verification results: [`visual-checks/RESULTS.md`](visual-checks/RESULTS.md)
+- Verification results: [`frontend/visual-checks/RESULTS.md`](frontend/visual-checks/RESULTS.md)
 
-Checks (with `npm run up` running):
+Checks (from `frontend/`, with `npm run up` running):
 
 ```bash
 npm run check:geometry     # layout assertions from STYLE.md
@@ -39,7 +41,7 @@ FastAPI on a private binding and Neon for the database; see
 [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md). This is still a prototype, and the
 known gaps are listed in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md). The
 Google / GitHub buttons
-are no-ops. Do not optimise the SVGs in `design-assets/` or `public/assets/` —
-their grain and blur filters break. `public/assets/grain.svg` is generated, not
-exported: its alpha curve is tuned to Figma's NOISE effect, so changing the
-filter values changes the diff.
+are no-ops. Do not optimise the SVGs in `frontend/design-assets/` or
+`frontend/public/assets/` — their grain and blur filters break.
+`frontend/public/assets/grain.svg` is generated, not exported: its alpha curve is
+tuned to Figma's NOISE effect, so changing the filter values changes the diff.

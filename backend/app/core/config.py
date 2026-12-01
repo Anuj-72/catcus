@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     db_pool_use_lifo: bool = True
     db_connect_timeout: int = Field(default=5, ge=1)
 
-    # HS256 signing. JWT_SECRET must match the root .env.local.
+    # HS256 signing. JWT_SECRET must match the frontend/.env.local.
     jwt_secret: str = Field(min_length=32)
     jwt_algorithm: Literal["HS256"] = "HS256"
     jwt_issuer: str = "catcus-api"

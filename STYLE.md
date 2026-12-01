@@ -731,7 +731,7 @@ So "Remember Me" is not its own component: it is a T&C instance with the label s
 
 ### 6.1 Manifest
 
-All files are in **`design-assets/`** at the project root. There is no `public/` folder in the repo yet, so `design-assets/` holds the originals; when the Next.js app is created these can be moved to `public/assets/` unchanged.
+All files are in **`frontend/design-assets/`**. The Next.js app serves copies from `frontend/public/assets/`; `frontend/design-assets/` holds the originals.
 
 | File | Source node / layer | Type | Size (px) | Used in | Notes |
 |---|---|---|---|---|---|
@@ -750,11 +750,11 @@ Not present as separate assets because **they do not exist in the design**:
 - Any icon set for the dashboard — the only icons are the lime dot and the logout glyph.
 - Any raster/PNG/texture file — the grain is a vector filter (below).
 
-Individual exports were produced as SVG **with text kept as `<text>`**. The intermediate frame/component SVG exports and the PNG renders used for measuring were temporary working files and have been removed after extraction — only `STYLE.md` and `design-assets/` remain.
+Individual exports were produced as SVG **with text kept as `<text>`**. The intermediate frame/component SVG exports and the PNG renders used for measuring were temporary working files and have been removed after extraction — only `STYLE.md` and `frontend/design-assets/` remain.
 
 ### 6.2 Grain / texture investigation (the "Main Logo" card)
 
-**The grain is not an image and not a CSS-only effect — it is an inline SVG filter baked into the vector.** `design-assets/main-logo.svg` contains:
+**The grain is not an image and not a CSS-only effect — it is an inline SVG filter baked into the vector.** `frontend/design-assets/main-logo.svg` contains:
 
 ```xml
 <filter id="filter0_gn_27_238" filterUnits="userSpaceOnUse" x="0" y="0" width="854" height="854">
