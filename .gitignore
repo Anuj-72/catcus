@@ -1,7 +1,7 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
-/node_modules
+/frontend/node_modules
 /.pnp
 .pnp.*
 .yarn/*
@@ -14,11 +14,11 @@
 /coverage
 
 # next.js
-/.next/
-/out/
+/frontend/.next/
+/frontend/out/
 
 # production
-/build
+/frontend/build
 
 # misc
 .DS_Store
@@ -53,5 +53,5 @@ __pycache__/
 .ruff_cache/
 
 # generated check artefacts (keep the results table and any references)
-/visual-checks/mine/
-/visual-checks/diff/
+/frontend/visual-checks/mine/
+/frontend/visual-checks/diff/
