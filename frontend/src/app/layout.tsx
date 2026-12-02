@@ -1,5 +1,13 @@
 import type { Metadata } from "next";
-import { DM_Sans, Manrope, Marcellus, Pinyon_Script } from "next/font/google";
+import localFont from "next/font/local";
+import {
+  Crimson_Text,
+  DM_Sans,
+  Manrope,
+  Marcellus,
+  Pinyon_Script,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -32,6 +40,32 @@ const pinyon = Pinyon_Script({
   display: "swap",
 });
 
+// Homepage type (design/homepage/README.md §2.2): Crimson Text carries the
+// display and body-serif roles; Plus Jakarta Sans carries the benefits subline.
+const crimsonText = Crimson_Text({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-crimson-text",
+  display: "swap",
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-plus-jakarta",
+  display: "swap",
+});
+
+// "Our Socials:" in the footer uses this supplied display face. next/font
+// self-hosts and fingerprints it, so the raw file is never served.
+const cactusSandwich = localFont({
+  src: "./fonts/CactusSandwichPlainFm.ttf",
+  weight: "400",
+  style: "normal",
+  variable: "--font-cactus-sandwich",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Catcus",
   description: "Your space is ready.",
@@ -43,7 +77,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${manrope.variable} ${dmSans.variable} ${marcellus.variable} ${pinyon.variable}`}
+      className={`${manrope.variable} ${dmSans.variable} ${marcellus.variable} ${pinyon.variable} ${crimsonText.variable} ${plusJakarta.variable} ${cactusSandwich.variable}`}
     >
       <body>{children}</body>
     </html>
