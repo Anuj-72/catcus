@@ -1,0 +1,8 @@
+Font family: Cactus Sandwich (Plain / Fill / FM)
+Files are TrueType (.ttf), Regular 400, from the local download.
+License: Freeware
+Source: https://www.fontspace.com/cactus-sandwich-font-f3165
+
+The design uses only: Cactus Sandwich Plain FM (CactusSandwichPlainFm-ZplK.ttf)
+
+Status: local asset supplied for this project; cleared for use. Keep this file with the fonts.

@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="61.0014" height="97.9667" viewBox="0 0 61.0014 97.9667" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Arrow 1">
+<path id="Vector 1" d="M21.3631 96.9666C-46.5832 49.2112 79.8734 75.7691 49.2793 12.3749" stroke-width="2" stroke-linecap="round" stroke="black"/>
+<g id="Polygon 1">
+<path d="M45.4952 3.59823L58.0891 12.9469L43.696 19.1792L45.4952 3.59823Z" fill="black"/>
+<mask id="stroke0_0_39" fill="white">
+<path d="M45.4952 3.59823L58.0891 12.9469L43.696 19.1792L45.4952 3.59823Z"/>
+</mask>
+<path d="M45.4952 3.59823L58.0891 12.9469L43.696 19.1792L45.4952 3.59823Z" stroke-width="2" stroke="black" mask="url(#stroke0_0_39)"/>
+</g>
+</g>
+</svg>
