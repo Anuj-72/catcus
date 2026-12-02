@@ -49,6 +49,28 @@ Every place where the build differs from, or adds to, Figma. Design values come 
 | **Ellipse positions** | Placed at Figma bbox − 31.3px blur bleed, which is exactly what the exported 882.6/612.6/362.6 SVGs encode. No further adjustment was needed. |
 | **`Cactus` vs `Catcus`** | Dashboard copy says "Cactus", the brand/email say "Catcus". Both kept exactly as designed. |
 
+## Homepage (`/`)
+
+The homepage reproduces the `Catcus Homepage — Desktop` frame (`4:2`) and is the public
+entry point. Measurements come from `frontend/design/homepage/README.md`.
+
+| Change | Why | Where |
+|---|---|---|
+| Hover/active/focus added: nav links underline on hover, CTA uses the auth screens' brightness convention, and the footer panel gets a white focus ring | The frame defines no interaction states | `SiteNav.module.css`, `SiteFooter.module.css` |
+| The CTA is a `<Link href="/login">`, not the placeholder `<button>` the design package proposed | It is the homepage's sign-in entry point | `SiteNav.tsx` |
+| The hero illustration rises from 32 px below and fades in over 900 ms | Requested subtle entrance; not in the frame | `Hero.module.css` |
+| The footer wordmark's `t` bobs ±5 px on a 3 s loop | Requested; Figma models the `t` as a component with this animation | `SiteFooter.module.css` |
+| The wordmark SVG is split into a base (five letters) and a separate `footer-wordmark-catcus-t.svg`, both sharing the same viewBox | The `t` cannot be animated through an `<img>`. This departs from the design package's "do not edit the SVGs" rule; at rest the two layers composite pixel-identically | `frontend/public/assets/homepage/` |
+| Both animations are disabled under `prefers-reduced-motion: reduce` | Accessibility, and it keeps screenshot checks deterministic | `Hero.module.css`, `SiteFooter.module.css` |
+| The page scrollbar is hidden app-wide | Requested; the design shows no scrollbar. Wheel, trackpad, keyboard and touch scrolling still work | `globals.css` |
+| Responsive behaviour is the desktop layout scaled proportionally with a width-only `--hu = min(100vw / 1440, 1px)` | The Figma file has no mobile or tablet frame; no breakpoint was designed. The 1 px cap stops the page growing past its native size | `HomePage.module.css` |
+| "Specifications" and "How-To" are non-interactive labels; social icons are `href="#"`; point copy is lorem ipsum; trusted logos 2–5 are placeholders | No target sections or destinations exist in the design | `SiteNav.tsx`, `SiteFooter.tsx`, `Points.tsx` |
+
+| Reproduction limit | Detail |
+|---|---|
+| **Page height** | Scroll height is ~3151 px against the frame's 3131 px: the footer panel defines the page bottom (design package §3.6), so the extra 20 px is expected. |
+| **Nav label widths** | Google's Crimson Text renders the four nav labels ~2 px narrower each than Figma's cut, so the centred pill redistributes them by up to 4 px. The auth screens record the same class of difference for DM Sans. |
+
 ## Config changes
 
 | Change | Why |

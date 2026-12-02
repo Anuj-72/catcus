@@ -5,6 +5,7 @@ backend-backed auth. Server Actions call FastAPI, which stores accounts in Postg
 
 | View | Figma frame | Route |
 |---|---|---|
+| Homepage | `4:2` | `/` (public, no session) |
 | Create Account | `25:47` | `/signup` |
 | Login | `27:284` | `/login` |
 | Login error state | `33:70` | `/login` after a failed sign-in (or `/login?state=error` in development) |
@@ -37,14 +38,15 @@ All paths below are relative to `frontend/`.
 ```
 src/
   app/
-    layout.tsx              fonts (Manrope, DM Sans + opsz, Marcellus, Pinyon) and <body>
+    layout.tsx              fonts (Manrope, DM Sans + opsz, Marcellus, Pinyon, Crimson Text, Plus Jakarta Sans, Cactus Sandwich) and <body>
     globals.css             tokens, the --u scale unit, resets, type utilities
-    page.tsx                "/" -> /dashboard or /login
+    page.tsx                "/" public homepage
     (auth)/layout.tsx       stage + Left Card + form panel
     (auth)/login/page.tsx   Login (reads ?state=error in dev)
     (auth)/signup/page.tsx  Create Account
     dashboard/page.tsx      protected dashboard
   components/
+    homepage/               SiteNav, Hero, TrustedBy, Benefits, Points, SiteFooter
     auth/                   LeftCard, DividerOr, SignupForm, LoginForm
     ui/                     TextField, Checkbox, PrimaryButton, SocialButton
     dashboard/              Sidebar, HeaderBar, WelcomeBanner, AccountCard, LogoutButton
@@ -109,6 +111,38 @@ views across six viewports.
 
 Border widths are the exception: the 1.167 Figma px input border uses
 `calc(0.5835 * var(--u))`, and 1px black outlines use the `--hairline` token.
+
+## Homepage
+
+`/` serves the public homepage from `src/components/homepage/`. It is static and requires no
+session; the old redirect to `/login` or `/dashboard` is gone, so the deployment root is now the
+homepage. The header CTA links to `/login`; of the other nav items, only "Benefits" (`#benefits`)
+and "Contact Us" (`#contact`) point anywhere. Measuring and composition come from
+`design/homepage/README.md` (the Figma frame is 1440 px wide at 1×).
+
+The page is a ~3,100 px scrolling document, so it uses a width-only scale unit instead of the
+auth `--u`:
+
+```css
+--hu: min(calc(100vw / 1440), 1px);
+```
+
+Tying it to viewport height, as `--u` does, would shrink the whole page on short windows for no
+benefit; the 1 px cap stops it growing past native size on wide ones. There is no mobile or
+tablet frame, so narrow viewports scale the desktop layout down proportionally — there is no
+breakpoint.
+
+Three fonts are added in `layout.tsx`: Crimson Text (display and serif body), Plus Jakarta Sans
+(the benefits subline) and the supplied **Cactus Sandwich Plain FM**, self-hosted from
+`src/app/fonts/` with `next/font/local` and used for "Our Socials:". Point body copy reuses DM
+Sans at `opsz 14`.
+
+Two CSS-only motion touches are disabled under `prefers-reduced-motion: reduce`: the hero
+illustration rises 32 px and fades in on load, and the footer wordmark's `t` bobs ±5 px on a 3 s
+loop. The wordmark ships as two files — the base and `footer-wordmark-catcus-t.svg` — sharing one
+viewBox so the `t` can animate; at rest the two composite pixel-identically. Global CSS hides the
+scrollbar while wheel, trackpad, keyboard and touch scrolling keep working. These departures are
+recorded in `DEVIATIONS.md`.
 
 ## Auth flow
 
