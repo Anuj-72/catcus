@@ -1,8 +1,10 @@
 # CATCUS
 
-Login / create-account / dashboard flow built from the Figma design captured in
-[`STYLE.md`](STYLE.md), with backend-backed auth. The Next.js app lives in
-[`frontend/`](frontend/); FastAPI and PostgreSQL live in [`backend/`](backend/).
+Public homepage plus the login / create-account / dashboard flow, built from the
+Figma designs captured in [`STYLE.md`](STYLE.md) and
+[`frontend/design/homepage/README.md`](frontend/design/homepage/README.md), with
+backend-backed auth. The Next.js app lives in [`frontend/`](frontend/); FastAPI
+and PostgreSQL live in [`backend/`](backend/).
 
 ```bash
 cd frontend
@@ -11,9 +13,10 @@ cp .env.example .env.local     # set JWT_SECRET, same value as backend/.env
 npm run up                     # PostgreSQL + FastAPI + Next.js
 ```
 
-Then open `/signup`, `/login` or `/dashboard` at `http://127.0.0.1:3000`.
-`npm run dev` starts the frontend alone and needs an already-running backend.
-First-time backend setup is in [`docs/BACKEND.md`](docs/BACKEND.md).
+Then open `/` for the homepage, or `/signup`, `/login` or `/dashboard` at
+`http://127.0.0.1:3000`. `npm run dev` starts the frontend alone and needs an
+already-running backend. First-time backend setup is in
+[`docs/BACKEND.md`](docs/BACKEND.md).
 
 **Seeded login:** `andrewmartin@catcus.com` / `Password@12`
 
