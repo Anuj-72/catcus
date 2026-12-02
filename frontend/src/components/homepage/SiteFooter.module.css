@@ -1,0 +1,174 @@
+.footer {
+  width: calc(1360 * var(--hu));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.wordmarkWrap {
+  position: relative;
+  z-index: 0;
+  width: calc(1360 * var(--hu));
+  height: calc(420 * var(--hu));
+  margin-bottom: calc(-90 * var(--hu));
+}
+
+.wordmark,
+.wordmarkT {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The supplied wordmark is six per-letter groups; the 't' is its own asset so
+   it can drift gently up and down (design/homepage/README.md §3.6). */
+.wordmarkT {
+  animation: wordmarkT 3s ease-in-out infinite;
+}
+
+@keyframes wordmarkT {
+  0%,
+  100% {
+    transform: translateY(calc(-5 * var(--hu)));
+  }
+  50% {
+    transform: translateY(calc(5 * var(--hu)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wordmarkT {
+    animation: none;
+  }
+}
+
+/* The panel deliberately overlaps the bottom 90 px of the wordmark. */
+.panel {
+  position: relative;
+  z-index: 1;
+  width: calc(1360 * var(--hu));
+  height: calc(630 * var(--hu));
+  border-radius: calc(40 * var(--hu)) calc(40 * var(--hu)) 0 0;
+  background: url("/assets/homepage/footer-panel-texture.png") center / cover
+    no-repeat;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.grid {
+  width: calc(1270 * var(--hu));
+  height: calc(550 * var(--hu));
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  column-gap: calc(194 * var(--hu));
+  row-gap: calc(111 * var(--hu));
+}
+
+.contact {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: calc(40 * var(--hu));
+}
+
+.team {
+  display: block;
+  width: calc(550.131 * var(--hu));
+  height: calc(93.687 * var(--hu));
+}
+
+.contacts {
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--hu));
+  font-family: var(--font-crimson-text), Georgia, serif;
+  font-weight: 400;
+  font-size: calc(35 * var(--hu));
+  line-height: 1.4;
+  color: #fff;
+}
+
+.contacts p {
+  margin: 0;
+}
+
+.contacts a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.contacts a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
+.cactusWrap {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cactus {
+  width: calc(546 * var(--hu));
+  height: calc(558 * var(--hu));
+}
+
+.socials {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: start;
+  align-self: stretch;
+  width: calc(759 * var(--hu));
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(40 * var(--hu));
+}
+
+.socialsLabel {
+  margin: 0;
+  font-family: var(--font-cactus-sandwich), serif;
+  font-weight: 400;
+  font-size: calc(100 * var(--hu));
+  line-height: 1.4;
+  letter-spacing: -0.08em;
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-thickness: from-font;
+  text-underline-offset: from-font;
+  white-space: nowrap;
+}
+
+.socialList {
+  display: flex;
+  align-items: center;
+  gap: calc(20 * var(--hu));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.socialList img {
+  display: block;
+  width: calc(60 * var(--hu));
+  height: calc(60 * var(--hu));
+}
+
+.socialList a {
+  display: block;
+  line-height: 0;
+}
+
+/* The global focus ring is dark green; it needs to stay visible on the panel. */
+.footer a:focus-visible {
+  outline-color: #fff;
+}

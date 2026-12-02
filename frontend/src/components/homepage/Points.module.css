@@ -1,0 +1,57 @@
+.row {
+  display: flex;
+  gap: calc(73 * var(--hu));
+  align-items: center;
+  justify-content: center;
+}
+
+.card {
+  position: relative;
+  width: calc(285 * var(--hu));
+  height: calc(301 * var(--hu));
+  background: #f2f2f7;
+}
+
+.content {
+  position: absolute;
+  left: calc(50% + 0.5 * var(--hu));
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(260 * var(--hu));
+  display: flex;
+  flex-direction: column;
+  gap: calc(13 * var(--hu));
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.icon {
+  width: calc(75 * var(--hu));
+  height: calc(75 * var(--hu));
+}
+
+.title {
+  width: calc(150 * var(--hu));
+  margin: 0;
+  font-family: var(--font-crimson-text), Georgia, serif;
+  font-weight: 400;
+  font-size: calc(35 * var(--hu));
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #000;
+}
+
+.body {
+  margin: 0;
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
+  font-variation-settings: "opsz" 14;
+  font-weight: 400;
+  font-size: calc(15 * var(--hu));
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+  color: #6f6f6f;
+}

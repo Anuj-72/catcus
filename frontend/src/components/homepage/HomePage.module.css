@@ -1,0 +1,42 @@
+/*
+ * Homepage layout from design/homepage/README.md.
+ *
+ * `--hu` is a width-only scale unit: the frame is 1440 px wide and the page
+ * scrolls, so it must not be tied to viewport height the way the auth `--u`
+ * unit is (see README §9.2). Values are capped at 1 px so the design does not
+ * grow past its native size on very wide screens.
+ */
+.page {
+  --hu: min(calc(100vw / 1440), 1px);
+
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: clip;
+
+  background: #f2f2f7;
+  color: #000;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(100 * var(--hu));
+
+  padding:
+    calc(35 * var(--hu))
+    calc(34 * var(--hu))
+    calc(19 * var(--hu))
+    calc(30 * var(--hu));
+}
+
+.heroSection {
+  width: calc(1371 * var(--hu));
+  display: flex;
+  flex-direction: column;
+}
+
+.middleSection {
+  width: calc(1365 * var(--hu));
+  display: flex;
+  flex-direction: column;
+  gap: calc(80 * var(--hu));
+}
