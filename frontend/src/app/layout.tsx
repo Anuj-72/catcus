@@ -67,7 +67,14 @@ const cactusSandwich = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Catcus",
+  // The template adds the brand suffix to every page title; the root route uses
+  // the default. The tab icon is `app/icon.svg`, which Next serves at a
+  // content-hashed URL, so changing the file always busts the browser's
+  // favicon cache.
+  title: {
+    default: "Catcus",
+    template: "%s | Catcus",
+  },
   description: "Your space is ready.",
 };
 

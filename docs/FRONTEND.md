@@ -71,6 +71,11 @@ hard-code a hex value. Type line heights are the ratios measured from Figma
 (`--lh-manrope: 1.366`, `--lh-dm: 1.302`, `--lh-marcellus: 1.2539`,
 `--lh-pinyon: 1.2476`).
 
+The browser tab icon is `src/app/icon.svg` — the Catcus logo. Next's file
+convention serves it at a content-hashed URL (`/icon.svg?<hash>`), so replacing
+the file gives the browser a new URL and it cannot keep a stale icon. Page titles
+come from the root `"%s | Catcus"` template, with `Catcus` on `/`.
+
 Assets are served straight from `frontend/public/assets/` (plain `<img>`);
 `frontend/design-assets/` still holds the originals. **Never run SVGO on them** — the logo contains the
 grain filter and the ellipses contain blur filters, and both break when

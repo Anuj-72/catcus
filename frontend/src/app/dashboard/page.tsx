@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { HeaderBar } from "@/components/dashboard/HeaderBar";
 import { AccountCard } from "@/components/dashboard/AccountCard";
@@ -7,6 +8,8 @@ import { WelcomeBanner } from "@/components/dashboard/WelcomeBanner";
 import { BackendError, getCurrentUser } from "@/lib/auth/backend";
 import { readSessionToken, verifySessionToken } from "@/lib/auth/session";
 import styles from "./Dashboard.module.css";
+
+export const metadata: Metadata = { title: "Dashboard" };
 
 export default async function DashboardPage() {
   const token = await readSessionToken();

@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import { LoginForm } from "@/components/auth/LoginForm";
+
+export const metadata: Metadata = { title: "Login" };
 
 /**
  * `/login?state=error` renders the error state without submitting, so it can be
