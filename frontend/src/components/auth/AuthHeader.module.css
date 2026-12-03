@@ -1,0 +1,49 @@
+/*
+ * Heading block. Figma positions (`82:672`): the wordmark and "Welcome" sit at
+ * +27.55 apart in the block, the subtitle ink 30 below "Welcome". The block's
+ * own height comes from the frame (the subtitle's line box overhangs it by a
+ * few px, which is invisible and does not affect the 32/25px page gaps).
+ */
+.header {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.wordmark,
+.welcome,
+.subtitle {
+  flex: none;
+}
+
+.wordmark {
+  width: calc(501.081 * var(--u));
+  height: calc(144.451 * var(--u));
+}
+
+.heading {
+  margin: 0;
+  line-height: 0;
+  flex: none;
+}
+
+.welcome {
+  margin-top: calc(27.55 * var(--u));
+  width: calc(282.069 * var(--u));
+  height: calc(54.9 * var(--u));
+}
+
+/* Live text: 25px DM Sans Light at the design's -5% tracking. The 22.5px
+   margin puts the glyph tops on the design's subtitle baseline (a 35px line
+   box carries 7.5px of leading above the ascenders). */
+.subtitle {
+  margin: calc(22.5 * var(--u)) 0 0;
+  font-size: calc(25 * var(--u));
+  font-weight: 300;
+  line-height: 1.4;
+  letter-spacing: -0.05em;
+  color: var(--auth-text);
+  white-space: nowrap;
+}

@@ -1,51 +1,78 @@
+"use client";
+
+import { useState } from "react";
 import styles from "./TextField.module.css";
 
 type TextFieldProps = {
   id: string;
   name: string;
+  /** Doubles as the floating label, exactly as the design draws it. */
   placeholder: string;
   type?: "text" | "email" | "password";
-  /** Visible label (Login). Omit for the placeholder-only Create Account form. */
-  label?: string;
-  /** Accessible-only label for the placeholder-only form. */
-  srOnlyLabel?: string;
   autoComplete?: string;
   error?: boolean;
   defaultValue?: string;
   required?: boolean;
+  /** `name` is the 306x77 first/last name variant from `97:181`. */
+  variant?: "full" | "name";
+  /** Extra class on the field wrapper, for layout margins. */
+  className?: string;
 };
 
+/**
+ * Floating-label field from the design's Email / Password / First Name / Last
+ * Name components. Default state is a 1px #B8B8B8 box with the placeholder
+ * only; focus or a typed value raises the 2px #294936 border and floats the
+ * label onto it. Password fields carry the eye toggle.
+ */
 export function TextField({
   id,
   name,
   placeholder,
   type = "text",
-  label,
-  srOnlyLabel,
   autoComplete,
   error = false,
   defaultValue,
   required,
+  variant = "full",
+  className,
 }: TextFieldProps) {
-  const labelText = label ?? srOnlyLabel ?? placeholder;
+  const [showPassword, setShowPassword] = useState(false);
+  const isPassword = type === "password";
 
   return (
-    <div className={styles.field}>
-      <label htmlFor={id} className={label ? `u-dm ${styles.label}` : "sr-only"}>
-        {labelText}
-      </label>
+    <div
+      className={`${styles.field}${variant === "name" ? ` ${styles.name}` : ""}${
+        error ? ` ${styles.invalid}` : ""
+      }${className ? ` ${className}` : ""}`}
+    >
       <input
         id={id}
         name={name}
-        type={type}
+        type={isPassword && showPassword ? "text" : type}
         placeholder={placeholder}
         autoComplete={autoComplete}
         defaultValue={defaultValue}
         required={required}
         aria-invalid={error || undefined}
         aria-describedby={error ? "form-error" : undefined}
-        className={`u-dm ${styles.input}${error ? ` ${styles.invalid}` : ""}`}
+        className={`u-dm ${styles.input}${isPassword ? ` ${styles.withEye}` : ""}`}
       />
+      <label htmlFor={id} className={`u-dm ${styles.label}`}>
+        {placeholder}
+      </label>
+      {isPassword ? (
+        <button
+          type="button"
+          className={styles.eye}
+          aria-label={showPassword ? "Hide password" : "Show password"}
+          aria-pressed={showPassword}
+          onClick={() => setShowPassword((shown) => !shown)}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/assets/auth/eye.svg" alt="" />
+        </button>
+      ) : null}
     </div>
   );
 }

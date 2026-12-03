@@ -1,8 +1,7 @@
 # CATCUS
 
 Public homepage plus the login / create-account / dashboard flow, built from the
-Figma designs captured in [`STYLE.md`](STYLE.md) and
-[`frontend/design/homepage/README.md`](frontend/design/homepage/README.md), with
+Figma designs recorded in [`docs/FRONTEND.md`](docs/FRONTEND.md), with
 backend-backed auth. The Next.js app lives in [`frontend/`](frontend/); FastAPI
 and PostgreSQL live in [`backend/`](backend/).
 
@@ -30,9 +29,9 @@ already-running backend. First-time backend setup is in
 Checks (from `frontend/`, with `npm run up` running):
 
 ```bash
-npm run check:geometry     # layout assertions from STYLE.md
+npm run check:geometry     # layout assertions against the Figma frames
 npm run check:functional   # auth, routing and cookie behaviour
-npm run check:visual       # 2880x1800 screenshots + pixelmatch diff
+npm run check:visual       # frame-size screenshots + pixelmatch diff
 npm run check:responsive   # no scrollbars across six viewports
 ```
 

@@ -1,7 +1,7 @@
 # Prototype limitations
 
-CATCUS is a functional prototype of the four Figma auth screens. The signup,
-login, session, dashboard and logout flows work end to end against PostgreSQL,
+CATCUS is a functional prototype of the Figma homepage and auth screens. The
+signup, login, session, dashboard and logout flows work end to end against PostgreSQL,
 and it is deployable to Vercel as described in [`DEPLOYMENT.md`](DEPLOYMENT.md),
 but it is not hardened for production. The gaps below are deliberate Phase 4 and
 Future work.
@@ -75,8 +75,9 @@ Future work.
 - No account settings, profile editing or account deletion.
 - No admin or user-management UI.
 - The Terms & Conditions link is `href="#"`; there is no destination.
-- The dashboard visual reference is 1600×1000, not the 2880×1800 used by the
-  other views, because of a Figma rate limit.
+- The dashboard visual reference is 1600×1000, not the 2880×1800 frame size, because
+  of a Figma rate limit; it is therefore not in the automated visual table. The auth
+  references are the 2880×2048 exports of their 1× 1440×1024 frames.
 
 ## Verification limits
 

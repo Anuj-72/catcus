@@ -8,8 +8,9 @@ type CheckboxProps = {
 };
 
 /**
- * T&C / Remember Me row: a real checkbox (visually hidden) plus the 40 Figma px
- * (20 CSS) square from the component set, and the exported tick when checked.
+ * Remember Me / Terms & Conditions row from components `135:186` and `135:272`:
+ * a 30x30 #B8B8B8 box with an 8px radius, 20px gap, and 25px DM Sans text.
+ * The checked state is the supplied green tick, which replaces the box.
  */
 export function Checkbox({
   id,
@@ -28,7 +29,11 @@ export function Checkbox({
       />
       <span className={styles.box} aria-hidden="true">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/assets/check-icon.svg" alt="" className={styles.tick} />
+        <img
+          src="/assets/auth/checkbox-checked.svg"
+          alt=""
+          className={styles.tick}
+        />
       </span>
       <span className={styles.text}>{children}</span>
     </label>

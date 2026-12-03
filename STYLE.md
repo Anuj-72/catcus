@@ -2,6 +2,12 @@
 
 > Single source of truth for rebuilding the four desktop frames. Everything here was read from the Figma file with the Figma tools; nothing is invented. Anything that could not be read is marked **UNKNOWN** with the reason (see §10).
 > Units are **Figma px** unless a column says **CSS px** (= Figma px ÷ 2).
+>
+> **Superseded for the auth screens (2026-12-03).** Login and Create Account now follow the
+> newer 1× 1440×1024 frames `45:234` and `82:673` in file `FBclI6hmPzrcSUOruwDjMu`; sections
+> §1.1–§1.3, §3.1–§3.3 and the auth component notes below describe the earlier 2× design and are
+> kept only as history. The dashboard (§3.4 onward) is unchanged. The current auth values live in
+> `docs/FRONTEND.md` and `DEVIATIONS.md`.
 
 ---
 

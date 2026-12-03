@@ -1,44 +1,48 @@
 # Verification results
 
-Last run: 2026-11-17, Next.js 16.4.6 dev server, Chromium (Playwright), viewport
-1440×900 at `deviceScaleFactor: 2` → screenshots are 2880×1800, the same size as
-the Figma frames.
+Last run: 2026-12-03, Next.js 16.4.6 production build (`next start`), Chromium
+(Playwright). Auth screens are captured at 1440×1024 (their frame size) and the
+dashboard at 1440×900, both at `deviceScaleFactor: 2`, so the screenshots are the
+same size as the Figma frames (2880×2048 and 2880×1800).
 
 ## 1. Visual diff vs Figma
 
 | View | Route | Reference | Diff |
 |---|---|---|---|
-| Create Account | `/signup` | 2880×1800 | 3.59% differing pixels |
-| Login | `/login` | 2880×1800 | 3.34% differing pixels |
-| Login error | `/login?state=error` | 2880×1800 | 3.53% differing pixels |
-| Dashboard | `/dashboard` | 1600×1000 only | 3.58% at 1600 (see note) |
+| Create Account | `/signup` | 2880×2048 | 5.78% differing pixels |
+| Login | `/login` | 2880×2048 | 5.70% differing pixels |
+| Dashboard | `/dashboard` | 1600×1000 only | not compared (see note) |
 
-The Figma API hit its rate limit before the dashboard frame could be exported at
-full resolution, so the dashboard is compared against the 1600×1000 frame render
-with our screenshot downscaled to match; it is not in the automated table. Sidebar,
-banner, header and account-card crops match the reference structurally, and the
-banner's one-line clip is reproduced.
+Nearly all of that is the mascot's grain: with the 400×400 mascot masked out the
+difference is 2.5%, and the left panel excluding the mascot is 1.8%. Residual
+difference there is glyph anti-aliasing — measured bands and ink runs land within
+1 device pixel of the reference on both pages.
 
-Residual difference on the auth pages is anti-aliasing along glyph edges — the
-text bands themselves measure within 1 device pixel of the reference (`that` y
-1529–1616 ×221–440 identical; gold band y 1442–1623 identical; form labels and
-title within 1–2 device px). Diff artefacts are in `visual-checks/diff/`.
+Why the mascot dominates: the exported SVG's filter chain renders as flat grey in
+Chromium, so it is retuned to a continuous alpha-noise chain that matches the
+reference's mean but not its grain phase or contrast (std 10.4 against 19.3). See
+`DEVIATIONS.md`. Diff artefacts are in `visual-checks/diff/`.
 
-## 2. Geometry assertions — 52/52 passed
+The Figma API had no dashboard frame above 1600×1000, so the dashboard is not in
+the automated table. Sidebar, banner, header and account-card crops match the
+reference structurally, and the banner's one-line clip is reproduced.
 
-`node scripts/geometry-check.mjs`, tolerance ±0.5 px. Full table in the run
+## 2. Geometry assertions — 113/113 passed
+
+`node scripts/geometry-check.mjs`, tolerance ±0.5 px; auth measured at 1440×1024
+(where `--u` is exactly 1) and the dashboard at 1440×900. Full table in the run
 output; highlights:
 
 | Group | Result |
 |---|---|
-| Auth stage: left card (20, 20, 700, 860), form panel (720, 20, 700, 860) | pass |
-| Create: name boxes 245×58.3335, email/password 525, row gaps 36, CTA 525×58.3335, socials 245 with 35 gap | pass |
-| Login: label→box 11, group gap 47.5, CTA left offset +1 | pass |
+| Auth frame 1440×1024; left panel (24, 19, 690, 986); logo 300×86 at (78, 72); mascot 400 at (78, 228); tagline 592×187 at (76, 696) | pass |
+| Login: form box (720, 19, 690, 986); header 280.8 tall with 37.1 offset; 32px block gaps; socials 306×75 with 8px gap; divider 42 tall; email/password 620×75, 42 apart; options row 33; CTA 620×75, 26 below; footer 35 | pass |
+| Create: form box header 275.3 tall with 4.85 offset; 25px block gaps; socials 306×77 centred on a 75 row with 14px gap; names 306×77 with 14px gap; email/password 620×75, 33 apart; T&C row 33; CTA 620×75, 25 below; footer 35 | pass |
 | Dashboard: sidebar (24, 19, 350, 860), header (396.5, 24, 1020.5, 85), banner (399, 132.5, w 1018), card (399, 422, 650, 457), logout (1200, 804, 217, 75) | pass |
-| Computed styles: H1 52.5px / Manrope 700, CTA DM Sans 500, header title Manrope 600, account value DM Sans 500, `font-variation-settings: "opsz" 14` | pass |
-| Left card words: row uses `align-items: baseline`, `that` / `Matter ...` baseline delta 4.86px (the deliberate Pinyon nudge) | pass |
+| Computed styles: Welcome vector 282.069×54.9, subtitle DM Sans 300/25px, CTA DM Sans 400, header title Manrope 600, account value DM Sans 500, `font-variation-settings: "opsz" 14` | pass |
+| Signup subtitle renders the corrected copy "Create an account with us to continue to Dashboard" | pass |
 
-## 3. Functional checklist — 19/19 passed
+## 3. Functional checklist — 34/34 passed
 
 `node scripts/functional-check.mjs`:
 
@@ -46,38 +50,43 @@ output; highlights:
 |---|---|
 | Signup with new data → `/dashboard` showing that name, email and initials (RV) | pass |
 | Logout → `/login`; `/dashboard` signed out → `/login` | pass |
+| Duplicate signup rejected by PostgreSQL; the account signs in again | pass |
 | Wrong password → designed message, red borders (`rgb(171,0,0)`), email retained | pass |
 | Seeded account signs in → `/dashboard` | pass |
 | Signed-in `/login` and `/signup` → `/dashboard` | pass |
 | Session cookie ≈ 1 hour by default, ≈ 30 days with Remember Me, `httpOnly` | pass |
-| Tampered cookie rejected | pass |
-| Checkbox toggles; Enter in a field submits | pass |
+| Expired access cookie is refreshed and rotated by the proxy | pass |
+| Checkbox toggles; the password eye toggles the input type; Enter submits | pass |
 | Empty signup shows a validation message instead of crashing | pass |
 
 ## 4. Responsive / overflow — 24/24 passed
 
-`node scripts/responsive-check.mjs`, four views × six viewports. Scale is
-`--u: max(0.35px, min(100vw / 1440, 100vh / 900, 2px))`. The auth stage spans the
-window width (100vw) and is 900 × `--u` tall, so the card keeps the same frame
-inset on the left, right and top at any aspect; only a window narrower than 16:10
-letterboxes vertically. The dashboard stage remains 1440 × `--u` wide, centred.
+`node scripts/responsive-check.mjs`, three auth views plus the dashboard × six
+viewports. The auth subtree scales with
+`--u: max(0.35px, min(100vw / 1440, 100vh / 1024, 2px))` on a `position: fixed;
+inset: 0` stage, so the frame is always centred and any letterboxing is its own
+background.
 
-| Viewport | `--u` | Auth stage | Scrollbars |
+| Viewport | Auth `--u` | Auth frame | Scrollbars |
 |---|---|---|---|
-| 1920×1080 | 1.2px | 1920×1080 | none |
-| 1600×900 | 1px | 1600×900 | none |
-| 1440×900 | 1px | 1440×900 (pixel-exact) | none |
-| 1366×768 | 0.853px | 1366×768 | none |
-| 1280×800 | 0.889px | 1280×800 | none |
-| 1024×768 | 0.711px | 1024×640, centred vertically | none |
+| 1920×1080 | 1.055px | 1518×1080, centred horizontally | none |
+| 1600×900 | 0.879px | 1266×900, centred horizontally | none |
+| 1440×900 | 0.879px | 1266×900, centred horizontally | none |
+| 1366×768 | 0.75px | 1080×768, centred horizontally | none |
+| 1280×800 | 0.781px | 1125×800, centred horizontally | none |
+| 1024×768 | 0.711px | 1024×728, centred vertically | none |
 
 Every case reports `scrollWidth/scrollHeight == clientWidth/clientHeight`, no
-scrollbar, and the stage fully inside the viewport.
+scrollbar, and the stage fully inside the viewport. The dashboard stage stays the
+centred 1440×900 × `--u` frame at each size.
 
 ## 5. Build
 
 - `npm run build` — pass (TypeScript + route compilation).
-- `npm run lint` — pass, no warnings.
+- `npx tsc --noEmit` — pass.
+- `npm run lint` — 0 errors; 22 warnings, all `@next/next/no-img-element` on the
+  homepage, where the design's SVGs are served as plain `<img>` (the auth and
+  dashboard screens carry the same inline disable comments).
 
 ## 6. Not verified
 
