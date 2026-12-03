@@ -2,7 +2,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: calc(70 * var(--hu));
+  height: calc(71 * var(--hu));
 }
 
 .logo {
@@ -17,16 +17,52 @@
   height: 100%;
 }
 
+/* Holds the pill's footprint in the header row while the pill itself floats. */
+.pillSlot {
+  flex: none;
+  width: calc(631 * var(--hu));
+  height: calc(71 * var(--hu));
+}
+
+/*
+ * Floating glass pill. `fixed` reproduces the design's stick-on-scroll: the
+ * pill stays at the top of the viewport while the page moves under it, which
+ * is where the glass has anything to refract.
+ *
+ * Figma Glass effect: Light -45deg at 80%, Refraction 80, Depth 20,
+ * Dispersion 50, Frost 4, Splay 0. CSS cannot bend the backdrop, so the
+ * refraction/depth/dispersion are approximated with inner rim highlights and
+ * faint chromatic edges (DEVIATIONS.md, Homepage).
+ */
 .pill {
+  position: fixed;
+  top: calc(35 * var(--hu));
+  left: 50%;
+  z-index: 40;
+  transform: translateX(calc(-50% - 2 * var(--hu)));
+
   display: flex;
   align-items: center;
   justify-content: center;
   gap: calc(40 * var(--hu));
 
-  width: calc(630 * var(--hu));
-  height: calc(70 * var(--hu));
+  width: calc(631 * var(--hu));
+  height: calc(71 * var(--hu));
   border-radius: calc(40 * var(--hu));
-  background: rgba(242, 242, 247, 0.2);
+
+  background-color: rgba(242, 242, 247, 0.2);
+  background-image: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.8) 0%,
+    rgba(255, 255, 255, 0.28) 20%,
+    rgba(255, 255, 255, 0) 55%
+  );
+  backdrop-filter: blur(calc(4 * var(--hu)));
+  box-shadow:
+    inset 0 calc(1 * var(--hu)) 0 rgba(255, 255, 255, 0.65),
+    inset 0 0 0 calc(1 * var(--hu)) rgba(255, 255, 255, 0.22),
+    inset calc(1 * var(--hu)) 0 calc(12 * var(--hu)) rgba(255, 190, 190, 0.12),
+    inset calc(-1 * var(--hu)) 0 calc(12 * var(--hu)) rgba(150, 190, 255, 0.12);
 
   font-family: var(--font-crimson-text), Georgia, serif;
   font-size: calc(30 * var(--hu));
@@ -98,4 +134,14 @@
   width: calc(21.2071 * var(--hu));
   height: calc(16.7071 * var(--hu));
   transform: rotate(-46deg) scaleX(-1);
+}
+
+/* Without backdrop filtering the floating pill would sit over imagery with
+   almost no tint, so raise the tint to keep the links legible. */
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .pill {
+    background-color: rgba(242, 242, 247, 0.65);
+  }
 }

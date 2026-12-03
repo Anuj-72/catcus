@@ -6,10 +6,13 @@ backend-backed auth. Server Actions call FastAPI, which stores accounts in Postg
 | View | Figma frame | Route |
 |---|---|---|
 | Homepage | `4:2` | `/` (public, no session) |
-| Create Account | `25:47` | `/signup` |
-| Login | `27:284` | `/login` |
-| Login error state | `33:70` | `/login` after a failed sign-in (or `/login?state=error` in development) |
+| Create Account | `82:673` | `/signup` |
+| Login | `45:234` | `/login` |
 | Dashboard | `33:186` | `/dashboard` (session required) |
+
+The auth frames are drawn at 1× (1440×1024), unlike the homepage (1440 wide at 1×) and
+dashboard (2880×1800 at 2×). There is no error-state frame in the current design; the red
+border and message are covered in `DEVIATIONS.md`.
 
 ## Run it
 
@@ -41,20 +44,20 @@ src/
     layout.tsx              fonts (Manrope, DM Sans + opsz, Marcellus, Pinyon, Crimson Text, Plus Jakarta Sans, Cactus Sandwich) and <body>
     globals.css             tokens, the --u scale unit, resets, type utilities
     page.tsx                "/" public homepage
-    (auth)/layout.tsx       stage + Left Card + form panel
+    (auth)/layout.tsx       Auth stage + shared AuthPanel + 690x986 form box
     (auth)/login/page.tsx   Login (reads ?state=error in dev)
     (auth)/signup/page.tsx  Create Account
     dashboard/page.tsx      protected dashboard
   components/
     homepage/               SiteNav, Hero, TrustedBy, Benefits, Points, SiteFooter
-    auth/                   LeftCard, DividerOr, SignupForm, LoginForm
+    auth/                   AuthPanel, AuthHeader, DividerOr, SignupForm, LoginForm
     ui/                     TextField, Checkbox, PrimaryButton, SocialButton
     dashboard/              Sidebar, HeaderBar, WelcomeBanner, AccountCard, LogoutButton
   lib/auth/                 jwt.ts, session.ts, backend.ts, actions.ts, validation.ts, user.ts
   app/api/auth/refresh/     refresh-token Route Handler
   proxy.ts                  route protection (Next 16 proxy, verifies the JWT)
-scripts/                    visual / geometry / functional checks
-public/assets/              the eight SVGs, copied unchanged from design-assets/
+scripts/                    visual / geometry / functional / responsive checks
+public/assets/              homepage/, auth/ and dashboard SVGs, copied from Figma
 ```
 
 ## Tokens and assets
@@ -62,22 +65,27 @@ public/assets/              the eight SVGs, copied unchanged from design-assets/
 Every colour lives in `src/app/globals.css` as a CSS custom property
 (`--page`, `--brand`, `--ink`, `--muted`, `--placeholder`, `--border`, `--field`,
 `--cream`, `--gold`, `--lime`, `--error`, `--banner`, `--header-bg`,
-`--card-tint`, …) and components never hard-code a hex value. Type line heights
-are the ratios measured from Figma (`--lh-manrope: 1.366`, `--lh-dm: 1.302`,
-`--lh-marcellus: 1.2539`, `--lh-pinyon: 1.2476`).
+`--card-tint`, and the auth set `--auth-bg`, `--auth-line`, `--auth-ink`,
+`--auth-text`, `--auth-placeholder`, `--auth-on-ink`) and components never
+hard-code a hex value. Type line heights are the ratios measured from Figma
+(`--lh-manrope: 1.366`, `--lh-dm: 1.302`, `--lh-marcellus: 1.2539`,
+`--lh-pinyon: 1.2476`).
 
 Assets are served straight from `frontend/public/assets/` (plain `<img>`);
 `frontend/design-assets/` still holds the originals. **Never run SVGO on them** — the logo contains the
 grain filter and the ellipses contain blur filters, and both break when
-optimised.
+optimised. The auth screens add `public/assets/auth/` (wordmark, "Welcome",
+logo, mascot, tagline, provider icons, eye and tick); the mascot carries the
+same grain filter, retuned so Chromium renders it (see `DEVIATIONS.md`).
 
 ## The `--u` scale unit
 
-The frames are 2880×1800 = 1440×900 CSS px at 2×, so **CSS px = Figma px ÷ 2**.
+The dashboard frame is 2880×1800 = 1440×900 CSS px at 2×, so for it
+**CSS px = Figma px ÷ 2**.
 
 ```css
 :root {
-  /* One CSS px of the 1440x900 frame, fitted to BOTH axes. */
+  /* One CSS px of the 1440x900 dashboard frame, fitted to BOTH axes. */
   --u: max(0.35px, min(calc(100vw / 1440), calc(100vh / 900), 2px));
   /* Figma's 1px black strokes, never thinner than one device pixel. */
   --hairline: max(1px, calc(0.5 * var(--u)));
@@ -88,29 +96,41 @@ Every dimension is written as `calc(<cssPx> * var(--u))`, so the whole design
 scales proportionally with the window. Because the unit is the **smaller** of the
 two fits, the 16:10 content always fits both axes.
 
-The auth stage is not a centred 1440-wide box: it spans the full window width and
-is 900 × `--u` tall. Figma splits the frame down the middle, so the card owns
-`calc(50% - 20 * var(--u))` and the form panel `calc(50%) … right: 20 * var(--u)`;
-the 20 px frame inset is therefore identical on the left, right, top and bottom
-on any window wider than 16:10, and surplus width becomes space between the two
-halves. Only a narrower-than-16:10 window letterboxes vertically. The dashboard
-stage is still the centred 1440 × `--u` frame.
+The auth screens are drawn at 1× in a 1440×1024 frame, so **their Figma px are
+CSS px as written**, and their layout is not a centred 1440×900 box. The auth
+subtree overrides `--u` on its own stage:
 
-| Window | `--u` | Auth stage |
+```css
+.stage {
+  --u: max(0.35px, min(calc(100vw / 1440), calc(100vh / 1024), 2px));
+  position: fixed;
+  inset: 0;
+  background: var(--auth-bg);
+}
+```
+
+The stage is `position: fixed; inset: 0`, so it always covers the window and any
+letterboxing is the frame's own `#F2F2F7`, not the cream app background. Inside
+it the 1440×1024 frame is centred and holds the shared 690×986 left panel at
+(24,19) and the 690×986 form box at (720,19), so every auth value is a plain
+frame coordinate. The dashboard keeps the `:root` unit.
+
+| Window | Auth `--u` | Auth frame |
 |---|---|---|
-| 1440×900 | 1px | 1440×900, pixel-exact |
-| 1366×768 | 0.853px | 1366×768 |
-| 1920×1080 | 1.2px | 1920×1080 |
-| 1024×768 | 0.711px | 1024×640, centred vertically |
+| 1440×1024 | 1px | 1440×1024, pixel-exact |
+| 1366×768 | 0.75px | 1080×768, centred horizontally |
+| 1920×1080 | 1.055px | 1518×1080, centred horizontally |
+| 1024×768 | 0.711px | 1024×728, centred vertically |
 
 A width-only unit (`100vw / 1440`) overflowed vertically as soon as the window
-was shorter than 900px, and that vertical scrollbar then made `100vw` wider than
-the client area, adding a horizontal one too. Nothing overflows now, so no
-scrollbars appear at any size; `npm run check:responsive` asserts that on four
-views across six viewports.
+was shorter than the frame, and that vertical scrollbar then made `100vw` wider
+than the client area, adding a horizontal one too. Nothing overflows now, so no
+scrollbars appear at any size; `npm run check:responsive` asserts that on the
+three auth views and the dashboard across six viewports.
 
-Border widths are the exception: the 1.167 Figma px input border uses
-`calc(0.5835 * var(--u))`, and 1px black outlines use the `--hairline` token.
+Border widths are the exception on the dashboard, where the 1.167 Figma px input
+border uses `calc(0.5835 * var(--u))` and 1px black outlines use the `--hairline`
+token. The auth screens are 1×, so their 1px borders are `calc(1 * var(--u))`.
 
 ## Homepage
 
@@ -119,6 +139,10 @@ session; the old redirect to `/login` or `/dashboard` is gone, so the deployment
 homepage. The header CTA links to `/login`; of the other nav items, only "Benefits" (`#benefits`)
 and "Contact Us" (`#contact`) point anywhere. Measuring and composition come from
 `design/homepage/README.md` (the Figma frame is 1440 px wide at 1×).
+
+The nav pill is a floating glass pill: it stays pinned to the top of the viewport while the page
+scrolls beneath it, while the logo and CTA scroll with the header. Its Figma Glass effect is
+approximated in `SiteNav.module.css` (see `DEVIATIONS.md`).
 
 The page is a ~3,100 px scrolling document, so it uses a width-only scale unit instead of the
 auth `--u`:
@@ -144,6 +168,29 @@ viewBox so the `t` can animate; at rest the two composite pixel-identically. Glo
 scrollbar while wheel, trackpad, keyboard and touch scrolling keep working. These departures are
 recorded in `DEVIATIONS.md`.
 
+## Auth screens
+
+`/login` (`45:234`) and `/signup` (`82:673`) share one layout and one left panel:
+
+- `(auth)/layout.tsx` — the fixed stage, the 1440×1024 frame, the shared
+  `AuthPanel`, and the 690×986 form box at (720,19) with its green 1px border and
+  20px right-hand radii.
+- `components/auth/AuthPanel.tsx` — the 690×986 panel at (24,19): the shared
+  homepage texture (`hero-sides-panel-texture.png`, byte-identical in Figma), the
+  300×86 logo linking to `/`, the 400×400 mascot and the 592×187 tagline.
+- `components/auth/AuthHeader.tsx` — the spiky wordmark and "Welcome" as the
+  supplied vectors, plus a live DM Sans subtitle. The height is a prop
+  (280.8 login, 275.3 signup) because the two frames differ.
+- `components/ui/TextField.tsx` — 620×75 fields (306×77 name variant) with the
+  floating label, and the working show/hide eye on password fields.
+- `components/ui/Checkbox.tsx`, `PrimaryButton`, `SocialButton` and
+  `auth/DividerOr.tsx` — the remaining designed controls.
+
+Block spacing comes straight from the frames: login stacks header, socials,
+divider, form and footer with a 32px gap and 36.1px top padding, signup uses 25px
+and 3.85px. The signup name row and social row are 75px tall with 77px children
+centred in them, as drawn.
+
 ## Auth flow
 
 - `lib/auth/actions.ts` — `loginAction`, `signupAction`, `logoutAction` (`"use server"`), used through `useActionState`. Failure returns `{ error, ...values }` so the typed email survives; a wrong password and an unknown email return the same message.
@@ -160,16 +207,19 @@ Start the full stack first (`cd frontend && npm run up`, default port 3000). The
 default to `BASE_URL=http://localhost:3100`; override it if your port differs.
 
 ```bash
-BASE_URL=http://localhost:3000 npm run check:geometry     # 52 box/style assertions, +-0.5 px
+BASE_URL=http://localhost:3000 npm run check:geometry     # 113 box/style assertions, +-0.5 px
 BASE_URL=http://localhost:3000 npm run check:functional   # auth/route/cookie/token checks
-BASE_URL=http://localhost:3000 npm run check:visual       # 2880x1800 screenshots + pixelmatch
+BASE_URL=http://localhost:3000 npm run check:visual       # frame-size screenshots + pixelmatch
 BASE_URL=http://localhost:3000 npm run check:responsive   # no scrollbars at 6 viewport sizes
 ```
 
-`check:visual` writes `frontend/visual-checks/mine/<view>.png` and, when a reference
-exists at `frontend/visual-checks/reference/<view>.png`, a diff at
-`frontend/visual-checks/diff/<view>.png` plus the percentage of differing pixels. The
-signup, login and login-error frames are in place at 2880×1800. The dashboard
+`check:geometry` measures the auth pages at 1440×1024 (their frame size, where
+`--u` is exactly 1) and the dashboard at 1440×900. `check:visual` captures the auth
+screens at 1440×1024 and the dashboard at 1440×900, both at deviceScaleFactor 2,
+and writes `frontend/visual-checks/mine/<view>.png`; when a reference exists at
+`frontend/visual-checks/reference/<view>.png` it also writes a diff at
+`frontend/visual-checks/diff/<view>.png` and the percentage of differing pixels.
+The login and signup references are the Figma exports at 2880×2048. The dashboard
 frame could only be obtained at 1600×1000 before the Figma API rate limit, so add
 `frontend/visual-checks/reference/dashboard.png` at 2880×1800 when it becomes available.
 
