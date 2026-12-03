@@ -7,6 +7,7 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { SocialButton } from "@/components/ui/SocialButton";
 import { TextField } from "@/components/ui/TextField";
+import { AuthHeader } from "./AuthHeader";
 import { DividerOr } from "./DividerOr";
 import styles from "./SignupForm.module.css";
 
@@ -16,24 +17,36 @@ export function SignupForm() {
   const [state, formAction, pending] = useActionState(signupAction, INITIAL);
 
   return (
-    <form className={styles.form} action={formAction} noValidate>
-      <div className={styles.heading}>
-        <h1 className={`u-manrope ${styles.title}`}>Create your account</h1>
-        <p className={`u-dm ${styles.subtitle}`}>
-          Already have an account?{" "}
-          <Link href="/login" className={styles.link}>
-            Log in
-          </Link>
-        </p>
+    <div className={styles.content}>
+      <AuthHeader
+        subtitle="Create an account with us to continue to Dashboard"
+        height={275.3}
+      />
+
+      <div className={styles.socials}>
+        <SocialButton
+          provider="google"
+          className={styles.socialButton}
+        >
+          Continue with Google
+        </SocialButton>
+        <SocialButton
+          provider="github"
+          className={styles.socialButton}
+        >
+          Continue with GitHub
+        </SocialButton>
       </div>
 
-      <div className={styles.inputs}>
-        <div className={styles.nameRow}>
+      <DividerOr label="OR" />
+
+      <form className={styles.form} action={formAction} noValidate>
+        <div className={styles.names}>
           <TextField
             id="firstName"
             name="firstName"
-            placeholder="First Name"
-            srOnlyLabel="First name"
+            placeholder="First Name*"
+            variant="name"
             autoComplete="given-name"
             defaultValue={state.firstName}
             required
@@ -41,8 +54,8 @@ export function SignupForm() {
           <TextField
             id="lastName"
             name="lastName"
-            placeholder="Last Name"
-            srOnlyLabel="Last name"
+            placeholder="Last Name*"
+            variant="name"
             autoComplete="family-name"
             defaultValue={state.lastName}
             required
@@ -52,43 +65,49 @@ export function SignupForm() {
           id="email"
           name="email"
           type="email"
-          placeholder="Email"
-          srOnlyLabel="Email"
+          placeholder="Email address*"
           autoComplete="email"
           defaultValue={state.email}
           required
+          className={styles.emailField}
         />
         <TextField
           id="password"
           name="password"
           type="password"
-          placeholder="Password"
-          srOnlyLabel="Password"
+          placeholder="Password*"
           autoComplete="new-password"
           required
+          className={styles.passwordField}
         />
-        <Checkbox id="terms" name="terms">
-          I agree to:{" "}
-          <a href="#" className={styles.termsLink}>
-            Terms &amp; Conditions
-          </a>
-        </Checkbox>
 
+        <div className={styles.terms}>
+          <Checkbox id="terms" name="terms">
+            I agree to{" "}
+            <a href="#" className={styles.termsLink}>
+              Terms &amp; Conditions
+            </a>
+          </Checkbox>
+        </div>
+
+        <PrimaryButton className={styles.cta} aria-busy={pending}>
+          Continue
+        </PrimaryButton>
+      </form>
+
+      <div className={styles.footerRow}>
         {state.error ? (
           <p id="form-error" role="alert" className={`u-dm ${styles.error}`}>
             {state.error}
           </p>
         ) : null}
+        <p className={`u-dm ${styles.footer}`}>
+          New to Catcus?{" "}
+          <Link href="/login" className={styles.footerLink}>
+            Login
+          </Link>
+        </p>
       </div>
-
-      <div className={styles.ctaGroup}>
-        <PrimaryButton aria-busy={pending}>Create account</PrimaryButton>
-        <DividerOr label="Or sign in with" />
-        <div className={styles.socials}>
-          <SocialButton>Continue with Google</SocialButton>
-          <SocialButton>Continue with GitHub</SocialButton>
-        </div>
-      </div>
-    </form>
+    </div>
   );
 }

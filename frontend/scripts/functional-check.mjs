@@ -206,8 +206,18 @@ await page.goto(`${BASE}/login`);
 await settle();
 await page.check("#remember");
 record("checkbox toggles", await page.isChecked("#remember"));
-await page.fill("#email", "andrewmartin@catcus.com");
 await page.fill("#password", "Password@12");
+await page.click('button[aria-label="Show password"]');
+record(
+  "eye toggle reveals the password",
+  (await page.getAttribute("#password", "type")) === "text",
+);
+await page.click('button[aria-label="Hide password"]');
+record(
+  "eye toggle hides it again",
+  (await page.getAttribute("#password", "type")) === "password",
+);
+await page.fill("#email", "andrewmartin@catcus.com");
 await page.focus("#email");
 await page.keyboard.press("Enter");
 await page.waitForURL("**/dashboard");

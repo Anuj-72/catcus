@@ -1,0 +1,60 @@
+/*
+ * Left panel: 690x986 at (24,19) in both auth frames, rounded 20px on the two
+ * left corners. Children are placed from the Figma nodes (frame-relative CSS
+ * px), not from a flow layout.
+ */
+.panel {
+  position: absolute;
+  left: calc(24 * var(--u));
+  top: calc(19 * var(--u));
+  width: calc(690 * var(--u));
+  height: calc(986 * var(--u));
+  overflow: hidden;
+  border-top-left-radius: calc(20 * var(--u));
+  border-bottom-left-radius: calc(20 * var(--u));
+}
+
+/* `60:314` fills the panel with the shared green texture, object-fit cover. */
+.texture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* `45:243`: a 300x86 link to the site root at (78,72). */
+.logo {
+  position: absolute;
+  left: calc(78 * var(--u));
+  top: calc(72 * var(--u));
+  display: block;
+  width: calc(300 * var(--u));
+  height: calc(86 * var(--u));
+}
+
+.logo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* `45:294`: the mascot, 400x400 at (78,228). */
+.mascot {
+  position: absolute;
+  left: calc(78 * var(--u));
+  top: calc(228 * var(--u));
+  width: calc(400 * var(--u));
+  height: calc(400 * var(--u));
+}
+
+/* `57:310`: the "building things that matter..." lockup. The 577x183 node
+   carries the 592x187 export with a small bleed, so the image is placed at the
+   export's own origin (-2,-2 from the node). */
+.tagline {
+  position: absolute;
+  left: calc(76 * var(--u));
+  top: calc(696 * var(--u));
+  width: calc(592 * var(--u));
+  height: calc(187 * var(--u));
+}

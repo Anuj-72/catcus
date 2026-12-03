@@ -41,112 +41,139 @@ const settle = async () => {
   await page.waitForTimeout(150);
 };
 
+/* ---------- Auth layout (1440x1024 frames at 1x) ---------- */
+await page.setViewportSize({ width: 1440, height: 1024 });
+
+const LEFT_PANEL = { x: 24, y: 19, width: 690, height: 986 };
+const RIGHT_BOX = { x: 720, y: 19, width: 690, height: 986 };
+
+const checkAuthChrome = async (pageName) => {
+  const frameBox = await box(page.locator("main > div").first());
+  check(`${pageName}: frame x`, frameBox.x, 0);
+  check(`${pageName}: frame y`, frameBox.y, 0);
+  check(`${pageName}: frame width`, frameBox.width, 1440);
+  check(`${pageName}: frame height`, frameBox.height, 1024);
+
+  const frame = page.locator("main > div").first();
+  const panelBox = await box(frame.locator(":scope > div").nth(0));
+  check(`${pageName}: left panel x`, panelBox.x, LEFT_PANEL.x);
+  check(`${pageName}: left panel y`, panelBox.y, LEFT_PANEL.y);
+  check(`${pageName}: left panel width`, panelBox.width, LEFT_PANEL.width);
+  check(`${pageName}: left panel height`, panelBox.height, LEFT_PANEL.height);
+
+  /* Children are panel-relative in the frame: (78,72), (78,228), (76,696). */
+  const logo = await box(page.locator('main a[aria-label="Catcus home"]'));
+  check(`${pageName}: logo x`, logo.x - panelBox.x, 78);
+  check(`${pageName}: logo y`, logo.y - panelBox.y, 72);
+  check(`${pageName}: logo width`, logo.width, 300);
+  check(`${pageName}: logo height`, logo.height, 86);
+
+  const mascot = await box(page.locator('main img[src*="panel-mascot"]'));
+  check(`${pageName}: mascot x`, mascot.x - panelBox.x, 78);
+  check(`${pageName}: mascot y`, mascot.y - panelBox.y, 228);
+  check(`${pageName}: mascot size`, mascot.width, 400);
+
+  const tagline = await box(page.locator('main img[src*="panel-tagline"]'));
+  check(`${pageName}: tagline x`, tagline.x - panelBox.x, 76);
+  check(`${pageName}: tagline y`, tagline.y - panelBox.y, 696);
+  check(`${pageName}: tagline width`, tagline.width, 592);
+};
+
 /* ---------- Create Account ---------- */
 await page.goto(`${BASE}/signup`);
 await settle();
+await checkAuthChrome("signup");
 
-const card = await box(page.locator("main > div").first());
-check("signup: left card x", card.x, 20);
-check("signup: left card y", card.y, 20);
-check("signup: left card width", card.width, 700);
-check("signup: left card height", card.height, 860);
+const boxSignup = await box(page.locator("main > div").first().locator(":scope > div").nth(1));
+check("signup: form box x", boxSignup.x, RIGHT_BOX.x);
+check("signup: form box y", boxSignup.y, RIGHT_BOX.y);
+check("signup: form box width", boxSignup.width, RIGHT_BOX.width);
+check("signup: form box height", boxSignup.height, RIGHT_BOX.height);
 
-const panel = await box(page.locator("main > div").nth(1));
-check("signup: form panel x", panel.x, 720);
-check("signup: form panel y", panel.y, 20);
-check("signup: form panel width", panel.width, 700);
-check("signup: form panel height", panel.height, 860);
+const header = await box(page.locator("main header"));
+check("signup: header top (4.85 gap + 1px border)", header.y - boxSignup.y, 4.85);
+check("signup: header height", header.height, 275.3);
 
+const google = await box(page.getByRole("button", { name: "Continue with Google" }));
+const github = await box(page.getByRole("button", { name: "Continue with GitHub" }));
+check("signup: social box width", google.width, 306);
+check("signup: social box height", google.height, 77);
+check("signup: gap between social boxes", github.x - (google.x + google.width), 14);
+/* 25px block gap, minus the 1px the 77-tall button overhangs the 75px row. */
+check("signup: header -> social row", google.y - (header.y + header.height), 24);
+
+const namesRow = await box(page.locator("#firstName").locator("xpath=../.."));
 const first = await box(page.locator("#firstName"));
+const last = await box(page.locator("#lastName"));
 const email = await box(page.locator("#email"));
 const password = await box(page.locator("#password"));
+const terms = await box(page.locator('label[for="terms"]'));
 const createBtn = await box(page.locator('form button[type="submit"]'));
-const google = await box(page.locator('form button[type="button"]').first());
-const github = await box(page.locator('form button[type="button"]').nth(1));
+const signupFooter = await box(page.locator('main p:has(a[href="/login"])'));
 
-check("signup: first name box width", first.width, 245);
-check("signup: first name box height", first.height, 58.3335);
-check("signup: email box width", email.width, 525);
-check("signup: email box height", email.height, 58.3335);
-check("signup: gap first-name row -> email", email.y - (first.y + first.height), 36);
-check("signup: gap email -> password", password.y - (email.y + email.height), 36);
-check("signup: primary button width", createBtn.width, 525);
-check("signup: primary button height", createBtn.height, 58.3335);
-check("signup: social box width", google.width, 245);
-check("signup: gap between social boxes", github.x - (google.x + google.width), 35);
-
-/* The two words in the left card must share one baseline, not just be
-   bottom-aligned: the script's descender made that lift it. Pinyon Script's
-   drawn baseline sits ~4px higher than its font metrics report, so `.matter`
-   carries a 4px downward nudge; the tolerance covers that nudge and nothing
-   more (bottom-aligning would put the delta near 40px). */
-const words = await page.evaluate(() => {
-  const ctx = document.createElement("canvas").getContext("2d");
-  const spans = [...document.querySelectorAll("main span")].filter((el) =>
-    ["that", "Matter ..."].includes(el.textContent.trim()),
-  );
-  return spans.map((el) => {
-    const cs = getComputedStyle(el);
-    const rect = el.getBoundingClientRect();
-    const lineHeight = parseFloat(cs.lineHeight);
-    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    const metrics = ctx.measureText(el.textContent.trim());
-    const halfLeading =
-      (lineHeight - (metrics.fontBoundingBoxAscent + metrics.fontBoundingBoxDescent)) / 2;
-    return {
-      text: el.textContent.trim(),
-      baseline: rect.top + halfLeading + metrics.fontBoundingBoxAscent,
-      parentAlign: getComputedStyle(el.parentElement).alignItems,
-    };
-  });
-});
-const rowAlign = words[0].parentAlign;
-results.push({
-  assertion: "signup: word row uses baseline alignment",
-  expected: "baseline",
-  actual: rowAlign,
-  result: rowAlign === "baseline" ? "PASS" : "FAIL",
-});
-if (rowAlign !== "baseline") failures += 1;
-const baselineDelta = Math.abs(words[0].baseline - words[1].baseline);
-results.push({
-  assertion: "signup: that / Matter baseline delta",
-  expected: "< 6px",
-  actual: `${baselineDelta.toFixed(2)}px`,
-  result: baselineDelta < 6 ? "PASS" : "FAIL",
-});
-if (baselineDelta >= 6) failures += 1;
+check("signup: name box width", first.width, 306);
+check("signup: name box height", first.height, 77);
+check("signup: gap between name boxes", last.x - (first.x + first.width), 14);
+check("signup: email box width", email.width, 620);
+check("signup: email box height", email.height, 75);
+check("signup: first-name row -> email", email.y - (namesRow.y + namesRow.height), 33);
+check("signup: email -> password", password.y - (email.y + email.height), 33);
+check("signup: checkbox row height", terms.height, 33);
+check("signup: password -> terms row", terms.y - (password.y + password.height), 25);
+check("signup: primary button width", createBtn.width, 620);
+check("signup: primary button height", createBtn.height, 75);
+check("signup: terms row -> CTA", createBtn.y - (terms.y + terms.height), 25);
+check("signup: footer height", signupFooter.height, 35);
+check("signup: CTA -> footer", signupFooter.y - (createBtn.y + createBtn.height), 25);
 
 /* ---------- Login ---------- */
 await page.goto(`${BASE}/login`);
 await settle();
+await checkAuthChrome("login");
 
-const loginCard = await box(page.locator("main > div").first());
-check("login: left card x", loginCard.x, 20);
-check("login: left card width", loginCard.width, 700);
+const boxLogin = await box(page.locator("main > div").first().locator(":scope > div").nth(1));
+check("login: form box x", boxLogin.x, RIGHT_BOX.x);
+check("login: form box y", boxLogin.y, RIGHT_BOX.y);
+check("login: form box width", boxLogin.width, RIGHT_BOX.width);
+check("login: form box height", boxLogin.height, RIGHT_BOX.height);
 
-const emailLabel = page.locator('label[for="email"]');
-const emailInput = page.locator("#email");
-const emailLabelBox = await box(emailLabel);
-const emailInputBox = await box(emailInput);
-check(
-  "login: label -> box gap",
-  emailInputBox.y - (emailLabelBox.y + emailLabelBox.height),
-  11,
-);
+const loginHeader = await box(page.locator("main header"));
+check("login: header top (36.1 gap + 1px border)", loginHeader.y - boxLogin.y, 37.1);
+check("login: header height", loginHeader.height, 280.8);
 
-const pwLabelBox = await box(page.locator('label[for="password"]'));
-check(
-  "login: gap between input groups",
-  pwLabelBox.y - (emailInputBox.y + emailInputBox.height),
-  47.5,
-);
+const loginGoogle = await box(page.getByRole("button", { name: "Continue with Google" }));
+const loginGithub = await box(page.getByRole("button", { name: "Continue with GitHub" }));
+check("login: social box width", loginGoogle.width, 306);
+check("login: social box height", loginGoogle.height, 75);
+check("login: gap between social boxes", loginGithub.x - (loginGoogle.x + loginGoogle.width), 8);
+check("login: header -> social row", loginGoogle.y - (loginHeader.y + loginHeader.height), 32);
 
+const orLabel = await box(page.getByText("OR", { exact: true }));
+const orRow = await box(page.getByText("OR", { exact: true }).locator(".."));
+check("login: social row -> divider", orRow.y - (loginGoogle.y + loginGoogle.height), 32);
+check("login: divider row height", orRow.height, 42);
+check("login: divider label centred", orLabel.x + orLabel.width / 2, boxLogin.x + boxLogin.width / 2);
+
+const loginEmail = await box(page.locator("#email"));
+const loginPassword = await box(page.locator("#password"));
+const remember = await box(page.locator('label[for="remember"]'));
 const signIn = await box(page.locator('form button[type="submit"]'));
-check("login: button left offset vs inputs", signIn.x - emailInputBox.x, 1);
-check("login: button width", signIn.width, 525);
+const loginFooter = await box(page.locator('main p:has(a[href="/signup"])'));
+
+check("login: email box width", loginEmail.width, 620);
+check("login: email box height", loginEmail.height, 75);
+check("login: divider -> email", loginEmail.y - (orRow.y + orRow.height), 32);
+check("login: email -> password", loginPassword.y - (loginEmail.y + loginEmail.height), 42);
+check("login: checkbox row height", remember.height, 33);
+check("login: password -> options row", remember.y - (loginPassword.y + loginPassword.height), 25);
+check("login: primary button width", signIn.width, 620);
+check("login: primary button height", signIn.height, 75);
+check("login: options row -> CTA", signIn.y - (remember.y + remember.height), 26);
+check("login: footer height", loginFooter.height, 35);
+check("login: CTA -> footer", loginFooter.y - (signIn.y + signIn.height), 32);
 
 /* ---------- Dashboard ---------- */
+await page.setViewportSize({ width: 1440, height: 900 });
 await page.goto(`${BASE}/login`);
 await settle();
 await page.fill("#email", "andrewmartin@catcus.com");
@@ -186,39 +213,61 @@ check("dashboard: logout height", logout.height, 75);
 
 /* ---------- Computed styles ---------- */
 await context.clearCookies();
+await page.setViewportSize({ width: 1440, height: 1024 });
 await page.goto(`${BASE}/signup`);
 await settle();
 
-const h1 = await page.locator("h1").evaluate((el) => {
+/* The heading is the supplied "Welcome" vector; the subtitle below it is live
+   DM Sans (correcting the frame's "Dashboard]" typo). */
+const welcome = await box(page.locator("main h1 img"));
+check("style: Welcome vector width", welcome.width, 282.069);
+check("style: Welcome vector height", welcome.height, 54.9);
+
+const subtitle = await page.locator("main header p").evaluate((el) => {
   const cs = getComputedStyle(el);
-  return { size: parseFloat(cs.fontSize), weight: cs.fontWeight, family: cs.fontFamily };
+  return {
+    text: el.textContent.trim(),
+    size: parseFloat(cs.fontSize),
+    weight: cs.fontWeight,
+    family: cs.fontFamily,
+  };
 });
-check("style: H1 font-size", h1.size, 52.5);
+check("style: subtitle font-size", subtitle.size, 25);
 results.push({
-  assertion: "style: H1 font-weight",
-  expected: "700",
-  actual: h1.weight,
-  result: h1.weight === "700" ? "PASS" : "FAIL",
+  assertion: "style: subtitle weight is 300",
+  expected: "300",
+  actual: subtitle.weight,
+  result: subtitle.weight === "300" ? "PASS" : "FAIL",
 });
-if (h1.weight !== "700") failures += 1;
+if (subtitle.weight !== "300") failures += 1;
 results.push({
-  assertion: "style: H1 family is Manrope",
-  expected: "Manrope",
-  actual: h1.family,
-  result: h1.family.toLowerCase().includes("manrope") ? "PASS" : "FAIL",
+  assertion: "style: subtitle family is DM Sans",
+  expected: "DM Sans",
+  actual: subtitle.family,
+  result: subtitle.family.toLowerCase().includes("dm sans") ? "PASS" : "FAIL",
 });
-if (!h1.family.toLowerCase().includes("manrope")) failures += 1;
+if (!subtitle.family.toLowerCase().includes("dm sans")) failures += 1;
+results.push({
+  assertion: "signup: subtitle copy (typo fixed)",
+  expected: "Create an account with us to continue to Dashboard",
+  actual: subtitle.text,
+  result:
+    subtitle.text === "Create an account with us to continue to Dashboard"
+      ? "PASS"
+      : "FAIL",
+});
+if (subtitle.text !== "Create an account with us to continue to Dashboard") failures += 1;
 
 const btnWeight = await page
   .locator('form button[type="submit"]')
   .evaluate((el) => getComputedStyle(el).fontWeight);
 results.push({
-  assertion: "style: primary button weight (DM Sans 500)",
-  expected: "500",
+  assertion: "style: primary button weight (DM Sans 400)",
+  expected: "400",
   actual: btnWeight,
-  result: btnWeight === "500" ? "PASS" : "FAIL",
+  result: btnWeight === "400" ? "PASS" : "FAIL",
 });
-if (btnWeight !== "500") failures += 1;
+if (btnWeight !== "400") failures += 1;
 
 const dmOpsz = await page
   .locator("#email")

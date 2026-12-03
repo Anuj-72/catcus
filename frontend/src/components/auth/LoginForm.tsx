@@ -7,6 +7,7 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { SocialButton } from "@/components/ui/SocialButton";
 import { TextField } from "@/components/ui/TextField";
+import { AuthHeader } from "./AuthHeader";
 import { DividerOr } from "./DividerOr";
 import styles from "./LoginForm.module.css";
 
@@ -18,24 +19,25 @@ export function LoginForm({ initialError = false }: { initialError?: boolean }) 
   const error = state.error ?? (initialError ? BAD_CREDENTIALS : undefined);
 
   return (
-    <form className={styles.form} action={formAction} noValidate>
-      <div className={styles.heading}>
-        <h1 className={`u-manrope ${styles.title}`}>Welcome Back</h1>
-        <p className={`u-dm ${styles.subtitle}`}>
-          New to Catcus?{" "}
-          <Link href="/signup" className={styles.link}>
-            Create Account
-          </Link>
-        </p>
+    <div className={styles.content}>
+      <AuthHeader
+        subtitle="Log in to Catcus to continue to Dashboard"
+        height={280.8}
+      />
+
+      <div className={styles.socials}>
+        <SocialButton provider="google">Continue with Google</SocialButton>
+        <SocialButton provider="github">Continue with GitHub</SocialButton>
       </div>
 
-      <div className={styles.fields}>
+      <DividerOr label="OR" />
+
+      <form className={styles.form} action={formAction} noValidate>
         <TextField
           id="email"
           name="email"
           type="email"
-          label="Email address"
-          placeholder="someone@example.com"
+          placeholder="Email address*"
           autoComplete="email"
           defaultValue={state.email}
           error={Boolean(error)}
@@ -45,38 +47,37 @@ export function LoginForm({ initialError = false }: { initialError?: boolean }) 
           id="password"
           name="password"
           type="password"
-          label="Password here"
-          placeholder="Password@12"
+          placeholder="Password*"
           autoComplete="current-password"
           error={Boolean(error)}
           required
+          className={styles.passwordField}
         />
-      </div>
 
-      <div className={styles.remember}>
-        <Checkbox id="remember" name="remember">
-          Remember Me.
-        </Checkbox>
-      </div>
+        <div className={styles.options}>
+          <Checkbox id="remember" name="remember">
+            Remember Me
+          </Checkbox>
+        </div>
 
-      {error ? (
-        <p id="form-error" role="alert" className={`u-dm ${styles.error}`}>
-          {error}
-        </p>
-      ) : null}
-
-      <div className={styles.ctaGroup}>
-        <PrimaryButton className={styles.ctaButton} aria-busy={pending}>
-          Sign In
+        <PrimaryButton className={styles.cta} aria-busy={pending}>
+          Continue
         </PrimaryButton>
-        <div className={styles.divider}>
-          <DividerOr label="Or sign in with" />
-        </div>
-        <div className={styles.socials}>
-          <SocialButton>Or sign in with Google</SocialButton>
-          <SocialButton>Or sign in with GitHub</SocialButton>
-        </div>
+      </form>
+
+      <div className={styles.footerRow}>
+        {error ? (
+          <p id="form-error" role="alert" className={`u-dm ${styles.error}`}>
+            {error}
+          </p>
+        ) : null}
+        <p className={`u-dm ${styles.footer}`}>
+          New to Catcus?{" "}
+          <Link href="/signup" className={styles.footerLink}>
+            Create Account
+          </Link>
+        </p>
       </div>
-    </form>
+    </div>
   );
 }

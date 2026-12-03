@@ -45,6 +45,15 @@
   --border: #dcd8cc;
   --white: #ffffff;
 
+  /* Auth screens (Login `45:234`, Create Account `82:673`). Those frames are
+     1440x1024 at 1x, so their Figma values are CSS px as written. */
+  --auth-bg: #f2f2f7; /* page, form box and field interiors */
+  --auth-line: #b8b8b8; /* field, social button and checkbox borders */
+  --auth-ink: #294936; /* brand green: box border, labels, links, CTA fill */
+  --auth-text: #000000; /* body copy */
+  --auth-placeholder: #b8b8b8;
+  --auth-on-ink: #f2f2f7; /* CTA label */
+
   /* Line heights measured from Figma's auto line heights (STYLE.md §2.2). */
   --lh-manrope: 1.366;
   --lh-dm: 1.302;

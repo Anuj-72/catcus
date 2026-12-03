@@ -1,8 +1,8 @@
 import { LoginForm } from "@/components/auth/LoginForm";
 
 /**
- * `/login?state=error` renders the designed error state without submitting, so
- * it can be screenshot-compared with Figma frame 33:70. Development only.
+ * `/login?state=error` renders the error state without submitting, so it can be
+ * previewed without a failed sign-in. Development only; there is no error frame.
  */
 export default async function LoginPage({
   searchParams,

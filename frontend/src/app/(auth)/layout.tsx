@@ -1,4 +1,4 @@
-import { LeftCard } from "@/components/auth/LeftCard";
+import { AuthPanel } from "@/components/auth/AuthPanel";
 import styles from "./AuthLayout.module.css";
 
 /** Shared shell for Create Account, Login and the Login error state. */
@@ -7,8 +7,10 @@ export default function AuthLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <main className={styles.stage}>
-      <LeftCard />
-      <div className={styles.panel}>{children}</div>
+      <div className={styles.frame}>
+        <AuthPanel />
+        <div className={styles.box}>{children}</div>
+      </div>
     </main>
   );
 }

@@ -1,21 +1,57 @@
-/* Social button: 490x116.667 Figma, same border/radius as an input box.
-   Text-only — the design has no provider icons. */
+/*
+ * Social button: 306x75 (login) / 306x77 (signup), 1px #B8B8B8, radius 2.
+ * Layout from `82:632`: 16px inner padding, 35px icon, 15px gap, then the label.
+ */
 .button {
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex: 1 1 0;
-  height: calc(58.3335 * var(--u));
-  border: calc(0.5835 * var(--u)) solid var(--border);
-  border-radius: calc(5.8335 * var(--u));
-  background: var(--field);
-  color: var(--placeholder);
-  font-size: calc(21.5835 * var(--u));
-  line-height: var(--lh-dm);
+  flex: none;
+  gap: calc(15 * var(--u));
+  width: calc(306 * var(--u));
+  height: var(--social-height, calc(75 * var(--u)));
+  padding: 0 calc(16 * var(--u));
+  border: calc(1 * var(--u)) solid var(--auth-line);
+  border-radius: calc(2 * var(--u));
+  background: transparent;
+  text-align: left;
   cursor: pointer;
-  white-space: nowrap;
+  transition: background-color 120ms ease;
 }
 
+/* No hover exists in the design; a faint tint keeps the layout fixed. */
 .button:hover {
-  background: #f7f4ec;
+  background: rgba(41, 73, 54, 0.04);
+}
+
+.icon {
+  flex: none;
+  width: calc(35 * var(--u));
+  height: calc(35 * var(--u));
+}
+
+/* Google: `82:617` masks the 36.46x37.75 logo with the 35x35 mask. */
+.google {
+  position: relative;
+  flex: none;
+  width: calc(35 * var(--u));
+  height: calc(35 * var(--u));
+  mask: url("/assets/auth/social-google-mask.svg") 0 0 / calc(35 * var(--u))
+    calc(35 * var(--u)) no-repeat;
+}
+
+.googleLogo {
+  position: absolute;
+  left: calc(-0.79 * var(--u));
+  top: calc(-2.07 * var(--u));
+  width: calc(36.4623 * var(--u));
+  height: calc(37.7488 * var(--u));
+}
+
+.label {
+  font-size: calc(25 * var(--u));
+  font-weight: 300;
+  line-height: 1.4;
+  letter-spacing: -0.05em;
+  color: var(--auth-text);
+  white-space: nowrap;
 }

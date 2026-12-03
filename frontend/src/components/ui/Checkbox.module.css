@@ -1,48 +1,59 @@
-/* Row is 40 Figma px tall; box 40x40 r8 -> 20x20 r4 at CSS scale. */
+/*
+ * Checkbox row: 30x30 box, radius 8, 1px #B8B8B8, 20px gap, 25px DM Sans.
+ * The row itself is 33 tall in both frames (the box is centred in it).
+ */
 .row {
   position: relative;
   display: flex;
   align-items: center;
-  gap: calc(17.5 * var(--u));
-  height: calc(20 * var(--u));
-  cursor: pointer;
+  gap: calc(20 * var(--u));
+  height: calc(33 * var(--u));
   width: fit-content;
+  cursor: pointer;
 }
 
 /* Kept in the DOM for keyboard and screen-reader users, drawn as the box below. */
 .native {
   position: absolute;
   left: 0;
-  top: 0;
-  width: calc(20 * var(--u));
-  height: calc(20 * var(--u));
+  top: calc(1.5 * var(--u));
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
   margin: 0;
   opacity: 0;
   cursor: pointer;
 }
 
 .box {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  width: calc(20 * var(--u));
-  height: calc(20 * var(--u));
-  border-radius: calc(4 * var(--u));
-  background: var(--field);
+  width: calc(30 * var(--u));
+  height: calc(30 * var(--u));
+  border: calc(1 * var(--u)) solid var(--auth-line);
+  border-radius: calc(8 * var(--u));
+  background: var(--auth-bg);
   /* Let clicks fall through to the real checkbox underneath. */
   pointer-events: none;
 }
 
+/* The exported tick is 30x30.5 with the glyph square starting at y 0.5, so it
+   is offset up half a pixel to land exactly on the box. */
 .tick {
-  width: calc(9.3084 * var(--u));
-  height: calc(6.9861 * var(--u));
+  position: absolute;
+  left: calc(-1 * var(--u));
+  top: calc(-0.5 * var(--u));
+  width: calc(30 * var(--u));
+  height: calc(30.5 * var(--u));
   opacity: 0;
   pointer-events: none;
 }
 
 .native:checked ~ .box {
-  background: var(--brand);
+  border-color: transparent;
+  background: transparent;
 }
 
 .native:checked ~ .box .tick {
@@ -50,14 +61,16 @@
 }
 
 .native:focus-visible ~ .box {
-  outline: calc(2 * var(--u)) solid var(--brand);
+  outline: calc(2 * var(--u)) solid var(--auth-ink);
   outline-offset: calc(2 * var(--u));
 }
 
-/* Text starts at x 75 Figma = 37.5 CSS: box 20 + gap 17.5. */
+/* The design sets no tracking on these labels, unlike the rest of the frame. */
 .text {
-  font-size: calc(15 * var(--u));
-  line-height: var(--lh-dm);
-  color: var(--muted);
+  font-size: calc(25 * var(--u));
+  font-weight: 300;
+  line-height: 1.4;
+  letter-spacing: normal;
+  color: var(--auth-text);
   white-space: nowrap;
 }

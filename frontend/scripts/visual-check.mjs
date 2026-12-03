@@ -1,7 +1,11 @@
 /**
- * Visual check: screenshots the four views at the Figma frame size
- * (1440x900 CSS px at deviceScaleFactor 2 = 2880x1800) and, when a Figma
- * reference PNG is present, diffs against it with pixelmatch.
+ * Visual check: screenshots each view at its Figma frame size at
+ * deviceScaleFactor 2 and, when a Figma reference PNG is present, diffs
+ * against it with pixelmatch.
+ *
+ * The auth frames (`45:234`, `82:673`) are 1440x1024 at 1x, so they are
+ * captured at 2880x2048; the dashboard frame is 1440x900 at 2x, captured at
+ * 2880x1800.
  *
  * Usage: node scripts/visual-check.mjs
  *   BASE_URL   default http://localhost:3100
@@ -17,10 +21,9 @@ const BASE = process.env.BASE_URL ?? "http://localhost:3100";
 const OUT = "visual-checks";
 
 const PAGES = [
-  { name: "signup", path: "/signup" },
-  { name: "login", path: "/login" },
-  { name: "login-error", path: "/login?state=error" },
-  { name: "dashboard", path: "/dashboard", signIn: true },
+  { name: "signup", path: "/signup", width: 1440, height: 1024 },
+  { name: "login", path: "/login", width: 1440, height: 1024 },
+  { name: "dashboard", path: "/dashboard", width: 1440, height: 900, signIn: true },
 ];
 
 const exists = async (file) => {
@@ -46,11 +49,8 @@ await mkdir(`${OUT}/diff`, { recursive: true });
 
 const browser = await chromium.launch();
 const context = await browser.newContext({
-  viewport: { width: 1440, height: 900 },
+  viewport: { width: 1440, height: 1024 },
   deviceScaleFactor: 2,
-  // The left-card ellipses drift continuously; emulating reduced motion parks
-  // them at their design position so captures are comparable with Figma.
-  reducedMotion: "reduce",
 });
 const page = await context.newPage();
 
@@ -70,6 +70,8 @@ const settle = async () => {
 const rows = [];
 
 for (const view of PAGES) {
+  await page.setViewportSize({ width: view.width, height: view.height });
+
   if (view.signIn) {
     await page.goto(`${BASE}/login`);
     await settle();
@@ -87,7 +89,7 @@ for (const view of PAGES) {
 
   const reference = `${OUT}/reference/${view.name}.png`;
   if (!(await exists(reference))) {
-    rows.push({ view: view.name, status: "no Figma reference (API rate-limited)" });
+    rows.push({ view: view.name, status: "no Figma reference" });
     continue;
   }
 
@@ -112,5 +114,5 @@ for (const view of PAGES) {
 
 await browser.close();
 
-console.log("\nVisual check (1440x900 @2x => 2880x1800)");
+console.log("\nVisual check (auth 1440x1024 @2x, dashboard 1440x900 @2x)");
 console.table(rows);
