@@ -7,9 +7,6 @@ export default function Benefits() {
       <h2 id="benefits-title" className={styles.headline}>
         We’ve cracked it, the code.
       </h2>
-      <p className={styles.subline}>
-        We shifted the focus to secure auth and reusable code
-      </p>
     </section>
   );
 }
