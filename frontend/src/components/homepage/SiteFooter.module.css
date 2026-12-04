@@ -1,25 +1,33 @@
 .footer {
-  width: calc(1360 * var(--hu));
+  position: relative;
+  width: calc(1404 * var(--hu));
+  height: calc(979 * var(--hu));
   display: flex;
   flex-direction: column;
   align-items: center;
+  padding: 0 calc(10 * var(--hu));
 }
 
+/* The wordmark is placed independently of the panel, which overlaps its bottom
+   55px. The bitmap bleeds 0.33% / 1.11% past its 1200 x 359 box. */
 .wordmarkWrap {
-  position: relative;
+  position: absolute;
   z-index: 0;
-  width: calc(1360 * var(--hu));
-  height: calc(420 * var(--hu));
-  margin-bottom: calc(-90 * var(--hu));
+  top: calc(45 * var(--hu));
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(1200 * var(--hu));
+  height: calc(359 * var(--hu));
 }
 
 .wordmark,
 .wordmarkT {
   position: absolute;
-  inset: 0;
+  inset: -1.11% -0.33%;
   display: block;
-  width: 100%;
-  height: 100%;
+  width: auto;
+  height: auto;
+  max-width: none;
 }
 
 /* The supplied wordmark is six per-letter groups; the 't' is its own asset so
@@ -44,10 +52,13 @@
   }
 }
 
-/* The panel deliberately overlaps the bottom 90 px of the wordmark. */
+/* The panel is pinned to the frame's bottom edge and overlaps the wordmark. */
 .panel {
-  position: relative;
+  position: absolute;
   z-index: 1;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
   width: calc(1360 * var(--hu));
   height: calc(630 * var(--hu));
   border-radius: calc(40 * var(--hu)) calc(40 * var(--hu)) 0 0;
@@ -79,6 +90,7 @@
 
 .team {
   display: block;
+  flex: none;
   width: calc(550.131 * var(--hu));
   height: calc(93.687 * var(--hu));
 }
@@ -87,10 +99,11 @@
   display: flex;
   flex-direction: column;
   gap: calc(10 * var(--hu));
-  font-family: var(--font-crimson-text), Georgia, serif;
+  font-family: var(--font-plus-jakarta), system-ui, sans-serif;
   font-weight: 400;
   font-size: calc(35 * var(--hu));
   line-height: 1.4;
+  white-space: nowrap;
   color: #fff;
 }
 
