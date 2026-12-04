@@ -1,5 +1,12 @@
+/*
+ * The page's 80px gap would stack with the 41px of air the wordmark carries
+ * inside its own frame, leaving 145px of whitespace above the footer against
+ * the 90-100px the other section boundaries show. The frame is pulled up so
+ * the vertical rhythm holds (DEVIATIONS.md, Homepage).
+ */
 .footer {
   position: relative;
+  margin-top: calc(-50 * var(--hu));
   width: calc(1404 * var(--hu));
   height: calc(979 * var(--hu));
   display: flex;

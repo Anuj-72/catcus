@@ -68,13 +68,14 @@ entry point. Measurements come from `frontend/design/homepage/README.md`.
 | The pill keeps its CSS glass approximation | The Figma node still carries `{ type: GLASS, radius: 4 }`, so the effect is still in the design even though the bar no longer floats over the hero | `SiteNav.module.css` |
 | The benefits headline's `text-underline-offset` is an explicit `15 × --hu` rather than `from-font` | Chromium draws the font's own underline at y = 117 of the 156 px line box; the design draws it at 129 | `Benefits.module.css` |
 | The points card content reserves `min-height: 277 × --hu` | The design's copy node carries a trailing blank line, and that line box is what holds the visible text 6 px above the card's centre | `Points.module.css` |
+| The gap above the footer is trimmed by 50 px | The page's 80 px section gap stacks with the 41 px of air inside the wordmark's own box, leaving 145 px of whitespace above the wordmark against the 91 / 90 / 100 px the other section boundaries show. The trimmed 95 px keeps the vertical rhythm | `SiteFooter.module.css` |
 | The page scrollbar is hidden app-wide | Requested; the design shows no scrollbar. Wheel, trackpad, keyboard and touch scrolling still work | `globals.css` |
 | Responsive behaviour is the desktop layout scaled proportionally with a width-only `--hu = min(100vw / 1440, 1px)` | The Figma file has no mobile or tablet frame; no breakpoint was designed. The 1 px cap stops the page growing past its native size | `HomePage.module.css` |
 | "Specifications" and "How-To" are non-interactive labels; social icons are `href="#"`; point copy is lorem ipsum; trusted logos 2–5 are placeholders | No target sections or destinations exist in the design | `SiteNav.tsx`, `SiteFooter.tsx`, `Points.tsx` |
 
 | Reproduction limit | Detail |
 |---|---|
-| **Page height** | Scroll height is ~3027 px against the frame's 3023 px: the points card content overflows its card, and the build wraps one fewer line than Figma's copy node. Both are expected. |
+| **Page height** | Scroll height is 2977 px against the frame's 3023 px: the footer is pulled up 50 px (see above), 4 px of the footer illustration bleeds past the frame, and the build wraps one fewer line than Figma's copy node. All expected. |
 | **Nav label widths** | Google's Crimson Text renders the four nav labels ~2 px narrower each than Figma's cut, so the centred pill redistributes them by up to 4 px. The auth screens record the same class of difference for DM Sans. |
 | **Footer contact widths** | Google's Plus Jakarta Sans renders the two contact lines ~2 px wider than Figma's cut, which pushes the socials row's label ~7 px right. The four social icons themselves land pixel-identically. |
 | **Glass effect** | Figma's Glass effect (Light −45° at 80 %, Refraction 80, Depth 20, Dispersion 50, Frost 4, Splay 0) has no CSS equivalent for refraction, depth or dispersion. It is approximated with a `--hu`-scaled 4 px `backdrop-filter: blur()`, a −45° 80 % white sheen, a white rim and faint red/blue inner edges. Browsers without `backdrop-filter` get a 65 % tint fallback. |

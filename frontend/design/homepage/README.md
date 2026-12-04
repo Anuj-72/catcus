@@ -67,6 +67,7 @@ Settled with the project owner. These override the raw Figma geometry where the 
 | Nav | The bar scrolls with the page. It is not pinned. (§3.1) |
 | Measurement precision | The values below are the Figma targets. Small pixel drift is accepted (§4). |
 | Footer overlap | The green panel overlapping the "Catcus" wordmark is **deliberate** (§3.6). |
+| Footer spacing | The section gap above the footer is trimmed by 50 px. The wordmark carries 41 px of its own air, so the frame's 80 px gap reads as 145 px of whitespace against the 90–100 px every other section boundary shows. Trimmed to 95 px (§3.6). |
 
 ---
 
@@ -83,7 +84,8 @@ sections scroll, each at its Figma height.
 | **Footer** | `45:104` | 979 px | Wordmark + green panel |
 
 Total = `15 + 1024 + 80 + 845 + 80 + 979 = 3023` — the frame's height exactly, because the root
-frame sets a top padding of 15 and a section gap of 80, and no bottom padding.
+frame sets a top padding of 15 and a section gap of 80, and no bottom padding. The build trims
+the last of those gaps by 50 px (see the decisions table above), so the rendered page is 2973 px.
 
 ```
 ┌──────────────────────────── 1440 ────────────────────────────┐
@@ -397,6 +399,11 @@ paragraph's text, but do account for its line box (§3.5 above).
 
 Layout: `display:flex; flex-direction:column; align-items:center; gap:10px; padding: 0 10px;` — but
 both children are **absolutely positioned**, so the frame's 979 px height is what defines the section.
+
+The frame starts 45 px below the middle frame's bottom edge plus the page's 80 px gap, but the
+wordmark's own box adds 41 px of air on top of that. The build therefore pulls the frame up by
+50 px, which brings the whitespace between the points copy and the wordmark from 145 px to 95 px —
+level with the 91 / 90 / 100 px the other section boundaries measure.
 
 | Part | Node | Box | Details |
 |---|---|---|---|
