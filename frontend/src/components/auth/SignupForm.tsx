@@ -19,23 +19,19 @@ export function SignupForm() {
   return (
     <div className={styles.content}>
       <AuthHeader
-        subtitle="Create an account with us to continue to Dashboard"
-        height={275.3}
+        instruction={{
+          src: "/assets/auth/header-instruction-signup.svg",
+          alt: "Create account with us to continue to Dashboard",
+          width: 408.435,
+          height: 14.8672,
+        }}
+        instructionGap={30}
+        height={221.8672}
       />
 
       <div className={styles.socials}>
-        <SocialButton
-          provider="google"
-          className={styles.socialButton}
-        >
-          Continue with Google
-        </SocialButton>
-        <SocialButton
-          provider="github"
-          className={styles.socialButton}
-        >
-          Continue with GitHub
-        </SocialButton>
+        <SocialButton provider="google">Continue with Google</SocialButton>
+        <SocialButton provider="github">Continue with GitHub</SocialButton>
       </div>
 
       <DividerOr label="OR" />
@@ -69,7 +65,6 @@ export function SignupForm() {
           autoComplete="email"
           defaultValue={state.email}
           required
-          className={styles.emailField}
         />
         <TextField
           id="password"
@@ -78,36 +73,31 @@ export function SignupForm() {
           placeholder="Password*"
           autoComplete="new-password"
           required
-          className={styles.passwordField}
         />
 
-        <div className={styles.terms}>
-          <Checkbox id="terms" name="terms">
-            I agree to{" "}
-            <a href="#" className={styles.termsLink}>
-              Terms &amp; Conditions
-            </a>
-          </Checkbox>
-        </div>
+        <Checkbox id="terms" name="terms">
+          I agree to{" "}
+          <a href="#" className={styles.termsLink}>
+            Terms &amp; Conditions
+          </a>
+        </Checkbox>
 
-        <PrimaryButton className={styles.cta} aria-busy={pending}>
-          Continue
-        </PrimaryButton>
-      </form>
+        <PrimaryButton aria-busy={pending}>Continue</PrimaryButton>
 
-      <div className={styles.footerRow}>
-        {state.error ? (
-          <p id="form-error" role="alert" className={`u-dm ${styles.error}`}>
-            {state.error}
+        <div className={styles.footerRow}>
+          {state.error ? (
+            <p id="form-error" role="alert" className={`u-dm ${styles.error}`}>
+              {state.error}
+            </p>
+          ) : null}
+          <p className={`u-dm ${styles.footer}`}>
+            Already have an account?{" "}
+            <Link href="/login" className={styles.footerLink}>
+              Login
+            </Link>
           </p>
-        ) : null}
-        <p className={`u-dm ${styles.footer}`}>
-          New to Catcus?{" "}
-          <Link href="/login" className={styles.footerLink}>
-            Login
-          </Link>
-        </p>
-      </div>
+        </div>
+      </form>
     </div>
   );
 }

@@ -21,8 +21,14 @@ export function LoginForm({ initialError = false }: { initialError?: boolean }) 
   return (
     <div className={styles.content}>
       <AuthHeader
-        subtitle="Log in to Catcus to continue to Dashboard"
-        height={280.8}
+        instruction={{
+          src: "/assets/auth/header-instruction-login.svg",
+          alt: "Log in to Catcus to continue to Dashboard",
+          width: 350,
+          height: 19,
+        }}
+        instructionGap={25}
+        height={221}
       />
 
       <div className={styles.socials}>
@@ -51,33 +57,28 @@ export function LoginForm({ initialError = false }: { initialError?: boolean }) 
           autoComplete="current-password"
           error={Boolean(error)}
           required
-          className={styles.passwordField}
         />
 
-        <div className={styles.options}>
-          <Checkbox id="remember" name="remember">
-            Remember Me
-          </Checkbox>
-        </div>
+        <Checkbox id="remember" name="remember">
+          Remember Me
+        </Checkbox>
 
-        <PrimaryButton className={styles.cta} aria-busy={pending}>
-          Continue
-        </PrimaryButton>
-      </form>
+        <PrimaryButton aria-busy={pending}>Continue</PrimaryButton>
 
-      <div className={styles.footerRow}>
-        {error ? (
-          <p id="form-error" role="alert" className={`u-dm ${styles.error}`}>
-            {error}
+        <div className={styles.footerRow}>
+          {error ? (
+            <p id="form-error" role="alert" className={`u-dm ${styles.error}`}>
+              {error}
+            </p>
+          ) : null}
+          <p className={`u-dm ${styles.footer}`}>
+            New to Catcus?{" "}
+            <Link href="/signup" className={styles.footerLink}>
+              Create Account
+            </Link>
           </p>
-        ) : null}
-        <p className={`u-dm ${styles.footer}`}>
-          New to Catcus?{" "}
-          <Link href="/signup" className={styles.footerLink}>
-            Create Account
-          </Link>
-        </p>
-      </div>
+        </div>
+      </form>
     </div>
   );
 }

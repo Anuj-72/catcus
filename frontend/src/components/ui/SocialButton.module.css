@@ -1,15 +1,17 @@
 /*
- * Social button: 306x75 (login) / 306x77 (signup), 1px #B8B8B8, radius 2.
- * Layout from `82:632`: 16px inner padding, 35px icon, 15px gap, then the label.
+ * Social button: 250x60, 1px #B8B8B8, radius 2. Layout from `82:632`: the 25px
+ * icon and the label are centred as a group with a 15px gap, inside 15px of
+ * side padding.
  */
 .button {
   display: flex;
   align-items: center;
+  justify-content: center;
   flex: none;
   gap: calc(15 * var(--u));
-  width: calc(306 * var(--u));
-  height: var(--social-height, calc(75 * var(--u)));
-  padding: 0 calc(16 * var(--u));
+  width: calc(250 * var(--u));
+  height: var(--social-height, calc(60 * var(--u)));
+  padding: 0 calc(15 * var(--u));
   border: calc(1 * var(--u)) solid var(--auth-line);
   border-radius: calc(2 * var(--u));
   background: transparent;
@@ -25,30 +27,31 @@
 
 .icon {
   flex: none;
-  width: calc(35 * var(--u));
-  height: calc(35 * var(--u));
+  width: calc(25 * var(--u));
+  height: calc(25 * var(--u));
 }
 
-/* Google: `82:617` masks the 36.46x37.75 logo with the 35x35 mask. */
+/* Google: `82:617` masks the 26.564x28.042 logo with the 25x25 mask, whose own
+   box lands on the button's icon slot. */
 .google {
   position: relative;
   flex: none;
-  width: calc(35 * var(--u));
-  height: calc(35 * var(--u));
-  mask: url("/assets/auth/social-google-mask.svg") 0 0 / calc(35 * var(--u))
-    calc(35 * var(--u)) no-repeat;
+  width: calc(25 * var(--u));
+  height: calc(25 * var(--u));
+  mask: url("/assets/auth/social-google-mask.svg") 0 0 / calc(25 * var(--u))
+    calc(25 * var(--u)) no-repeat;
 }
 
 .googleLogo {
   position: absolute;
-  left: calc(-0.79 * var(--u));
-  top: calc(-2.07 * var(--u));
-  width: calc(36.4623 * var(--u));
-  height: calc(37.7488 * var(--u));
+  left: calc(-0.868 * var(--u));
+  top: calc(-2.421 * var(--u));
+  width: calc(26.564 * var(--u));
+  height: calc(28.042 * var(--u));
 }
 
 .label {
-  font-size: calc(25 * var(--u));
+  font-size: calc(20 * var(--u));
   font-weight: 300;
   line-height: 1.4;
   letter-spacing: -0.05em;

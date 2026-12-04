@@ -1,59 +1,47 @@
 /*
- * Login box content. The frame (`45:234`) stacks five blocks with a 32px gap
- * and 37.1px top padding; the box's 1px border takes one of those pixels.
+ * Login box content. The frame (`60:315`) centres a 514 wide column in its
+ * 690x986 box with 35px side and 55px vertical padding; the column's four
+ * blocks are 40 apart and the form's five rows 30 apart.
  */
 .content {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: calc(620 * var(--u));
-  padding-top: calc(36.1 * var(--u));
-  gap: calc(32 * var(--u));
+  justify-content: center;
+  width: calc(514 * var(--u));
+  height: 100%;
+  padding: calc(55 * var(--u)) 0;
+  gap: calc(40 * var(--u));
 }
 
-/* Two 306px buttons with the design's 8px gap: 620 total. */
+/* Two 250px buttons with the design's 14px gap: 514 total. */
 .socials {
   display: flex;
   justify-content: center;
-  gap: calc(8 * var(--u));
+  gap: calc(14 * var(--u));
   flex: none;
 }
 
-/* Form (`135:181`): 620x351, fields 42/25/26 apart. */
+/* Form (`135:181`): 514x350, rows 30 apart. */
 .form {
   display: flex;
   flex-direction: column;
   width: 100%;
   flex: none;
+  gap: calc(30 * var(--u));
 }
 
-.passwordField {
-  margin-top: calc(42 * var(--u));
-}
-
-.options {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: calc(25 * var(--u));
-  height: calc(33 * var(--u));
-}
-
-.cta {
-  margin-top: calc(26 * var(--u));
-}
-
-/* Frame 22: 620x35, DM Sans Light with a green Medium link at x 167. */
+/* Frame 22: 514x28, DM Sans Light with a green Medium link at x 136. */
 .footerRow {
   position: relative;
   width: 100%;
-  height: calc(35 * var(--u));
+  height: calc(28 * var(--u));
   flex: none;
 }
 
 .footer {
   margin: 0;
-  font-size: calc(25 * var(--u));
+  font-size: calc(20 * var(--u));
   font-weight: 300;
   line-height: 1.4;
   letter-spacing: -0.05em;
@@ -71,7 +59,7 @@
   text-underline-offset: 0.1em;
 }
 
-/* No error state exists in the frame. The message sits in the 32px gap above
+/* No error state exists in the frame. The message sits in the 30px gap above
    the footer so the designed layout never moves; the fields carry the red
    border. */
 .error {
