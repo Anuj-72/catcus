@@ -1,14 +1,19 @@
 /*
  * Left panel: 690x986 at (24,19) in both auth frames, rounded 20px on the two
- * left corners. Children are placed from the Figma nodes (frame-relative CSS
- * px), not from a flow layout.
+ * left corners. The frame lays its contents out as a 548 wide column with 64px
+ * side and 72px vertical padding; because the column (800 tall) is shorter than
+ * the padded panel, `align-items: center` pulls it 21px below the 72px edge, so
+ * the logo's box lands at panel-relative (64, 93) and the mascot at (64, 249).
  */
 .panel {
   position: absolute;
   left: calc(24 * var(--u));
   top: calc(19 * var(--u));
+  display: flex;
+  align-items: center;
   width: calc(690 * var(--u));
   height: calc(986 * var(--u));
+  padding: calc(72 * var(--u)) calc(64 * var(--u));
   overflow: hidden;
   border-top-left-radius: calc(20 * var(--u));
   border-bottom-left-radius: calc(20 * var(--u));
@@ -23,12 +28,21 @@
   object-fit: cover;
 }
 
-/* `45:243`: a 300x86 link to the site root at (78,72). */
+/* Positioned so the column paints above the absolutely positioned texture. */
+.contents {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: none;
+  gap: calc(70 * var(--u));
+  width: calc(548 * var(--u));
+}
+
+/* `45:243`: a 300x86 link to the site root. */
 .logo {
-  position: absolute;
-  left: calc(78 * var(--u));
-  top: calc(72 * var(--u));
   display: block;
+  flex: none;
   width: calc(300 * var(--u));
   height: calc(86 * var(--u));
 }
@@ -39,22 +53,43 @@
   height: 100%;
 }
 
-/* `45:294`: the mascot, 400x400 at (78,228). */
+/* `45:294`: the mascot, 400x400. */
 .mascot {
-  position: absolute;
-  left: calc(78 * var(--u));
-  top: calc(228 * var(--u));
+  flex: none;
   width: calc(400 * var(--u));
   height: calc(400 * var(--u));
 }
 
-/* `57:310`: the "building things that matter..." lockup. The 577x183 node
-   carries the 592x187 export with a small bleed, so the image is placed at the
-   export's own origin (-2,-2 from the node). */
+/* `57:310`: the lockup is 548x174 (88 + 22 + 64) with the "matter..." scribble
+   absolutely placed at (171,101) so it overlaps the word "that". Each export
+   bleeds 2px past its node, so the images sit 2px up and left of the node. */
 .tagline {
+  position: relative;
+  flex: none;
+  width: 100%;
+  height: calc(174 * var(--u));
+}
+
+.taglineBuilding {
   position: absolute;
-  left: calc(76 * var(--u));
-  top: calc(696 * var(--u));
-  width: calc(592 * var(--u));
-  height: calc(187 * var(--u));
+  left: calc(-2 * var(--u));
+  top: calc(-2 * var(--u));
+  width: calc(552 * var(--u));
+  height: calc(91.9998 * var(--u));
+}
+
+.taglineThat {
+  position: absolute;
+  left: calc(-2 * var(--u));
+  top: calc(108 * var(--u));
+  width: calc(150 * var(--u));
+  height: calc(67.9999 * var(--u));
+}
+
+.taglineMark {
+  position: absolute;
+  left: calc(169 * var(--u));
+  top: calc(99 * var(--u));
+  width: calc(421 * var(--u));
+  height: calc(86 * var(--u));
 }
