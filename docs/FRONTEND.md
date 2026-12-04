@@ -179,22 +179,29 @@ recorded in `DEVIATIONS.md`.
 
 - `(auth)/layout.tsx` — the fixed stage, the 1440×1024 frame, the shared
   `AuthPanel`, and the 690×986 form box at (720,19) with its green 1px border and
-  20px right-hand radii.
+  20px right-hand radii. The Create Account box also carries the frame's 2px 8%
+  grey halo (keyed off the signup form with `:has`); the login box does not.
 - `components/auth/AuthPanel.tsx` — the 690×986 panel at (24,19): the shared
   homepage texture (`hero-sides-panel-texture.png`, byte-identical in Figma), the
-  300×86 logo linking to `/`, the 400×400 mascot and the 592×187 tagline.
-- `components/auth/AuthHeader.tsx` — the spiky wordmark and "Welcome" as the
-  supplied vectors, plus a live DM Sans subtitle. The height is a prop
-  (280.8 login, 275.3 signup) because the two frames differ.
-- `components/ui/TextField.tsx` — 620×75 fields (306×77 name variant) with the
-  floating label, and the working show/hide eye on password fields.
-- `components/ui/Checkbox.tsx`, `PrimaryButton`, `SocialButton` and
-  `auth/DividerOr.tsx` — the remaining designed controls.
+  300×86 logo linking to `/`, the 400×400 mascot, and the 548×174 tagline lockup
+  assembled from three exported vectors. The panel pads 64/72 and centres its
+  548 wide column vertically, so the logo's box sits at (64,93) and the mascot at
+  (64,249) panel-relative.
+- `components/auth/AuthHeader.tsx` — the 400×115 spiky wordmark, the 175×34
+  "Welcome" and the instruction line as the supplied vectors. The instruction is
+  a vector rather than live text because the two frames draw it at different
+  sizes (350×19 login, 408.435×14.867 signup); the block heights are 221 and
+  221.867.
+- `components/ui/TextField.tsx` — 514×60 fields (250×60 name variant) with the
+  floating label and the working show/hide eye on password fields.
+- `components/ui/Checkbox.tsx` (20×20 box, radius 3), `PrimaryButton` (514×59),
+  `SocialButton` (250×60, 25px icon) and `auth/DividerOr.tsx` (one 514px rule
+  behind the label).
 
-Block spacing comes straight from the frames: login stacks header, socials,
-divider, form and footer with a 32px gap and 36.1px top padding, signup uses 25px
-and 3.85px. The signup name row and social row are 75px tall with 77px children
-centred in them, as drawn.
+Both boxes centre a 514 wide column; its blocks are 40 apart and the form's rows
+30 apart. The footer row is the last child of the form in both frames. Login pads
+the box 55px vertically and signup 25px, which together with the extra name row
+is the only spacing difference between the two.
 
 ## Auth flow
 
@@ -212,7 +219,7 @@ Start the full stack first (`cd frontend && npm run up`, default port 3000). The
 default to `BASE_URL=http://localhost:3100`; override it if your port differs.
 
 ```bash
-BASE_URL=http://localhost:3000 npm run check:geometry     # 113 box/style assertions, +-0.5 px
+BASE_URL=http://localhost:3000 npm run check:geometry     # 127 box/style assertions, +-0.5 px
 BASE_URL=http://localhost:3000 npm run check:functional   # auth/route/cookie/token checks
 BASE_URL=http://localhost:3000 npm run check:visual       # frame-size screenshots + pixelmatch
 BASE_URL=http://localhost:3000 npm run check:responsive   # no scrollbars at 6 viewport sizes
