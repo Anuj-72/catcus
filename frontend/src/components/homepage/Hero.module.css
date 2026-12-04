@@ -1,9 +1,11 @@
 .hero {
   width: 100%;
-  height: calc(905 * var(--hu));
+  height: calc(965 * var(--hu));
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  align-items: center;
+  gap: calc(50 * var(--hu));
+  padding-top: calc(30 * var(--hu));
 }
 
 .title {
@@ -18,9 +20,12 @@
   color: #000;
 }
 
+/* The illustration is 689 tall inside this 625 frame, so the design clips it:
+   the mascot's pot runs off the bottom edge. */
 .imageBlock {
   position: relative;
-  width: 100%;
+  overflow: clip;
+  width: calc(1371 * var(--hu));
   height: calc(625 * var(--hu));
   animation: heroRise 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -63,31 +68,36 @@
 
 .frame {
   position: absolute;
-  left: calc(187 * var(--hu));
-  top: 0;
-  width: calc(1000 * var(--hu));
-  height: calc(689 * var(--hu));
-}
-
-.scene {
-  position: absolute;
-  left: 0;
-  top: 0;
+  left: calc(186 * var(--hu));
+  top: calc(50 * var(--hu));
   width: calc(1000 * var(--hu));
   height: calc(625 * var(--hu));
-  box-sizing: border-box;
+}
+
+/*
+ * The design draws the 15px frame as a stroke *outside* the 1000 x 625 node
+ * (its export sizes are 1030 x 704, i.e. node + 15 per stroked edge). Content
+ * box sizing with a -15px offset reproduces that, and the outer corner radius
+ * becomes 35 + 15 = 50 so the fill's radius stays at the designed 35.
+ */
+.scene {
+  position: absolute;
+  left: calc(-15 * var(--hu));
+  top: calc(-15 * var(--hu));
+  width: calc(1000 * var(--hu));
+  height: calc(625 * var(--hu));
+  box-sizing: content-box;
   border: calc(15 * var(--hu)) solid #000;
   border-bottom: 0;
-  border-radius: calc(35 * var(--hu)) calc(35 * var(--hu)) 0 0;
+  border-radius: calc(50 * var(--hu)) calc(50 * var(--hu)) 0 0;
   background: url("/assets/homepage/hero-desert-scene.png") center / cover
     no-repeat;
 }
 
 .mascot {
   position: absolute;
-  left: 50%;
-  bottom: 0;
-  transform: translateX(-50%);
+  left: calc(200 * var(--hu));
+  top: calc(89 * var(--hu));
   width: calc(600 * var(--hu));
   height: calc(600 * var(--hu));
 }
