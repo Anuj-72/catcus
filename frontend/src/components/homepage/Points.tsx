@@ -11,6 +11,7 @@ const POINTS = [
     icon: "point-1-cable.svg",
     lines: ["Amplify", "Insights"],
     name: "Amplify Insights",
+    hugsTitle: true,
   },
   {
     icon: "point-2-earth.svg",
@@ -43,7 +44,13 @@ export default function Points() {
                   alt=""
                   aria-hidden="true"
                 />
-                <h3 className={styles.title}>
+                <h3
+                  className={
+                    "hugsTitle" in point && point.hugsTitle
+                      ? `${styles.title} ${styles.titleHugging}`
+                      : styles.title
+                  }
+                >
                   {point.lines[0]}
                   <br />
                   {point.lines[1]}

@@ -1,23 +1,29 @@
 .row {
   display: flex;
-  gap: calc(73 * var(--hu));
+  gap: calc(20 * var(--hu));
   align-items: center;
   justify-content: center;
+  padding: 0 calc(10 * var(--hu));
 }
 
+/* The card is 265 tall but its content is 277, so the content overflows 6px
+   top and bottom. The card fill matches the page, so it is invisible. */
 .card {
-  position: relative;
-  width: calc(285 * var(--hu));
-  height: calc(301 * var(--hu));
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: calc(284 * var(--hu));
+  height: calc(265 * var(--hu));
+  padding: calc(12 * var(--hu));
   background: #f2f2f7;
 }
 
 .content {
-  position: absolute;
-  left: calc(50% + 0.5 * var(--hu));
-  top: 50%;
-  transform: translate(-50%, -50%);
   width: calc(260 * var(--hu));
+  /* The design's card content is 277 tall because its copy node carries a
+     trailing blank line. That extra line is what holds the visible copy 6px
+     above the card's centre, so reserve it. */
+  min-height: calc(277 * var(--hu));
   display: flex;
   flex-direction: column;
   gap: calc(13 * var(--hu));
@@ -30,11 +36,13 @@
 }
 
 .icon {
+  flex: none;
   width: calc(75 * var(--hu));
   height: calc(75 * var(--hu));
 }
 
 .title {
+  flex: none;
   width: calc(150 * var(--hu));
   margin: 0;
   font-family: var(--font-crimson-text), Georgia, serif;
@@ -43,6 +51,13 @@
   line-height: 1;
   letter-spacing: -0.03em;
   color: #000;
+}
+
+/* "Amplify Insights" is the one title the design sizes to its own text (113px
+   against the others' fixed 150px), which shifts it right under space-between. */
+.titleHugging {
+  width: calc(113 * var(--hu));
+  white-space: nowrap;
 }
 
 .body {
