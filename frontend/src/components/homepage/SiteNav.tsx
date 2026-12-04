@@ -22,30 +22,29 @@ export default function SiteNav() {
         <img src="/assets/homepage/nav-logo-catcus.svg" alt="" />
       </Link>
 
-      {/* The slot keeps the pill's place in the row; the pill itself floats. */}
-      <div className={styles.pillSlot}>
-        <nav className={styles.pill} aria-label="Main">
-          {NAV_ITEMS.map((item) =>
-            item.href ? (
-              <a key={item.label} href={item.href}>
-                {item.label}
-              </a>
-            ) : (
-              <span key={item.label}>{item.label}</span>
-            ),
-          )}
-        </nav>
-      </div>
+      <nav className={styles.pill} aria-label="Main">
+        {NAV_ITEMS.map((item) =>
+          item.href ? (
+            <a key={item.label} href={item.href}>
+              {item.label}
+            </a>
+          ) : (
+            <span key={item.label}>{item.label}</span>
+          ),
+        )}
+      </nav>
 
       {/* The CTA is the only actionable control on the page; it opens sign-in. */}
       <Link className={styles.cta} href="/login">
         <span className={styles.ctaLabel}>Action</span>
         <span className={styles.arrowBox} aria-hidden="true">
-          <img
-            className={styles.arrow}
-            src="/assets/homepage/nav-cta-arrow.svg"
-            alt=""
-          />
+          <span className={styles.arrowSpin}>
+            <img
+              className={styles.arrow}
+              src="/assets/homepage/nav-cta-arrow.svg"
+              alt=""
+            />
+          </span>
         </span>
       </Link>
     </header>
