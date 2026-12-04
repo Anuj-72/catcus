@@ -2,52 +2,48 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: calc(71 * var(--hu));
+  height: calc(59 * var(--hu));
+  padding: calc(1 * var(--hu)) 0;
 }
 
 .logo {
-  display: block;
-  width: calc(211.909 * var(--hu));
-  height: calc(60.9 * var(--hu));
-}
-
-.logo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* Holds the pill's footprint in the header row while the pill itself floats. */
-.pillSlot {
+  position: relative;
   flex: none;
-  width: calc(631 * var(--hu));
-  height: calc(71 * var(--hu));
+  width: calc(200 * var(--hu));
+  height: calc(57 * var(--hu));
+}
+
+/* The mark bleeds a hair past its box; 0.12% of 57 is 0.0684. */
+.logo img {
+  position: absolute;
+  inset: -0.12% 0;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: none;
 }
 
 /*
- * Floating glass pill. `fixed` reproduces the design's stick-on-scroll: the
- * pill stays at the top of the viewport while the page moves under it, which
- * is where the glass has anything to refract.
+ * Glass pill. The design gives the node a Figma Glass effect (Firefly settings:
+ * Light -45deg at 80%, Refraction 80, Depth 20, Dispersion 50, Frost 4,
+ * Splay 0). CSS cannot bend the backdrop, so the refraction/depth/dispersion
+ * are approximated with inner rim highlights and faint chromatic edges
+ * (DEVIATIONS.md, Homepage). The pill scrolls with the bar.
  *
- * Figma Glass effect: Light -45deg at 80%, Refraction 80, Depth 20,
- * Dispersion 50, Frost 4, Splay 0. CSS cannot bend the backdrop, so the
- * refraction/depth/dispersion are approximated with inner rim highlights and
- * faint chromatic edges (DEVIATIONS.md, Homepage).
+ * The design stores 36px side padding, but its four labels plus the 40px gaps
+ * come to exactly 631 - 72, so padding and centring are the same thing there.
+ * Centring is used because it halves the drift from Google's slightly narrower
+ * Crimson Text.
  */
 .pill {
-  position: fixed;
-  top: calc(35 * var(--hu));
-  left: 50%;
-  z-index: 40;
-  transform: translateX(calc(-50% - 2 * var(--hu)));
-
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: calc(40 * var(--hu));
 
   width: calc(631 * var(--hu));
-  height: calc(71 * var(--hu));
+  height: calc(50 * var(--hu));
   border-radius: calc(40 * var(--hu));
 
   background-color: rgba(242, 242, 247, 0.2);
@@ -75,6 +71,7 @@
 
 .pill a,
 .pill span {
+  flex: none;
   color: inherit;
   text-decoration: none;
 }
@@ -85,13 +82,14 @@
 }
 
 .cta {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
 
-  width: calc(200 * var(--hu));
-  height: calc(69 * var(--hu));
-  padding: 0;
+  width: calc(140 * var(--hu));
+  height: calc(50 * var(--hu));
+  padding: calc(2 * var(--hu)) calc(27 * var(--hu));
   border: 0;
   border-radius: calc(40 * var(--hu));
   background: #294936;
@@ -100,7 +98,7 @@
   cursor: pointer;
 
   font-family: var(--font-crimson-text), Georgia, serif;
-  font-size: calc(50 * var(--hu));
+  font-size: calc(30 * var(--hu));
   font-weight: 400;
   line-height: 1.3;
   letter-spacing: -0.05em;
@@ -116,27 +114,42 @@
   filter: brightness(0.94);
 }
 
+/* The label and the arrow overflow the 86px content box by 1.24px, exactly as
+   the design does, so `flex: none` keeps the split even. */
 .ctaLabel {
   display: block;
+  flex: none;
 }
 
+/* The arrow's 12 x 9.6 box is rotated inside a 15.242 x 15.301 slot; the
+   supplied SVG is 13.2071 x 10.3071 and bleeds past its box by the same
+   asymmetric insets the design uses. */
 .arrowBox {
-  position: relative;
-  top: calc(-4.75 * var(--hu));
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: calc(25.4026 * var(--hu));
-  height: calc(25.5013 * var(--hu));
+  width: calc(15.242 * var(--hu));
+  height: calc(15.301 * var(--hu));
+}
+
+.arrowSpin {
+  position: relative;
+  width: calc(12 * var(--hu));
+  height: calc(9.6 * var(--hu));
+  transform: rotate(134deg) scaleY(-1);
 }
 
 .arrow {
-  width: calc(21.2071 * var(--hu));
-  height: calc(16.7071 * var(--hu));
-  transform: rotate(-46deg) scaleX(-1);
+  position: absolute;
+  inset: -3.68% -4.17% -3.68% -5.89%;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: none;
 }
 
-/* Without backdrop filtering the floating pill would sit over imagery with
+/* Without backdrop filtering the pill would sit over imagery with
    almost no tint, so raise the tint to keep the links legible. */
 @supports not (
   (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
