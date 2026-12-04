@@ -15,12 +15,6 @@ so their Figma px are CSS px as written.
 | Password fields carry a working show/hide eye button | The frame draws the eye as a static glyph; hiding a password is the only thing it can sensibly do | `TextField.tsx` / `.module.css` |
 | The revealed eye is dimmed to 55% opacity | The file has one eye glyph and no "hidden" variant, so state needs some cue | `TextField.module.css` |
 
-## Requested layout changes (deliberate departures from Figma)
-
-| Change | Why | Where |
-|---|---|---|
-| The signup subtitle is live DM Sans copy reading "Create an account with us to continue to Dashboard" | The frame's vector reads "Dashboard]", a typo; rendering it as text also keeps the string editable. The wordmark and "Welcome" stay the supplied vectors | `AuthHeader.tsx`, `SignupForm.tsx` |
-
 ## Behavioural differences
 
 | Change | Why | Where |
@@ -42,7 +36,7 @@ so their Figma px are CSS px as written.
 |---|---|
 | **Borders** | On the dashboard (2× frame) Figma's 1px black strokes are drawn as `1px` CSS so browsers do not drop or double them; its input borders use `calc(0.5835 * var(--u))` and snap to a device pixel. The auth frames are 1×, so their 1px strokes are `calc(1 * var(--u))`. |
 | **Divider rule** | The auth "OR" rules are CSS borders (`1px` in `--auth-text`) rather than an exported line asset. |
-| **Half-pixel stroke snap** | Figma centres a 1px stroke on the node edge, so the exported render covers 719.5–720.5 for the form box; a CSS border sits inside the box, covering 720–721. The build keeps the **content** on the design's coordinates (the 620 column stays centred on the frame) and accepts the 0.5 CSS px shift of the stroke itself, which is a single device pixel at 2×. |
+| **Half-pixel stroke snap** | Figma centres a 1px stroke on the node edge, so the exported render covers 719.5–720.5 for the form box; a CSS border sits inside the box, covering 720–721. The build keeps the **content** on the design's coordinates (the 514 column stays centred on the frame) and accepts the 0.5 CSS px shift of the stroke itself, which is a single device pixel at 2×. |
 | **Auth mascot noise** | The exported `panel-mascot.svg` filter (`feTurbulence` + `luminanceToAlpha` + a discrete `feComponentTransfer`) renders as flat dark grey in Chromium. The filter is retuned to a continuous alpha-noise chain (`baseFrequency 1`, `numOctaves 1`, alpha slope 0.95) so the paper, cactus and pot means match the reference (189.6/113.9/169.4 against 187.1/112.3/167.0); the grain is slightly softer than Figma's (std 10.4 against 19.3). This is the only edit to a supplied asset. |
 | **Auth panel texture** | The panel's Figma image fill is byte-identical to the homepage side panel's, so the build shares `homepage/hero-sides-panel-texture.png` instead of shipping a second copy. |
 | **Sidebar noise** | Figma's `NOISE` effect on the dashboard sidebar is reproduced by `frontend/public/assets/grain.svg`, a generated `feTurbulence` tile (12.5% mean black coverage) tiled at 80 CSS px and clipped to the sidebar box. It is an authored asset, not a Figma export: it was tuned against the reference screenshots so the mean and grain contrast match. |
@@ -89,11 +83,24 @@ Both routes reproduce their own Figma frame (`45:234`, `82:673`) at 1× and shar
 panel component, since the panel is identical in the two frames. Points worth recording:
 
 - The left panel is not an exported image: its texture is the shared homepage asset, and the
-  logo, mascot and tagline are placed from their Figma nodes on top of it.
+  logo, mascot and tagline are placed from their Figma nodes on top of it. The 548×174 tagline
+  is three vectors — the top line, the word "that", and the "matter..." scribble at (171,101) —
+  because the frame now draws the lockup that way.
+- The instruction under "Welcome" is the supplied vector, not live text: the two frames set it
+  at different sizes (350×19 login, 408.435×14.867 signup), which one live type size cannot
+  reproduce. The frame's copy no longer carries the pre-refresh "Dashboard]" typo, so the
+  earlier text-substitution reason is gone.
+- The checked box keeps the earlier supplied tick, rendered at 20×20.333 so its own rounded
+  square lines up with the new 20×20 box. The refreshed frame draws only the resting box
+  (radius 3), so the tick's 5.3px radius is a carry-over from the previous design.
+- The 18px checkbox labels are nudged down 1px. The frames set them at `leading: normal`
+  (23.4px), and Google's DM Sans lands the ink 1px above Figma's cut at that size.
+- The Create Account box's 2px, 8% grey halo is applied with `:has(form input[name="firstName"])`,
+  because both routes share one layout and the login box has no halo.
 - The mascot's noise filter is retuned (see **Reproduction limits**), and the panel's 1px
   strokes sit half a pixel off Figma's centred strokes.
 - No error frame exists in the current design, so the failed-login treatment is the red border
-  plus a message placed in the block gap above the footer.
+  plus a message placed in the 30px block gap above the footer.
 - `next start` does not render `/login?state=error`; that shortcut is development-only.
 
 ## Config changes
