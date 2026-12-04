@@ -131,6 +131,8 @@ record(
   (await error.innerText()).trim() === "Email and/or Password is wrong",
 );
 record("failed attempt keeps the typed email", (await page.inputValue("#email")) === "andrewmartin@catcus.com");
+/* The invalid border fades in over 120ms; read it once the transition ends. */
+await page.waitForTimeout(150);
 const redBorder = await page
   .locator("#password")
   .evaluate((el) => getComputedStyle(el).borderColor);

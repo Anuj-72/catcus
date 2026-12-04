@@ -1,6 +1,6 @@
 # Verification results
 
-Last run: 2026-12-03, Next.js 16.4.6 production build (`next start`), Chromium
+Last run: 2026-12-04, Next.js 16.4.6 production build (`next start`), Chromium
 (Playwright). Auth screens are captured at 1440×1024 (their frame size) and the
 dashboard at 1440×900, both at `deviceScaleFactor: 2`, so the screenshots are the
 same size as the Figma frames (2880×2048 and 2880×1800).
@@ -9,14 +9,15 @@ same size as the Figma frames (2880×2048 and 2880×1800).
 
 | View | Route | Reference | Diff |
 |---|---|---|---|
-| Create Account | `/signup` | 2880×2048 | 5.78% differing pixels |
-| Login | `/login` | 2880×2048 | 5.70% differing pixels |
+| Create Account | `/signup` | 2880×2048 | 5.58% differing pixels |
+| Login | `/login` | 2880×2048 | 5.80% differing pixels |
 | Dashboard | `/dashboard` | 1600×1000 only | not compared (see note) |
 
 Nearly all of that is the mascot's grain: with the 400×400 mascot masked out the
-difference is 2.5%, and the left panel excluding the mascot is 1.8%. Residual
-difference there is glyph anti-aliasing — measured bands and ink runs land within
-1 device pixel of the reference on both pages.
+difference is 0.85% (login) and 0.64% (signup). The right box alone is 1.60% and
+1.13%; its header block (wordmark, "Welcome", instruction) 2.06% and 1.16%. What
+remains is glyph anti-aliasing on Figma's DM Sans cut and the documented
+half-pixel stroke snap.
 
 Why the mascot dominates: the exported SVG's filter chain renders as flat grey in
 Chromium, so it is retuned to a continuous alpha-noise chain that matches the
@@ -27,7 +28,7 @@ The Figma API had no dashboard frame above 1600×1000, so the dashboard is not i
 the automated table. Sidebar, banner, header and account-card crops match the
 reference structurally, and the banner's one-line clip is reproduced.
 
-## 2. Geometry assertions — 113/113 passed
+## 2. Geometry assertions — 127/127 passed
 
 `node scripts/geometry-check.mjs`, tolerance ±0.5 px; auth measured at 1440×1024
 (where `--u` is exactly 1) and the dashboard at 1440×900. Full table in the run
@@ -35,12 +36,11 @@ output; highlights:
 
 | Group | Result |
 |---|---|
-| Auth frame 1440×1024; left panel (24, 19, 690, 986); logo 300×86 at (78, 72); mascot 400 at (78, 228); tagline 592×187 at (76, 696) | pass |
-| Login: form box (720, 19, 690, 986); header 280.8 tall with 37.1 offset; 32px block gaps; socials 306×75 with 8px gap; divider 42 tall; email/password 620×75, 42 apart; options row 33; CTA 620×75, 26 below; footer 35 | pass |
-| Create: form box header 275.3 tall with 4.85 offset; 25px block gaps; socials 306×77 centred on a 75 row with 14px gap; names 306×77 with 14px gap; email/password 620×75, 33 apart; T&C row 33; CTA 620×75, 25 below; footer 35 | pass |
+| Auth frame 1440×1024; left panel (24, 19, 690, 986) with the 300×86 logo at (64, 93), the 400 mascot at (64, 249) and the three tagline vectors at (62, 717), (62, 827) and (233, 818) | pass |
+| Login: form box (720, 19, 690, 986); header 221 tall at 103.5; 40px block gaps; socials 250×60 with a 14px gap; divider 28 tall with its label centred; email/password 514×60, 30 apart; checkbox row 23; CTA 514×59, 30 below; footer 28 | pass |
+| Create: same box; header 221.867 tall at 58.066; name row 250×60 with a 14px gap; 30px form rows; footer inside the form | pass |
 | Dashboard: sidebar (24, 19, 350, 860), header (396.5, 24, 1020.5, 85), banner (399, 132.5, w 1018), card (399, 422, 650, 457), logout (1200, 804, 217, 75) | pass |
-| Computed styles: Welcome vector 282.069×54.9, subtitle DM Sans 300/25px, CTA DM Sans 400, header title Manrope 600, account value DM Sans 500, `font-variation-settings: "opsz" 14` | pass |
-| Signup subtitle renders the corrected copy "Create an account with us to continue to Dashboard" | pass |
+| Computed styles: Welcome vector 175×34; instructions 350×19 and 408.435×14.867 with their copy; CTA DM Sans 400; header title Manrope 600; account value DM Sans 500; `font-variation-settings: "opsz" 14` | pass |
 
 ## 3. Functional checklist — 34/34 passed
 
@@ -51,7 +51,7 @@ output; highlights:
 | Signup with new data → `/dashboard` showing that name, email and initials (RV) | pass |
 | Logout → `/login`; `/dashboard` signed out → `/login` | pass |
 | Duplicate signup rejected by PostgreSQL; the account signs in again | pass |
-| Wrong password → designed message, red borders (`rgb(171,0,0)`), email retained | pass |
+| Wrong password → designed message, red borders (`rgb(171,0,0)` after the 120ms border transition), email retained | pass |
 | Seeded account signs in → `/dashboard` | pass |
 | Signed-in `/login` and `/signup` → `/dashboard` | pass |
 | Session cookie ≈ 1 hour by default, ≈ 30 days with Remember Me, `httpOnly` | pass |
