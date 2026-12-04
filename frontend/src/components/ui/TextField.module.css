@@ -1,8 +1,8 @@
 /*
- * Field components (`77:385` Email, `82:415` Password, `97:181` names).
- * Default: 620x75 (names 306x77), 1px #B8B8B8, radius 3, 20px padding.
- * Focused: 2px #294936 with the label raised onto the top border. The second
- * border pixel is an inset shadow so the box never changes size.
+ * Field components (`173:145` Email, `173:211` Password, `135:235` names).
+ * Default: 514x60 (names 250x60), 1px #B8B8B8, radius 3, 20px padding, 20px
+ * text. Focused: 2px #294936 with the label raised onto the top border. The
+ * second border pixel is an inset shadow so the box never changes size.
  * Placeholders track -3%; the name fields track -5%.
  */
 .field {
@@ -13,22 +13,22 @@
 
 .name {
   --field-tracking: -0.05em;
-  width: calc(306 * var(--u));
+  width: calc(250 * var(--u));
 }
 
 .name .input {
-  height: calc(77 * var(--u));
+  height: calc(60 * var(--u));
 }
 
 .input {
   width: 100%;
-  height: calc(75 * var(--u));
+  height: calc(60 * var(--u));
   padding: 0 calc(20 * var(--u));
   border: calc(1 * var(--u)) solid var(--auth-line);
   border-radius: calc(3 * var(--u));
   background: var(--auth-bg);
   color: var(--auth-text);
-  font-size: calc(25 * var(--u));
+  font-size: calc(20 * var(--u));
   font-weight: 300;
   line-height: 1.4;
   letter-spacing: var(--field-tracking);
@@ -38,9 +38,9 @@
     box-shadow 120ms ease;
 }
 
-/* The design leaves room for the 30px eye, which sits 27px inside the edge. */
+/* The design leaves room for the 25px eye, which sits 20px inside the edge. */
 .withEye {
-  padding-right: calc(80 * var(--u));
+  padding-right: calc(60 * var(--u));
 }
 
 .input::placeholder {
@@ -58,23 +58,23 @@
   box-shadow: inset 0 0 0 calc(1 * var(--u)) var(--auth-ink);
 }
 
-/* Floating label: 25px DM Sans Regular at #294936, 13px in, -20px up, 2px of
+/* Floating label: 20px DM Sans Regular at #294936, 10px in, 16px up, 2px of
    box-coloured padding so it masks the border behind it. */
 .label {
   position: absolute;
-  left: calc(13 * var(--u));
-  top: calc(-20 * var(--u));
+  left: calc(10 * var(--u));
+  top: calc(-16 * var(--u));
   padding: 0 calc(2 * var(--u));
   border-radius: calc(2 * var(--u));
   background: var(--auth-bg);
   color: var(--auth-ink);
-  font-size: calc(25 * var(--u));
+  font-size: calc(20 * var(--u));
   font-weight: 400;
   line-height: 1.4;
   letter-spacing: var(--field-tracking);
   white-space: nowrap;
   opacity: 0;
-  transform: translateY(calc(8 * var(--u)));
+  transform: translateY(calc(6 * var(--u)));
   transition:
     opacity 120ms ease,
     transform 120ms ease;
@@ -89,11 +89,11 @@
 
 .eye {
   position: absolute;
-  left: calc(563 * var(--u));
-  top: calc(50% + 0.5 * var(--u));
+  right: calc(20 * var(--u));
+  top: 50%;
   transform: translateY(-50%);
-  width: calc(30 * var(--u));
-  height: calc(30 * var(--u));
+  width: calc(25 * var(--u));
+  height: calc(25 * var(--u));
   padding: 0;
   border: 0;
   background: none;

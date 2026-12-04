@@ -1,14 +1,14 @@
-/* Main CTA (`135:184`): 620x75, #294936, radius 2, DM Sans Regular 25px
-   #F2F2F7 at the design's -5% tracking. */
+/* Main CTA (`135:184` / `173:299`): 514x59, #294936, radius 3, DM Sans Regular
+   25px #F2F2F7 at the design's -5% tracking. */
 .button {
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: calc(75 * var(--u));
+  height: calc(59 * var(--u));
   padding: 0;
   border: 0;
-  border-radius: calc(2 * var(--u));
+  border-radius: calc(3 * var(--u));
   background: var(--auth-ink);
   color: var(--auth-on-ink);
   font-size: calc(25 * var(--u));

@@ -1,28 +1,34 @@
 /*
- * Distinguisher row (`82:451`): 620x42, two 277.065 rules, 13px gaps, a 39px
- * label. The rule is Figma's 1px black line, which the export draws at a
- * half-pixel offset; a 1px border reproduces it.
+ * Distinguisher row (`173:228`/`82:451`): a 514x28 row holding a 514px rule on
+ * its centre line, with the 46x28 label (10px of box-coloured padding each
+ * side) masking the rule behind it. Figma draws the rule as a 1px black line,
+ * which a CSS border reproduces.
  */
 .row {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: calc(13 * var(--u));
-  width: calc(619.13 * var(--u));
-  height: calc(42 * var(--u));
+  flex: none;
+  width: calc(514 * var(--u));
+  height: calc(28 * var(--u));
 }
 
 .line {
-  flex: none;
-  width: calc(277.065 * var(--u));
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
   height: 0;
   border-top: calc(1 * var(--u)) solid var(--auth-text);
 }
 
 .label {
+  position: relative;
   flex: none;
-  width: calc(39 * var(--u));
-  font-size: calc(30 * var(--u));
+  padding: 0 calc(10 * var(--u));
+  background: var(--auth-bg);
+  font-size: calc(20 * var(--u));
   font-weight: 200;
   line-height: 1.4;
   letter-spacing: -0.05em;

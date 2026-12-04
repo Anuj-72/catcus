@@ -1,26 +1,34 @@
 /*
- * Heading block. Figma positions (`82:672`): the wordmark and "Welcome" sit at
- * +27.55 apart in the block, the subtitle ink 30 below "Welcome". The block's
- * own height comes from the frame (the subtitle's line box overhangs it by a
- * few px, which is invisible and does not affect the 32/25px page gaps).
+ * Heading block. Figma positions (`82:672`): the wordmark's node is 400x115 at
+ * +18 in a 436 wide block, the "Welcome" vector starts 28 below it, and the
+ * instruction 25 (login) / 30 (signup) below "Welcome". The wordmark's export
+ * bleeds past its node, so it is placed inside the node's own 400x115 box at
+ * the export's negative origin. The block's own height comes from the frame and
+ * is passed in, because the instruction's ink box ends exactly at it.
  */
 .header {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 100%;
-}
-
-.wordmark,
-.welcome,
-.subtitle {
   flex: none;
 }
 
+/* The wordmark's node is 400x115; the export bleeds 0.5515 x 0.226 past it,
+   so it is pinned at the node's own origin inside a matching box. */
+.wordmarkBox {
+  position: relative;
+  flex: none;
+  width: calc(400 * var(--u));
+  height: calc(115 * var(--u));
+}
+
 .wordmark {
-  width: calc(501.081 * var(--u));
-  height: calc(144.451 * var(--u));
+  position: absolute;
+  left: calc(-0.5515 * var(--u));
+  top: calc(-0.226 * var(--u));
+  width: calc(401.103 * var(--u));
+  height: calc(115.452 * var(--u));
 }
 
 .heading {
@@ -30,20 +38,11 @@
 }
 
 .welcome {
-  margin-top: calc(27.55 * var(--u));
-  width: calc(282.069 * var(--u));
-  height: calc(54.9 * var(--u));
+  margin-top: calc(28 * var(--u));
+  width: calc(175 * var(--u));
+  height: calc(34 * var(--u));
 }
 
-/* Live text: 25px DM Sans Light at the design's -5% tracking. The 22.5px
-   margin puts the glyph tops on the design's subtitle baseline (a 35px line
-   box carries 7.5px of leading above the ascenders). */
-.subtitle {
-  margin: calc(22.5 * var(--u)) 0 0;
-  font-size: calc(25 * var(--u));
-  font-weight: 300;
-  line-height: 1.4;
-  letter-spacing: -0.05em;
-  color: var(--auth-text);
-  white-space: nowrap;
+.instruction {
+  flex: none;
 }

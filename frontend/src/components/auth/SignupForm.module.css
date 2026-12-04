@@ -1,39 +1,36 @@
 /*
- * Create Account box content. Frame (`82:673`): five blocks with a 25px gap and
- * 4.85px top padding; the box's 1px border takes one of those pixels.
+ * Create Account box content. The frame (`82:681`) centres the same 514 wide
+ * column in its 690x986 box, but with 25px vertical padding instead of 55; the
+ * blocks are 40 apart and the form's six rows 30 apart.
  */
 .content {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: calc(620 * var(--u));
-  padding-top: calc(3.85 * var(--u));
-  gap: calc(25 * var(--u));
+  justify-content: center;
+  width: calc(514 * var(--u));
+  height: 100%;
+  padding: calc(25 * var(--u)) 0;
+  gap: calc(40 * var(--u));
 }
 
-/* The signup frame draws the provider buttons 306x77 centred on a 75px row, so
-   they overhang it by 1px on each side and the row is 626 wide (3px past the
-   620 column on each side). */
+/* Two 250x60 buttons with the design's 14px gap: 514 total. */
 .socials {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: calc(14 * var(--u));
-  height: calc(75 * var(--u));
   flex: none;
 }
 
-.socialButton {
-  --social-height: calc(77 * var(--u));
-}
-
-/* Form (`135:233`): 620x449; the name row is 75 tall with 306x77 fields
-   centred on it, then 33/33/25/25 gaps. */
+/* Form (`135:233`): 514x440; the name row is two 250x60 fields 14 apart, then
+   five 30px gaps. */
 .form {
   display: flex;
   flex-direction: column;
   width: 100%;
   flex: none;
+  gap: calc(30 * var(--u));
 }
 
 .names {
@@ -41,42 +38,22 @@
   align-items: center;
   justify-content: center;
   gap: calc(14 * var(--u));
-  height: calc(75 * var(--u));
 }
 
 .names > * {
   flex: none;
 }
 
-.emailField {
-  margin-top: calc(33 * var(--u));
-}
-
-.passwordField {
-  margin-top: calc(33 * var(--u));
-}
-
-.terms {
-  display: flex;
-  align-items: center;
-  margin-top: calc(25 * var(--u));
-  height: calc(33 * var(--u));
-}
-
-.cta {
-  margin-top: calc(25 * var(--u));
-}
-
 .footerRow {
   position: relative;
   width: 100%;
-  height: calc(35 * var(--u));
+  height: calc(28 * var(--u));
   flex: none;
 }
 
 .footer {
   margin: 0;
-  font-size: calc(25 * var(--u));
+  font-size: calc(20 * var(--u));
   font-weight: 300;
   line-height: 1.4;
   letter-spacing: -0.05em;
@@ -105,12 +82,12 @@
   text-underline-offset: 0.1em;
 }
 
-/* Same placement rule as login: the message sits in the 25px gap above the
+/* Same placement rule as login: the message sits in the 30px gap above the
    footer, so no designed element moves. */
 .error {
   position: absolute;
   right: 0;
-  bottom: calc(100% + 1 * var(--u));
+  bottom: calc(100% + 2 * var(--u));
   margin: 0;
   font-size: calc(18 * var(--u));
   font-weight: 300;

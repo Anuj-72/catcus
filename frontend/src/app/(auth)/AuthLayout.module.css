@@ -28,7 +28,8 @@
 }
 
 /* Form box: the right 690x986 box at x 720. Its 1px border sits inside the box,
-   so the 620 wide content column stays centred on the frame. */
+   so the 514 wide content column stays centred on the frame. The design clips
+   the box's contents to its own 20px right-hand corners. */
 .box {
   position: absolute;
   left: calc(720 * var(--u));
@@ -37,8 +38,16 @@
   justify-content: center;
   width: calc(690 * var(--u));
   height: calc(986 * var(--u));
+  overflow: hidden;
   border: calc(1 * var(--u)) solid var(--auth-ink);
   border-top-right-radius: calc(20 * var(--u));
   border-bottom-right-radius: calc(20 * var(--u));
   background: var(--auth-bg);
+}
+
+/* The Create Account box (`82:681`) carries a 2px, 8% grey halo that the login
+   box (`60:315`) does not. Keyed off the signup form's own first field, since
+   both routes share this layout. */
+.box:has(form input[name="firstName"]) {
+  box-shadow: 0 0 calc(2 * var(--u)) calc(2 * var(--u)) rgba(187, 187, 187, 0.08);
 }
