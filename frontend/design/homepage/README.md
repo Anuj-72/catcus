@@ -231,14 +231,15 @@ The footer display font is self-hosted from `frontend/src/app/fonts/`:
 
 ### 3.1 Navigation Bar — `11:70` (1404 × 59)
 
-Layout: `display:flex; align-items:center; justify-content:space-between; padding: 1px 0;`
-(gap is 959 px, i.e. purely `space-between`).
+Layout: `display:flex; align-items:center; justify-content:space-between; padding: 1px 15px;`.
+The 15 px insets are part of the node, so the content box is 1374 px; with items at
+200 + 631 + 140 that leaves 403 px, split as 201.5 px either side.
 
 | Part | Node | Box | Details |
 |---|---|---|---|
-| CATCUS logo | `11:127` | 200 × 57 at (0, 1) | `nav-logo-catcus.svg` (intrinsic 200.31 × 57.1367, drawn at `inset:-0.12% 0`). Black wordmark, transparent background. Link target: `/`. |
+| CATCUS logo | `11:127` | 200 × 57 at (15, 1) | `nav-logo-catcus.svg` (intrinsic 200.31 × 57.1367, drawn at `inset:-0.12% 0`). Black wordmark, transparent background. Link target: `/`. |
 | Nav pill | `11:143` | 631 × 50 at (416.5, 4.5) | `border-radius: 40px; background: rgba(242,242,247,0.2); display:flex; gap:40px; align-items:center; white-space:nowrap;` Crimson Text 30 px, tracking −1.5 px, `#000`. |
-| CTA button | `11:64` | 140 × 50 at (1264, 4.5) | `background:#294936; border-radius:40px; padding:2px 27px;` |
+| CTA button | `11:64` | 140 × 50 at (1249, 4.5) | `background:#294936; border-radius:40px; padding:2px 27px;` |
 
 **The pill carries a Figma Glass effect**: `{ type: GLASS, visible: true, radius: 4 }`. In the Figma
 UI that is Light −45° at 80 %, Refraction 80, Depth 20, Dispersion 50, Frost 4, Splay 0. It has no
@@ -564,7 +565,7 @@ A faithful, framework-neutral starting point. Adapt to CSS Modules and the proje
 .middle-section { width: 1371px; display: flex; flex-direction: column; gap: 80px; }
 .footer-section { position: relative; width: 1404px; height: 979px; }
 
-.nav          { height: 59px; padding: 1px 0; display: flex; align-items: center; justify-content: space-between; }
+.nav          { height: 59px; padding: 1px 15px; display: flex; align-items: center; justify-content: space-between; }
 .hero         { height: 965px; padding-top: 30px; display: flex; flex-direction: column; align-items: center; gap: 50px; }
 .hero-image   { position: relative; width: 1371px; height: 625px; overflow: clip; }
 .hero-inner   { position: relative; width: 100%; height: 689px; }

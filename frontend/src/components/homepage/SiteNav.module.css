@@ -1,9 +1,12 @@
+/* The design insets the bar's contents 15px from each edge, so the logo starts
+   at x=15 and the CTA ends at 1389 inside the 1404 frame. With the three items
+   at 200 + 631 + 140, that leaves 1374 - 971 = 403 and 201.5 either side. */
 .nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
   height: calc(59 * var(--hu));
-  padding: calc(1 * var(--hu)) 0;
+  padding: calc(1 * var(--hu)) calc(15 * var(--hu));
 }
 
 .logo {
