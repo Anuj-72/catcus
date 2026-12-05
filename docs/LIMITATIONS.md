@@ -75,9 +75,21 @@ Future work.
 - No account settings, profile editing or account deletion.
 - No admin or user-management UI.
 - The Terms & Conditions link is `href="#"`; there is no destination.
-- The dashboard visual reference is 1600×1000, not the 2880×1800 frame size, because
-  of a Figma rate limit; it is therefore not in the automated visual table. The auth
-  references are the 2880×2048 exports of their 1× 1440×1024 frames.
+- **Nothing on the dashboard has a destination, deliberately, so the demo can be
+  clicked through without dead ends.** The five sidebar rows (Overview, Projects,
+  Access keys, Activity, Settings), "New project", "Review access", "View all projects"
+  and "View all activity" are drawn and styled but inert: the nav rows are `<span>`s with
+  `aria-current="page"` on Overview, and the four controls are `type="button"` no-ops, as
+  the OAuth buttons already are. There are no `/projects`, `/access-keys`, `/activity` or
+  `/settings` routes behind them.
+- **Every figure on the dashboard is the frame's own demo content**, not data. The 06 / 12
+  / 00 metrics, the three projects, the three activity entries and their timestamps are
+  constants in `frontend/src/lib/dashboard/data.ts`, because the backend has no project,
+  access-key or activity endpoints. The only live values are the signed-in user's name,
+  address and initials in the sidebar.
+- All three 1× frames (login `45:234`, create account `82:673`, dashboard `144:125`) now
+  have 2880×2048 Figma exports in `frontend/visual-checks/reference/`, so all three are in
+  the automated visual table.
 
 ## Verification limits
 

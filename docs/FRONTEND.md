@@ -8,11 +8,12 @@ backend-backed auth. Server Actions call FastAPI, which stores accounts in Postg
 | Homepage | `4:2` | `/` (public, no session) |
 | Create Account | `82:673` | `/signup` |
 | Login | `45:234` | `/login` |
-| Dashboard | `33:186` | `/dashboard` (session required) |
+| Dashboard | `144:125` | `/dashboard` (session required) |
 
-The auth frames are drawn at 1× (1440×1024), unlike the homepage (1440 wide at 1×) and
-dashboard (2880×1800 at 2×). There is no error-state frame in the current design; the red
-border and message are covered in `DEVIATIONS.md`.
+The login, create account and dashboard frames are all 1440×1024 at 1×, so their Figma px are
+CSS px as written. The homepage is a 1440-wide scrolling page at 1× with its own scale unit.
+There is no error-state frame in the current design; the red border and message are covered in
+`DEVIATIONS.md`.
 
 ## Run it
 
@@ -41,7 +42,7 @@ All paths below are relative to `frontend/`.
 ```
 src/
   app/
-    layout.tsx              fonts (Manrope, DM Sans + opsz, Marcellus, Pinyon, Crimson Text, Plus Jakarta Sans, Cactus Sandwich) and <body>
+    layout.tsx              fonts (DM Sans + opsz, Marcellus, Pinyon, Crimson Text, Plus Jakarta Sans, Cactus Sandwich) and <body>
     globals.css             tokens, the --u scale unit, resets, type utilities
     page.tsx                "/" public homepage
     (auth)/layout.tsx       Auth stage + shared AuthPanel + 690x986 form box
@@ -52,58 +53,70 @@ src/
     homepage/               SiteNav, Hero, TrustedBy, Benefits, Points, SiteFooter
     auth/                   AuthPanel, AuthHeader, DividerOr, SignupForm, LoginForm
     ui/                     TextField, Checkbox, PrimaryButton, SocialButton
-    dashboard/              Sidebar, HeaderBar, WelcomeBanner, AccountCard, LogoutButton
+    dashboard/              Sidebar, AccountBar, WelcomeHeader, StatCard, ProjectTable,
+                            ActivityList, SecurityReminder, ActionButton, SectionHeading, LogoutButton
   lib/auth/                 jwt.ts, session.ts, backend.ts, actions.ts, validation.ts, user.ts
+  lib/dashboard/data.ts     the dashboard frame's prototype content (see LIMITATIONS.md)
   app/api/auth/refresh/     refresh-token Route Handler
   proxy.ts                  route protection (Next 16 proxy, verifies the JWT)
 scripts/                    visual / geometry / functional / responsive checks
-public/assets/              homepage/, auth/ and dashboard SVGs, copied from Figma
+public/assets/              homepage/, auth/ and dashboard/ assets, copied from Figma
 ```
 
 ## Tokens and assets
 
-Every colour lives in `src/app/globals.css` as a CSS custom property
-(`--page`, `--brand`, `--ink`, `--muted`, `--placeholder`, `--border`, `--field`,
-`--cream`, `--gold`, `--lime`, `--error`, `--banner`, `--header-bg`,
-`--card-tint`, and the auth set `--auth-bg`, `--auth-line`, `--auth-ink`,
-`--auth-text`, `--auth-placeholder`, `--auth-on-ink`) and components never
-hard-code a hex value. Type line heights are the ratios measured from Figma
-(`--lh-manrope: 1.366`, `--lh-dm: 1.302`, `--lh-marcellus: 1.2539`,
-`--lh-pinyon: 1.2476`).
+Every colour lives in `src/app/globals.css` as a CSS custom property and
+components never hard-code a hex value. There are three groups:
+
+- **App**: `--page` and `--brand` (the cream background and the green the focus
+  outline uses), `--ink`, `--field`, `--error`.
+- **Framed screens**: `--auth-bg`, `--auth-line`, `--auth-ink`, `--auth-text`,
+  `--auth-placeholder`, `--auth-on-ink`. The login, create account and dashboard
+  frames share this palette, so the dashboard reuses the auth set rather than
+  duplicating it.
+- **Dashboard only**: `--dash-cream`, `--dash-muted`, `--dash-head`,
+  `--dash-badge`, `--dash-line`, `--dash-avatar-ink`.
+
+The one type ratio left is `--lh-dm: 1.302`, the DM Sans auto line height; the
+dashboard's two identity lines use it because the frame leaves them at
+`line-height: normal`. Every other line height in the build is an explicit frame
+value in px.
 
 The browser tab icon is `src/app/icon.svg` — the Catcus logo. Next's file
 convention serves it at a content-hashed URL (`/icon.svg?<hash>`), so replacing
 the file gives the browser a new URL and it cannot keep a stale icon. Page titles
 come from the root `"%s | Catcus"` template, with `Catcus` on `/`.
 
-Assets are served straight from `frontend/public/assets/` (plain `<img>`);
-`frontend/design-assets/` still holds the originals. **Never run SVGO on them** — the logo contains the
-grain filter and the ellipses contain blur filters, and both break when
-optimised. The auth screens add `public/assets/auth/` (wordmark, "Welcome",
-logo, mascot, tagline, provider icons, eye and tick); the mascot carries the
-same grain filter, retuned so Chromium renders it (see `DEVIATIONS.md`).
+Assets are served straight from `frontend/public/assets/` (plain `<img>`, or a
+CSS `background` where the frame uses an image fill). **Never run SVGO on them** —
+the mascot contains a grain filter that breaks when optimised.
+`public/assets/auth/` holds the auth screens' wordmark, "Welcome", logo, mascot,
+tagline, provider icons, eye and tick; the mascot's filter is retuned so Chromium
+renders it (see `DEVIATIONS.md`). `public/assets/dashboard/` holds the
+dashboard's two assets: the 250×72 sidebar wordmark, and the 1672×941 green
+texture that the frame reuses as the fill of the sidebar, the "New project"
+button and the "Security reminder" panel. `frontend/design/dashboard/README.md`
+lists them.
 
 ## The `--u` scale unit
 
-The dashboard frame is 2880×1800 = 1440×900 CSS px at 2×, so for it
-**CSS px = Figma px ÷ 2**.
+**Every framed screen is 1440×1024 at 1×**, so its Figma px are CSS px as
+written: the login (`45:234`), create account (`82:673`) and dashboard
+(`144:125`) frames.
 
 ```css
 :root {
-  /* One CSS px of the 1440x900 dashboard frame, fitted to BOTH axes. */
-  --u: max(0.35px, min(calc(100vw / 1440), calc(100vh / 900), 2px));
-  /* Figma's 1px black strokes, never thinner than one device pixel. */
-  --hairline: max(1px, calc(0.5 * var(--u)));
+  /* One CSS px of a 1440x1024 design frame, fitted to BOTH axes. */
+  --u: max(0.35px, min(calc(100vw / 1440), calc(100vh / 1024), 2px));
 }
 ```
 
-Every dimension is written as `calc(<cssPx> * var(--u))`, so the whole design
+Every dimension is written as `calc(<framePx> * var(--u))`, so the whole design
 scales proportionally with the window. Because the unit is the **smaller** of the
-two fits, the 16:10 content always fits both axes.
+two fits, the frame always fits both axes.
 
-The auth screens are drawn at 1× in a 1440×1024 frame, so **their Figma px are
-CSS px as written**, and their layout is not a centred 1440×900 box. The auth
-subtree overrides `--u` on its own stage:
+The auth subtree and the dashboard each override `--u` with the same fit on their
+own stage:
 
 ```css
 .stage {
@@ -116,11 +129,12 @@ subtree overrides `--u` on its own stage:
 
 The stage is `position: fixed; inset: 0`, so it always covers the window and any
 letterboxing is the frame's own `#F2F2F7`, not the cream app background. Inside
-it the 1440×1024 frame is centred and holds the shared 690×986 left panel at
-(24,19) and the 690×986 form box at (720,19), so every auth value is a plain
-frame coordinate. The dashboard keeps the `:root` unit.
+it the 1440×1024 frame is centred, so every value is a plain frame coordinate:
+the auth frames hold the shared 690×986 left panel at (24,19) and the 690×986
+form box at (720,19), and the dashboard holds its 300×1004 sidebar at (10,10) and
+1114×1004 main box at (316,10).
 
-| Window | Auth `--u` | Auth frame |
+| Window | Auth and dashboard `--u` | Frame |
 |---|---|---|
 | 1440×1024 | 1px | 1440×1024, pixel-exact |
 | 1366×768 | 0.75px | 1080×768, centred horizontally |
@@ -133,9 +147,9 @@ than the client area, adding a horizontal one too. Nothing overflows now, so no
 scrollbars appear at any size; `npm run check:responsive` asserts that on the
 three auth views and the dashboard across six viewports.
 
-Border widths are the exception on the dashboard, where the 1.167 Figma px input
-border uses `calc(0.5835 * var(--u))` and 1px black outlines use the `--hairline`
-token. The auth screens are 1×, so their 1px borders are `calc(1 * var(--u))`.
+Every 1× frame draws its 1px strokes as one CSS px, so borders are
+`calc(1 * var(--u))` throughout. The homepage is a scrolling page and is the one
+place that uses a different unit (`--hu`, below).
 
 ## Homepage
 
@@ -203,6 +217,31 @@ Both boxes centre a 514 wide column; its blocks are 40 apart and the form's rows
 the box 55px vertically and signup 25px, which together with the extra name row
 is the only spacing difference between the two.
 
+## Dashboard
+
+`/dashboard` is session-gated and reproduces the `144:125` frame. `Dashboard.module.css` holds
+the fixed stage, the 1440×1024 frame, the 1114×1004 main box and the 1032-wide content column at
+x 357; each section is its own component under `components/dashboard/`:
+
+- `Sidebar.tsx` — the 300×1004 textured panel: the 250×72 wordmark, a `<nav>` of five 250×48
+  rows (Overview filled cream and current), and the signed-in identity block pinned to the
+  bottom edge — the user's name and address, with their initials in a 50×50 disc.
+- `AccountBar.tsx` — the 60px top bar: the "Workspace / Overview" breadcrumb, "Personal account"
+  and the 102×40 Log out button, which is the real `logoutAction` form.
+- `WelcomeHeader.tsx` — the 50px ExtraLight headline, its subline and the "New project" button.
+- `StatCard.tsx` — one of three 330×144 summary cards, driven by `METRICS`.
+- `ProjectTable.tsx` — the 681×352 bordered list: a `#E9EBED` header row, three 85px project rows
+  with a `Secured` badge, and the 45px footnote. Rows carry table roles.
+- `ActivityList.tsx` — the 330×352 bordered list of three 102px entries and a 44px footer.
+- `SecurityReminder.tsx` — the 1032×115 textured panel and its "Review access" button.
+- `ActionButton.tsx` and `SectionHeading.tsx` — the frame's two 46px filled buttons and its two
+  41px column headings, each used twice.
+
+All of the copy is the frame's own demo content, kept in `lib/dashboard/data.ts`; the only live
+values are the identity block's. Nothing on the page has a destination — see
+`docs/LIMITATIONS.md`. `frontend/design/dashboard/README.md` is the measured spec: every node,
+box, type size, weight, tracking and colour, plus the one calibrated tracking value.
+
 ## Auth flow
 
 - `lib/auth/actions.ts` — `loginAction`, `signupAction`, `logoutAction` (`"use server"`), used through `useActionState`. Failure returns `{ error, ...values }` so the typed email survives; a wrong password and an unknown email return the same message.
@@ -219,21 +258,18 @@ Start the full stack first (`cd frontend && npm run up`, default port 3000). The
 default to `BASE_URL=http://localhost:3100`; override it if your port differs.
 
 ```bash
-BASE_URL=http://localhost:3000 npm run check:geometry     # 127 box/style assertions, +-0.5 px
+BASE_URL=http://localhost:3000 npm run check:geometry     # 211 box/style assertions, +-0.5 px
 BASE_URL=http://localhost:3000 npm run check:functional   # auth/route/cookie/token checks
 BASE_URL=http://localhost:3000 npm run check:visual       # frame-size screenshots + pixelmatch
 BASE_URL=http://localhost:3000 npm run check:responsive   # no scrollbars at 6 viewport sizes
 ```
 
-`check:geometry` measures the auth pages at 1440×1024 (their frame size, where
-`--u` is exactly 1) and the dashboard at 1440×900. `check:visual` captures the auth
-screens at 1440×1024 and the dashboard at 1440×900, both at deviceScaleFactor 2,
-and writes `frontend/visual-checks/mine/<view>.png`; when a reference exists at
-`frontend/visual-checks/reference/<view>.png` it also writes a diff at
-`frontend/visual-checks/diff/<view>.png` and the percentage of differing pixels.
-The login and signup references are the Figma exports at 2880×2048. The dashboard
-frame could only be obtained at 1600×1000 before the Figma API rate limit, so add
-`frontend/visual-checks/reference/dashboard.png` at 2880×1800 when it becomes available.
+`check:geometry` measures every framed screen at 1440×1024 (its frame size, where `--u` is
+exactly 1) and asserts 211 boxes and computed styles, 100 of them the dashboard's.
+`check:visual` captures all three views at 1440×1024 with `deviceScaleFactor: 2`, so each
+screenshot is 2880×2048 — the same size as its Figma export — and writes
+`frontend/visual-checks/mine/<view>.png`; each view also gets a diff at
+`frontend/visual-checks/diff/<view>.png` and a percentage of differing pixels.
 
 Expected acceptable differences: font anti-aliasing, grain speckle (phase, not
 amplitude) and sub-pixel border snapping.

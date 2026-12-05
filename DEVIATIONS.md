@@ -1,8 +1,8 @@
 # DEVIATIONS
 
-Every place where the build differs from, or adds to, Figma. The dashboard frame is 2×
-(so CSS px = Figma px ÷ 2); the homepage and the auth frames (`45:234`, `82:673`) are 1×,
-so their Figma px are CSS px as written.
+Every place where the build differs from, or adds to, Figma. The homepage is a scrolling page
+with its own `--hu` unit; the login (`45:234`), create account (`82:673`) and dashboard
+(`144:125`) frames are all 1440×1024 at 1×, so their Figma px are CSS px as written.
 
 ## Added for usability / accessibility (not in Figma)
 
@@ -109,3 +109,29 @@ panel component, since the panel is identical in the two frames. Points worth re
 |---|---|
 | `next.config.ts`: dropped the template's `cacheComponents` / `partialPrefetching` | Every route here is session-dependent; the defaults are what we want |
 | `devIndicators: false` | Keeps the Next dev badge out of the 2880×1800 screenshots |
+
+## Dashboard (`/dashboard`)
+
+The dashboard reproduces the `Catcus Dashboard - Desktop` frame (`144:125`), 1440×1024 at 1×.
+Measurements come from `frontend/design/dashboard/README.md`. It replaces the earlier `33:186`
+frame entirely; no asset, token or component from that build survives.
+
+| Change | Why | Where |
+|---|---|---|
+| The two identity lines carry **−0.63px** tracking instead of the frame's −2% | The frame's own account address is 23 characters and fills 99% of its 170px block; Google's DM Sans runs ~4% wider than Figma's cut, so the designed string would ellipsise. −0.63px reproduces the frame's rendered ink (name 126.5, address 168.5) — the only calibrated value in the frame | `Sidebar.module.css` |
+| `text-overflow: ellipsis` on the identity lines, project names and URLs, and activity text | The frame draws one demo value per slot; a longer real name, address or project has to stay inside its box rather than spill into the avatar or the neighbouring column | `Sidebar.module.css`, `ProjectTable.module.css`, `ActivityList.module.css` |
+| The account bar's 1px bottom rule is an **inset box-shadow**, not a border | A border takes 1px out of the bar's flex content box and pulls both children up 0.5px, whereas the frame centres them in the full 60px. The shadow keeps the content box at 60 and draws the rule in the last pixel row, which is where the frame's own stroke lands | `AccountBar.module.css` |
+| The account bar stays 1114 wide inside the main's 1112 content box | That is what the frame draws: the bar overflows 1px and the main clips it, so its own right padding lands at x 1391 while every sibling section ends at 1389. Left as drawn rather than re-aligned to 1389 | `AccountBar.module.css` |
+| Hover states added: `brightness(1.08)` / `0.94` on the two filled buttons, a 4% `#294936` tint on Log out | The frame defines no interaction states; brightness keeps the layout fixed, matching the auth CTA's convention | `ActionButton.module.css`, `LogoutButton.module.css` |
+| The five nav rows, "View all projects", "View all activity", "New project" and "Review access" are inert | They are drawn but have no destinations, deliberately, for the demo — see `docs/LIMITATIONS.md` | `Sidebar.tsx`, `ActionButton.tsx`, `ProjectTable.tsx`, `ActivityList.tsx` |
+| `role="table"` / `row` / `columnheader` / `cell` on the project list, and a real `<ul>` for the activity list | The project list is tabular data and the activity list is a list; Figma's layer names carry no semantics. Divs with explicit roles keep the column geometry exact | `ProjectTable.tsx`, `ActivityList.tsx` |
+| `<h1>` for the headline, `<h2>` for the two column headings and the reminder title, `aria-current="page"` on Overview, `aria-hidden` on the avatar's initials | The frame has no heading semantics and its landmarks are ambiguous; the initials would otherwise be read twice next to the name | `WelcomeHeader.tsx`, `SectionHeading.tsx`, `SecurityReminder.tsx`, `Sidebar.tsx` |
+| The metric row is a labelled `<section>` (`aria-label="Summary"`) | Three unlabelled figures read as loose text to a screen reader | `page.tsx` |
+
+### Reproduction limits
+
+| Item | Detail |
+|---|---|
+| **Font-metric residual** | With the frame's own per-element tracking applied, rendered advance widths sit within ±3px of Figma's text nodes with no consistent sign — the same class of difference between Figma's DM Sans cut and Google's variable font that the homepage records. Two long strings exceed it: "Small steps. Stronger security." (365 → 354.5) and the welcome subline (438 → 431). Neither is layout-constrained; the full table is in `frontend/design/dashboard/README.md` §6 |
+| **Texture upscaling** | `sidebar-texture.png` is 1672 × 941, but the sidebar needs 600 × 2008 device px at 2×, so the design itself upscales it by ~2.1×. No larger export exists in the file |
+| **Half-pixel stroke snap** | As elsewhere, Figma centres its 1px strokes on the node edge while CSS draws them inside the box. On this frame that leaves the account bar's rule one device pixel off at 2×; every other border lands on the design's row exactly |
