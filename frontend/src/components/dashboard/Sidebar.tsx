@@ -1,39 +1,50 @@
+import { initialsFor } from "@/lib/auth/user";
+import { ACTIVE_NAV_ITEM, NAV_ITEMS } from "@/lib/dashboard/data";
 import styles from "./Sidebar.module.css";
 
-export function Sidebar() {
+/**
+ * Sidebar `199:128`: 300x1004, left corners rounded 20, filled with the shared
+ * green texture. A 250-wide column centres in its 252 content box, so every
+ * child starts at x 25 (abs 35).
+ */
+export function Sidebar({ name, email }: { name: string; email: string }) {
   return (
     <aside className={styles.sidebar}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/assets/ellipse-1.svg"
+        src="/assets/dashboard/sidebar-wordmark.svg"
         alt=""
         aria-hidden="true"
-        className={styles.ellipse}
+        className={styles.wordmark}
       />
 
-      <div className={styles.lockup}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/assets/brand-mark.svg"
-          alt=""
-          aria-hidden="true"
-          className={styles.mark}
-        />
-        <span className={`u-manrope ${styles.wordmark}`}>CATCUS</span>
+      {/* The five destinations are drawn but have no routes — see
+          docs/LIMITATIONS.md — so they are inert labels, not links. */}
+      <nav className={styles.nav} aria-label="Workspace">
+        {NAV_ITEMS.map((item) => (
+          <span
+            key={item}
+            className={`${styles.navItem}${
+              item === ACTIVE_NAV_ITEM ? ` ${styles.navItemActive}` : ""
+            }`}
+            aria-current={item === ACTIVE_NAV_ITEM ? "page" : undefined}
+          >
+            {item}
+          </span>
+        ))}
+      </nav>
+
+      {/* `215:279`: pinned to the sidebar's bottom edge, the signed-in name and
+          address on the left and their initials on the right. */}
+      <div className={styles.identity}>
+        <div className={styles.who}>
+          <span className={styles.name}>{name}</span>
+          <span className={styles.email}>{email}</span>
+        </div>
+        <span className={styles.avatar} aria-hidden="true">
+          {initialsFor(name, email)}
+        </span>
       </div>
-
-      <p className={`u-dm ${styles.overline}`}>YOUR WORKSPACE</p>
-
-      <div className={styles.activeNav}>
-        <span className={styles.dot} aria-hidden="true" />
-        <span className={`u-dm ${styles.navLabel}`}>Overview</span>
-      </div>
-
-      <p className={`u-manrope ${styles.note}`}>
-        A calm place to
-        <br />
-        keep growing.
-      </p>
     </aside>
   );
 }
