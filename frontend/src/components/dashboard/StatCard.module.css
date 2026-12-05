@@ -1,0 +1,47 @@
+/*
+ * Summary metric card (`199:162` and its two siblings): 330x144, 1px
+ * rgba(184,184,184,0.72), radius 4, 18/24 padding, 2 between the three lines.
+ * The content comes to 103 of the 106 available, as in the frame.
+ */
+.card {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: calc(2 * var(--u));
+  width: calc(330 * var(--u));
+  height: calc(144 * var(--u));
+  padding: calc(18 * var(--u)) calc(24 * var(--u));
+  border: calc(1 * var(--u)) solid var(--dash-line);
+  border-radius: calc(4 * var(--u));
+}
+
+.label {
+  margin: 0;
+  flex: none;
+  font-size: calc(16 * var(--u));
+  font-weight: 400;
+  line-height: calc(20 * var(--u));
+  letter-spacing: calc(-0.48 * var(--u));
+  color: var(--dash-muted);
+  white-space: nowrap;
+}
+
+.value {
+  margin: 0;
+  flex: none;
+  font-size: calc(50 * var(--u));
+  font-weight: 200;
+  line-height: calc(62 * var(--u));
+  letter-spacing: calc(-2.5 * var(--u));
+  color: var(--auth-ink);
+}
+
+.caption {
+  margin: 0;
+  flex: none;
+  font-size: calc(12 * var(--u));
+  font-weight: 400;
+  line-height: calc(17 * var(--u));
+  color: var(--dash-muted);
+  white-space: nowrap;
+}

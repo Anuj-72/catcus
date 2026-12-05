@@ -1,34 +1,35 @@
-/* Frame 18: 434x150 Figma at (2400, 1608) -> 217x75 at (1200, 804). */
-.positioner {
-  position: absolute;
-  left: calc(1200 * var(--u));
-  top: calc(804 * var(--u));
+/* `196:147`: 102x40, 1px #294936, radius 4, DM Sans Medium 16px. */
+.form {
+  display: flex;
+  flex: none;
   margin: 0;
 }
 
-/* Label at x 2548 (74 CSS) and the 45 Figma px icon at x 2465.5 (32.75 CSS). */
 .button {
   display: flex;
   align-items: center;
-  gap: calc(18.75 * var(--u));
-  width: calc(217 * var(--u));
-  height: calc(75 * var(--u));
-  padding: 0 0 0 calc(32.75 * var(--u));
-  border: var(--hairline) solid #000;
-  border-radius: calc(11 * var(--u));
-  background: #e6fafb;
-  color: var(--logout-ink);
-  font-size: calc(35 * var(--u));
-  line-height: var(--lh-manrope);
-  font-weight: 600;
+  justify-content: center;
+  flex: none;
+  width: calc(102 * var(--u));
+  height: calc(40 * var(--u));
+  padding: 0;
+  border: calc(1 * var(--u)) solid var(--auth-ink);
+  border-radius: calc(4 * var(--u));
+  background: transparent;
+  /* Buttons do not inherit the stage's type; take it back. */
+  font-family: inherit;
+  font-variation-settings: inherit;
+  font-size: calc(16 * var(--u));
+  font-weight: 500;
+  line-height: calc(23 * var(--u));
+  letter-spacing: calc(-0.32 * var(--u));
+  color: var(--auth-ink);
+  white-space: nowrap;
   cursor: pointer;
 }
 
+/* Hover is undesigned; a faint tint keeps the layout fixed, as on the social
+   buttons. */
 .button:hover {
-  filter: brightness(0.97);
-}
-
-.icon {
-  width: calc(22.5 * var(--u));
-  height: calc(22.5 * var(--u));
+  background: rgba(41, 73, 54, 0.04);
 }

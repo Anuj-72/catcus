@@ -1,0 +1,144 @@
+/*
+ * Project list `199:181`. The 1px border sits inside the 681x352 box, so the
+ * 679x350 column is header 50 + 3 x 85 + note 45.
+ */
+.list {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 100%;
+  height: calc(352 * var(--u));
+  overflow: hidden;
+  border: calc(1 * var(--u)) solid var(--auth-line);
+  border-radius: calc(6 * var(--u));
+}
+
+.table {
+  display: flex;
+  flex-direction: column;
+}
+
+/* `196:182`: #E9EBED, cream-free, with the 4px inner top corners the frame
+   gives it inside the list's own 6px radius. */
+.head {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: calc(50 * var(--u));
+  padding: 0 calc(20 * var(--u));
+  border-bottom: calc(1 * var(--u)) solid var(--auth-line);
+  border-top-left-radius: calc(4 * var(--u));
+  border-top-right-radius: calc(4 * var(--u));
+  background: var(--dash-head);
+  color: var(--dash-muted);
+  font-size: calc(14 * var(--u));
+  font-weight: 500;
+  line-height: calc(16 * var(--u));
+  letter-spacing: calc(-0.28 * var(--u));
+  white-space: nowrap;
+}
+
+/* PROJECT is the flexible column; STATUS and LAST UPDATED are fixed at 108. */
+.colProject {
+  flex: 1;
+  min-width: 0;
+}
+
+.colStatus,
+.colUpdated {
+  flex: none;
+  width: calc(108 * var(--u));
+}
+
+/* 85 tall: 20 + the 44px details block + 20 + the 1px divider. */
+.row {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: calc(85 * var(--u));
+  padding: 0 calc(20 * var(--u));
+  border-bottom: calc(1 * var(--u)) solid var(--auth-line);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: calc(4 * var(--u));
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  font-size: calc(20 * var(--u));
+  font-weight: 300;
+  line-height: calc(23 * var(--u));
+  letter-spacing: calc(-0.4 * var(--u));
+  color: var(--auth-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.url {
+  font-size: calc(14 * var(--u));
+  font-weight: 400;
+  line-height: calc(17 * var(--u));
+  letter-spacing: calc(-0.28 * var(--u));
+  color: var(--dash-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The 108px status column centres its 30px badge. */
+.status {
+  display: flex;
+  align-items: center;
+  flex: none;
+  width: calc(108 * var(--u));
+  height: calc(30 * var(--u));
+}
+
+/* `199:191`: 73x30 at 10px of side padding. */
+.badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(30 * var(--u));
+  padding: 0 calc(10 * var(--u));
+  border-radius: calc(3 * var(--u));
+  background: var(--dash-badge);
+  color: var(--auth-ink);
+  font-size: calc(14 * var(--u));
+  font-weight: 400;
+  line-height: calc(16 * var(--u));
+  letter-spacing: calc(-0.28 * var(--u));
+  white-space: nowrap;
+}
+
+.updated {
+  flex: none;
+  width: calc(108 * var(--u));
+  font-size: calc(14 * var(--u));
+  font-weight: 400;
+  line-height: calc(17 * var(--u));
+  letter-spacing: calc(-0.28 * var(--u));
+  color: var(--dash-muted);
+  white-space: nowrap;
+}
+
+/* `199:210`: 45 tall, no divider. */
+.note {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: calc(45 * var(--u));
+  margin: 0;
+  padding: 0 calc(20 * var(--u));
+  font-size: calc(14 * var(--u));
+  font-weight: 400;
+  line-height: calc(17 * var(--u));
+  letter-spacing: calc(-0.28 * var(--u));
+  color: var(--dash-muted);
+  white-space: nowrap;
+}

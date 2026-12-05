@@ -1,0 +1,38 @@
+/*
+ * Welcome header `199:153`: 1032 x 104. The message block is 93 tall and the
+ * button 46, both centred, so the headline starts 5.5 below the header's top and
+ * the button 29 — the offsets the frame draws.
+ */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  width: 100%;
+  min-height: calc(104 * var(--u));
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  gap: calc(4 * var(--u));
+}
+
+.title {
+  margin: 0;
+  font-size: calc(50 * var(--u));
+  font-weight: 200;
+  line-height: calc(67 * var(--u));
+  letter-spacing: calc(-2.5 * var(--u));
+  color: var(--auth-ink);
+  white-space: nowrap;
+}
+
+.body {
+  margin: 0;
+  font-size: calc(16 * var(--u));
+  font-weight: 400;
+  line-height: calc(22 * var(--u));
+  color: var(--dash-muted);
+  white-space: nowrap;
+}

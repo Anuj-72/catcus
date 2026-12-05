@@ -1,0 +1,43 @@
+/*
+ * Security reminder `199:156`: 1032x115, radius 8, on the same texture as the
+ * sidebar. The 67px text block centres in the 115px box, giving the frame's
+ * 24px top and bottom inset without any vertical padding.
+ */
+.reminder {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  width: 100%;
+  height: calc(115 * var(--u));
+  padding: 0 calc(28 * var(--u));
+  border-radius: calc(8 * var(--u));
+  background: url("/assets/dashboard/sidebar-texture.png") center / cover
+    no-repeat;
+}
+
+.guidance {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6 * var(--u));
+}
+
+.title {
+  margin: 0;
+  font-size: calc(30 * var(--u));
+  font-weight: 300;
+  line-height: calc(41 * var(--u));
+  letter-spacing: calc(-1.5 * var(--u));
+  color: var(--dash-cream);
+  white-space: nowrap;
+}
+
+.body {
+  margin: 0;
+  font-size: calc(16 * var(--u));
+  font-weight: 400;
+  line-height: calc(20 * var(--u));
+  letter-spacing: calc(-0.32 * var(--u));
+  color: var(--auth-on-ink);
+  white-space: nowrap;
+}
