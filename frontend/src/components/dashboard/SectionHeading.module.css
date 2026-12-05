@@ -1,0 +1,12 @@
+/* "Your projects" / "Recent activity": 41 tall, DM Sans ExtraLight 30px. */
+.heading {
+  margin: 0;
+  flex: none;
+  height: calc(41 * var(--u));
+  font-size: calc(30 * var(--u));
+  font-weight: 200;
+  line-height: calc(41 * var(--u));
+  letter-spacing: calc(-1.5 * var(--u));
+  color: var(--auth-ink);
+  white-space: nowrap;
+}

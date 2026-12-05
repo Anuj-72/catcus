@@ -1,9 +1,86 @@
-/* Dashboard stage: same 1440x900 frame as the auth screens. */
+/*
+ * Dashboard stage: the `144:125` frame is 1440x1024 at 1x, so like the auth
+ * screens it overrides --u with a 1440x1024 fit and letterboxes on the frame's
+ * own #F2F2F7 rather than the cream app background.
+ *
+ * The frame lays its two boxes out as `gap: 6; padding: 0 10`: 10 + 300 + 6 +
+ * 1114 + 10 = 1440. Both boxes are 1004 tall, centred -> 10px top and bottom.
+ */
 .stage {
+  --u: max(0.35px, min(calc(100vw / 1440), calc(100vh / 1024), 2px));
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--auth-bg);
+  /* Every string in this frame is DM Sans at the design's opsz 14; the size,
+     weight and tracking are set per element from the frame's own values. */
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
+  font-variation-settings: "opsz" 14;
+}
+
+.frame {
   position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(6 * var(--u));
   width: calc(1440 * var(--u));
-  height: calc(900 * var(--u));
-  margin: auto;
-  background: var(--page);
+  height: calc(1024 * var(--u));
+  padding: 0 calc(10 * var(--u));
   overflow: hidden;
+}
+
+/*
+ * Dashboard main: 1114x1004 at x 316 with a 1px #294936 stroke inside and 20px
+ * right-hand corners. The content box is therefore 1112 wide from x 317, which
+ * is what puts every section on the 1032-wide column at x 357.
+ */
+.main {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: calc(1114 * var(--u));
+  height: calc(1004 * var(--u));
+  overflow: hidden;
+  border: calc(1 * var(--u)) solid var(--auth-ink);
+  border-top-right-radius: calc(20 * var(--u));
+  border-bottom-right-radius: calc(20 * var(--u));
+}
+
+/* 942 tall (1004 - 2 borders - 60 account bar), 32/40 padding, 28 between
+   sections. The sections come to 856, so 22px is left above the bottom edge,
+   exactly as the frame has it. */
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: calc(28 * var(--u));
+  min-height: 0;
+  padding: calc(32 * var(--u)) calc(40 * var(--u));
+}
+
+/* Projects (681) and Recent activity (330) share one 1032 row, 21 apart. */
+.split {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+}
+
+/* Each column carries a 41px heading and its list, 16 apart. */
+.projects,
+.activity {
+  display: flex;
+  flex-direction: column;
+  gap: calc(16 * var(--u));
+}
+
+.projects {
+  width: calc(681 * var(--u));
+}
+
+.activity {
+  width: calc(330 * var(--u));
 }

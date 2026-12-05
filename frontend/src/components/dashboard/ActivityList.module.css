@@ -1,0 +1,80 @@
+/*
+ * Recent activity `199:214`. The 1px border sits inside the 330x352 box, so the
+ * 328x350 column is 3 x 102 entries + a 44px footer.
+ */
+.list {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 100%;
+  height: calc(352 * var(--u));
+  overflow: hidden;
+  border: calc(1 * var(--u)) solid var(--auth-line);
+  border-radius: calc(6 * var(--u));
+}
+
+.entries {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 102 tall: the 66px text block centres in the 101 left by the divider. */
+.entry {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(4 * var(--u));
+  flex: none;
+  height: calc(102 * var(--u));
+  padding: 0 calc(20 * var(--u));
+  border-bottom: calc(1 * var(--u)) solid var(--auth-line);
+}
+
+.title {
+  font-size: calc(18 * var(--u));
+  font-weight: 300;
+  line-height: calc(24 * var(--u));
+  letter-spacing: calc(-0.36 * var(--u));
+  color: var(--auth-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subject {
+  font-size: calc(14 * var(--u));
+  font-weight: 400;
+  line-height: calc(18 * var(--u));
+  letter-spacing: calc(-0.28 * var(--u));
+  color: var(--dash-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.time {
+  font-size: calc(12 * var(--u));
+  font-weight: 400;
+  line-height: calc(16 * var(--u));
+  letter-spacing: calc(-0.24 * var(--u));
+  color: var(--dash-muted);
+  white-space: nowrap;
+}
+
+/* `205:128`: 44 tall, no divider. */
+.footer {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: calc(44 * var(--u));
+  margin: 0;
+  padding: 0 calc(20 * var(--u));
+  color: var(--auth-ink);
+  font-size: calc(14 * var(--u));
+  font-weight: 300;
+  line-height: calc(20 * var(--u));
+  white-space: nowrap;
+}

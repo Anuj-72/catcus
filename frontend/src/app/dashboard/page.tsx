@@ -1,12 +1,21 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { HeaderBar } from "@/components/dashboard/HeaderBar";
-import { AccountCard } from "@/components/dashboard/AccountCard";
-import { LogoutButton } from "@/components/dashboard/LogoutButton";
+import { AccountBar } from "@/components/dashboard/AccountBar";
+import { ActivityList } from "@/components/dashboard/ActivityList";
+import { ProjectTable } from "@/components/dashboard/ProjectTable";
+import { SectionHeading } from "@/components/dashboard/SectionHeading";
+import { SecurityReminder } from "@/components/dashboard/SecurityReminder";
 import { Sidebar } from "@/components/dashboard/Sidebar";
-import { WelcomeBanner } from "@/components/dashboard/WelcomeBanner";
+import { StatCard } from "@/components/dashboard/StatCard";
+import { WelcomeHeader } from "@/components/dashboard/WelcomeHeader";
 import { BackendError, getCurrentUser } from "@/lib/auth/backend";
 import { readSessionToken, verifySessionToken } from "@/lib/auth/session";
+import {
+  ACTIVITY_HEADING,
+  METRICS,
+  PROJECTS,
+  PROJECTS_HEADING,
+} from "@/lib/dashboard/data";
 import styles from "./Dashboard.module.css";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -41,11 +50,37 @@ export default async function DashboardPage() {
 
   return (
     <main className={styles.stage}>
-      <Sidebar />
-      <WelcomeBanner />
-      <HeaderBar name={name} email={email} />
-      <AccountCard name={name} email={email} />
-      <LogoutButton />
+      <div className={styles.frame}>
+        <Sidebar name={name} email={email} />
+
+        <div className={styles.main}>
+          <AccountBar />
+
+          <div className={styles.content}>
+            <WelcomeHeader />
+
+            <section className={styles.split} aria-label="Summary">
+              {METRICS.map((metric) => (
+                <StatCard key={metric.label} {...metric} />
+              ))}
+            </section>
+
+            <section className={styles.split}>
+              <div className={styles.projects}>
+                <SectionHeading>{PROJECTS_HEADING}</SectionHeading>
+                <ProjectTable projects={PROJECTS} />
+              </div>
+
+              <div className={styles.activity}>
+                <SectionHeading>{ACTIVITY_HEADING}</SectionHeading>
+                <ActivityList />
+              </div>
+            </section>
+
+            <SecurityReminder />
+          </div>
+        </div>
+      </div>
     </main>
   );
 }

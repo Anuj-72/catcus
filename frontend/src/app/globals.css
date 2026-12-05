@@ -1,64 +1,52 @@
 /*
  * Design tokens and the single scaling unit, mirrored from STYLE.md.
  *
- * The Figma frames are 2880x1800 = 1440x900 CSS px at 2x, so every Figma
- * value in STYLE.md is halved here and then multiplied by --u.
+ * Every framed screen is 1440x1024 at 1x - the login (`45:234`), create
+ * account (`82:673`) and dashboard (`144:125`) frames - so their Figma values
+ * are CSS px as written and are multiplied by --u. The homepage is a scrolling
+ * page and carries its own `--hu` unit instead.
  */
 :root {
-  /* One CSS px of the 1440x900 design frame.
-     min() keeps the 16:10 frame inside the window in BOTH axes - a width-only
-     unit overflows once the window is shorter than 900px, which is what used to
+  /* One CSS px of a 1440x1024 design frame; the default unit for framed
+     screens, which also set it on their own stage.
+     min() keeps the frame inside the window in BOTH axes - a width-only unit
+     overflows once the window is shorter than the frame, which is what used to
      produce a vertical scrollbar and then (because 100vw includes that
-     scrollbar) a horizontal one too. At exactly 1440x900 this is 1px, so that
+     scrollbar) a horizontal one too. At exactly 1440x1024 this is 1px, so that
      viewport stays pixel-exact. */
-  --u: max(0.35px, min(calc(100vw / 1440), calc(100vh / 900), 2px));
-
-  /* Figma's 1px black strokes; never thinner than one device pixel. */
-  --hairline: max(1px, calc(0.5 * var(--u)));
+  --u: max(0.35px, min(calc(100vw / 1440), calc(100vh / 1024), 2px));
 
   /* Surfaces */
   --page: #e9e3d6;
   --brand: #203d30;
   --field: #fffefa;
-  --banner: #dce6d1;
-  --header-bg: rgba(230, 250, 251, 0.8);
-  --card-tint: rgba(255, 242, 204, 0.77);
-  --sidebar-active: #315540;
 
   /* Ink */
   --ink: #18271f;
-  --muted: #6e786f;
-  --placeholder: #989d94;
-  --on-brand: #fef1c7;
-  --sidebar-text: #afc4b1;
-  --sidebar-note: #d4e2d6;
-  --header-user: #393737;
-  --logout-ink: #313131;
 
   /* Accents */
-  --cream: #fef1c7;
-  --gold: #ffcc00;
-  --lime: #a5c957;
   --error: #ab0000;
 
-  /* Lines */
-  --border: #dcd8cc;
-  --white: #ffffff;
-
-  /* Auth screens (Login `45:234`, Create Account `82:673`). Those frames are
-     1440x1024 at 1x, so their Figma values are CSS px as written. */
-  --auth-bg: #f2f2f7; /* page, form box and field interiors */
+  /* Auth screens (Login `45:234`, Create Account `82:673`) and the dashboard
+     (`144:125`). All three frames are 1440x1024 at 1x, so their Figma values
+     are CSS px as written. */
+  --auth-bg: #f2f2f7; /* page, form box, field interiors and the dashboard */
   --auth-line: #b8b8b8; /* field, social button and checkbox borders */
   --auth-ink: #294936; /* brand green: box border, labels, links, CTA fill */
   --auth-text: #000000; /* body copy */
   --auth-placeholder: #b8b8b8;
-  --auth-on-ink: #f2f2f7; /* CTA label */
+  --auth-on-ink: #f2f2f7; /* CTA label, sidebar nav labels */
 
-  /* Line heights measured from Figma's auto line heights (STYLE.md §2.2). */
-  --lh-manrope: 1.366;
+  /* Dashboard-only values from `144:125`. */
+  --dash-cream: #fff4e0; /* active nav, inactive nav borders, button fills */
+  --dash-muted: #657068; /* body, label and caption copy */
+  --dash-head: #e9ebed; /* project table header fill */
+  --dash-badge: #e3ebe3; /* "Secured" badge fill */
+  --dash-line: rgba(184, 184, 184, 0.72); /* metric cards, account bar rule */
+  --dash-avatar-ink: #2f2f2f; /* initials inside the sidebar avatar */
+
+  /* DM Sans auto line height measured from Figma (STYLE.md §2.2). */
   --lh-dm: 1.302;
-  --lh-marcellus: 1.2539;
-  --lh-pinyon: 1.2476;
 }
 
 *,
@@ -113,11 +101,9 @@ a {
   outline-offset: calc(2 * var(--u));
 }
 
-/* Type roles. DM Sans carries an optical-size axis in the design (opsz 14). */
-.u-manrope {
-  font-family: var(--font-manrope), system-ui, sans-serif;
-}
-
+/* Type roles. DM Sans carries an optical-size axis in the design (opsz 14); the
+   framed screens set it on their own stage, so `.u-dm` is only for the
+   homepage's incidental body copy. */
 .u-dm {
   font-family: var(--font-dm-sans), system-ui, sans-serif;
   font-variation-settings: "opsz" 14;
