@@ -1,5 +1,7 @@
 /**
- * Geometry assertions from STYLE.md (Figma px / 2), tolerance +-0.5 CSS px.
+ * Geometry assertions from STYLE.md and the frames themselves, tolerance
+ * +-0.5 CSS px. Every framed screen is 1440x1024 at 1x, so its Figma px are the
+ * CSS px asserted here.
  * Usage: node scripts/geometry-check.mjs
  */
 import { chromium } from "@playwright/test";
@@ -190,8 +192,8 @@ check("login: options row -> CTA", signIn.y - (remember.y + remember.height), 30
 check("login: footer height", loginFooter.height, 28);
 check("login: CTA -> footer", loginFooter.y - (signIn.y + signIn.height), 30);
 
-/* ---------- Dashboard ---------- */
-await page.setViewportSize({ width: 1440, height: 900 });
+/* ---------- Dashboard (`144:125`, 1440x1024 at 1x) ---------- */
+await page.setViewportSize({ width: 1440, height: 1024 });
 await page.goto(`${BASE}/login`);
 await settle();
 await page.fill("#email", "andrewmartin@catcus.com");
@@ -200,34 +202,159 @@ await page.click('button[type="submit"]');
 await page.waitForURL("**/dashboard");
 await settle();
 
-const sidebar = await box(page.locator("aside"));
-check("dashboard: sidebar x", sidebar.x, 24);
-check("dashboard: sidebar y", sidebar.y, 19);
-check("dashboard: sidebar width", sidebar.width, 350);
-check("dashboard: sidebar height", sidebar.height, 860);
+const frameBox = await box(page.locator("main > div").first());
+check("dashboard: frame width", frameBox.width, 1440);
+check("dashboard: frame height", frameBox.height, 1024);
 
-const headerBar = await box(page.locator("header"));
-check("dashboard: header x", headerBar.x, 396.5);
-check("dashboard: header y", headerBar.y, 24);
-check("dashboard: header width", headerBar.width, 1020.5);
-check("dashboard: header height", headerBar.height, 85);
+const sidebar = await box(page.locator("main aside"));
+check("dashboard: sidebar x", sidebar.x, 10);
+check("dashboard: sidebar y", sidebar.y, 10);
+check("dashboard: sidebar width", sidebar.width, 300);
+check("dashboard: sidebar height", sidebar.height, 1004);
 
-const banner = await box(page.locator("section").first());
-check("dashboard: banner x", banner.x, 399);
-check("dashboard: banner y", banner.y, 132.5);
-check("dashboard: banner width", banner.width, 1018);
+const wordmark = await box(page.locator("main aside > img"));
+check("dashboard: wordmark x", wordmark.x, 35);
+check("dashboard: wordmark y", wordmark.y, 38);
+check("dashboard: wordmark width", wordmark.width, 250);
+check("dashboard: wordmark height", wordmark.height, 72);
 
-const accountCard = await box(page.locator("section").nth(1));
-check("dashboard: account card x", accountCard.x, 399);
-check("dashboard: account card y", accountCard.y, 422);
-check("dashboard: account card width", accountCard.width, 650);
-check("dashboard: account card height", accountCard.height, 457);
+const navItems = page.locator("main nav > *");
+check("dashboard: nav item count", await navItems.count(), 5);
+const navFirst = await box(navItems.nth(0));
+check("dashboard: first nav item x", navFirst.x, 35);
+check("dashboard: first nav item y", navFirst.y, 160);
+check("dashboard: nav item width", navFirst.width, 250);
+check("dashboard: nav item height", navFirst.height, 48);
+check("dashboard: nav item gap", (await box(navItems.nth(1))).y - (navFirst.y + navFirst.height), 8);
+check("dashboard: last nav item y", (await box(navItems.nth(4))).y, 384);
 
-const logout = await box(page.locator('form button[type="submit"]'));
-check("dashboard: logout x", logout.x, 1200);
-check("dashboard: logout y", logout.y, 804);
-check("dashboard: logout width", logout.width, 217);
-check("dashboard: logout height", logout.height, 75);
+const identity = await box(page.locator("main aside > div"));
+check("dashboard: identity x", identity.x, 35);
+check("dashboard: identity y", identity.y, 936);
+check("dashboard: identity width", identity.width, 250);
+check("dashboard: identity height", identity.height, 50);
+
+const avatar = await box(page.locator("main aside > div > span:last-child"));
+check("dashboard: avatar x", avatar.x, 235);
+check("dashboard: avatar y", avatar.y, 936);
+check("dashboard: avatar width", avatar.width, 50);
+check("dashboard: avatar height", avatar.height, 50);
+
+const mainBox = await box(page.locator("main aside + div"));
+check("dashboard: main x", mainBox.x, 316);
+check("dashboard: main y", mainBox.y, 10);
+check("dashboard: main width", mainBox.width, 1114);
+check("dashboard: main height", mainBox.height, 1004);
+
+const accountBar = await box(page.locator("main header"));
+check("dashboard: account bar x", accountBar.x, 317);
+check("dashboard: account bar y", accountBar.y, 11);
+check("dashboard: account bar width", accountBar.width, 1114);
+check("dashboard: account bar height", accountBar.height, 60);
+
+const breadcrumb = await box(page.locator("main header p").first());
+check("dashboard: breadcrumb inset", breadcrumb.x - accountBar.x, 40);
+check("dashboard: breadcrumb y", breadcrumb.y, 30.5);
+
+const logout = await box(page.locator("main form button"));
+check("dashboard: logout x", logout.x, 1289);
+check("dashboard: logout y", logout.y, 21);
+check("dashboard: logout width", logout.width, 102);
+check("dashboard: logout height", logout.height, 40);
+
+const content = await box(page.locator("main header + div"));
+check("dashboard: content x", content.x, 317);
+check("dashboard: content y", content.y, 71);
+check("dashboard: content width", content.width, 1112);
+check("dashboard: content height", content.height, 942);
+
+const sections = page.locator("main header + div > section");
+
+const welcomeHeader = await box(sections.nth(0));
+check("dashboard: welcome x", welcomeHeader.x, 357);
+check("dashboard: welcome y", welcomeHeader.y, 103);
+check("dashboard: welcome width", welcomeHeader.width, 1032);
+check("dashboard: welcome height", welcomeHeader.height, 104);
+
+const newProject = await box(page.getByRole("button", { name: "New project" }));
+check("dashboard: new project right edge", newProject.x + newProject.width, 1389);
+check("dashboard: new project y", newProject.y, 132);
+check("dashboard: new project height", newProject.height, 46);
+
+const metrics = await box(sections.nth(1));
+check("dashboard: metrics y", metrics.y, 235);
+check("dashboard: metrics width", metrics.width, 1032);
+check("dashboard: metrics height", metrics.height, 144);
+
+const cards = page.locator('main section[aria-label="Summary"] > *');
+for (const [index, expected] of [[0, 357], [1, 708], [2, 1059]]) {
+  const card = await box(cards.nth(index));
+  check(`dashboard: metric card ${index} x`, card.x, expected);
+  check(`dashboard: metric card ${index} width`, card.width, 330);
+  check(`dashboard: metric card ${index} height`, card.height, 144);
+}
+
+const split = sections.nth(2);
+const projectsColumn = await box(split.locator(":scope > div").nth(0));
+check("dashboard: projects column x", projectsColumn.x, 357);
+check("dashboard: projects column y", projectsColumn.y, 407);
+check("dashboard: projects column width", projectsColumn.width, 681);
+check("dashboard: projects column height", projectsColumn.height, 409);
+
+const activityColumn = await box(split.locator(":scope > div").nth(1));
+check("dashboard: activity column x", activityColumn.x, 1059);
+check("dashboard: activity column y", activityColumn.y, 407);
+check("dashboard: activity column width", activityColumn.width, 330);
+check("dashboard: activity column height", activityColumn.height, 409);
+
+const columnHeading = await box(split.locator("h2").nth(0));
+check("dashboard: column heading height", columnHeading.height, 41);
+check("dashboard: heading -> list gap", (await box(page.locator("[role='table']").locator(".."))).y - (columnHeading.y + columnHeading.height), 16);
+
+const projectsList = await box(page.locator("[role='table']").locator(".."));
+check("dashboard: project list x", projectsList.x, 357);
+check("dashboard: project list y", projectsList.y, 464);
+check("dashboard: project list width", projectsList.width, 681);
+check("dashboard: project list height", projectsList.height, 352);
+
+const rows = page.locator("[role='row']");
+check("dashboard: table rows (header + 3)", await rows.count(), 4);
+const headRow = await box(rows.nth(0));
+check("dashboard: table header x", headRow.x, 358);
+check("dashboard: table header height", headRow.height, 50);
+const projectRow = await box(rows.nth(1));
+check("dashboard: project row y", projectRow.y, 515);
+check("dashboard: project row height", projectRow.height, 85);
+check("dashboard: third project row y", (await box(rows.nth(3))).y, 685);
+
+const badge = await box(page.locator("[role='cell']").nth(1).locator("span"));
+check("dashboard: badge x", badge.x, 801);
+check("dashboard: badge width", badge.width, 73);
+check("dashboard: badge height", badge.height, 30);
+
+const activityList = await box(page.locator("main ul").locator(".."));
+check("dashboard: activity list x", activityList.x, 1059);
+check("dashboard: activity list y", activityList.y, 464);
+check("dashboard: activity list width", activityList.width, 330);
+check("dashboard: activity list height", activityList.height, 352);
+
+const entries = page.locator("main ul > li");
+check("dashboard: activity entries", await entries.count(), 3);
+const entry = await box(entries.nth(0));
+check("dashboard: activity entry x", entry.x, 1060);
+check("dashboard: activity entry height", entry.height, 102);
+check("dashboard: second activity entry y", (await box(entries.nth(1))).y, 567);
+
+const reminder = await box(sections.nth(3));
+check("dashboard: reminder x", reminder.x, 357);
+check("dashboard: reminder y", reminder.y, 844);
+check("dashboard: reminder width", reminder.width, 1032);
+check("dashboard: reminder height", reminder.height, 115);
+
+const reviewAccess = await box(page.getByRole("button", { name: "Review access" }));
+check("dashboard: review access right edge", reviewAccess.x + reviewAccess.width, 1361);
+check("dashboard: review access y", reviewAccess.y, 878.5);
+check("dashboard: review access height", reviewAccess.height, 46);
 
 /* ---------- Computed styles ---------- */
 await context.clearCookies();
@@ -306,30 +433,55 @@ await page.click('button[type="submit"]');
 await page.waitForURL("**/dashboard");
 await settle();
 
-const titleWeight = await page
-  .locator("header h1")
+const headlineWeight = await page
+  .locator("main h1")
   .evaluate((el) => getComputedStyle(el).fontWeight);
 results.push({
-  assertion: "style: header title weight (Manrope 600)",
-  expected: "600",
-  actual: titleWeight,
-  result: titleWeight === "600" ? "PASS" : "FAIL",
+  assertion: "style: dashboard headline weight (DM Sans 200)",
+  expected: "200",
+  actual: headlineWeight,
+  result: headlineWeight === "200" ? "PASS" : "FAIL",
 });
-if (titleWeight !== "600") failures += 1;
+if (headlineWeight !== "200") failures += 1;
 
-const valueWeight = await page
-  .locator("section")
-  .nth(1)
-  .locator("p")
-  .nth(1)
+const headlineSize = await page
+  .locator("main h1")
+  .evaluate((el) => getComputedStyle(el).fontSize);
+check("style: dashboard headline size", Number.parseFloat(headlineSize), 50);
+
+const figureWeight = await page
+  .locator('main section[aria-label="Summary"] > *:first-child p:nth-child(2)')
   .evaluate((el) => getComputedStyle(el).fontWeight);
 results.push({
-  assertion: "style: account value weight (DM Sans 500)",
-  expected: "500",
-  actual: valueWeight,
-  result: valueWeight === "500" ? "PASS" : "FAIL",
+  assertion: "style: metric figure weight (DM Sans 200)",
+  expected: "200",
+  actual: figureWeight,
+  result: figureWeight === "200" ? "PASS" : "FAIL",
 });
-if (valueWeight !== "500") failures += 1;
+if (figureWeight !== "200") failures += 1;
+
+const projectNameWeight = await page
+  .locator("[role='cell'] span")
+  .first()
+  .evaluate((el) => getComputedStyle(el).fontWeight);
+results.push({
+  assertion: "style: project name weight (DM Sans 300)",
+  expected: "300",
+  actual: projectNameWeight,
+  result: projectNameWeight === "300" ? "PASS" : "FAIL",
+});
+if (projectNameWeight !== "300") failures += 1;
+
+const dashOpsz = await page
+  .locator("main")
+  .evaluate((el) => getComputedStyle(el).fontVariationSettings);
+results.push({
+  assertion: "style: dashboard DM Sans opsz 14 axis",
+  expected: "opsz 14 in font-variation-settings",
+  actual: dashOpsz,
+  result: dashOpsz.includes("opsz") && dashOpsz.includes("14") ? "PASS" : "FAIL",
+});
+if (!(dashOpsz.includes("opsz") && dashOpsz.includes("14"))) failures += 1;
 
 await browser.close();
 

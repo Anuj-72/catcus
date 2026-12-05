@@ -35,7 +35,8 @@ await page.click('button[type="submit"]');
 await page.waitForURL("**/dashboard");
 await settle();
 const dashText = await page.locator("main").innerText();
-const badges = await page.locator("header div").filter({ hasText: "RV" }).count();
+// The initials disc lives in the sidebar identity block (`215:283`).
+const badges = await page.locator("main aside span").filter({ hasText: "RV" }).count();
 record("signup creates a session and lands on /dashboard", page.url().endsWith("/dashboard"));
 record("dashboard shows the new user's name", dashText.includes("Rosa Vega"));
 record("dashboard shows the new user's email", dashText.includes(newEmail));
