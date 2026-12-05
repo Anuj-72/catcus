@@ -3,19 +3,11 @@ import localFont from "next/font/local";
 import {
   Crimson_Text,
   DM_Sans,
-  Manrope,
   Marcellus,
   Pinyon_Script,
   Plus_Jakarta_Sans,
 } from "next/font/google";
 import "./globals.css";
-
-const manrope = Manrope({
-  subsets: ["latin"],
-  weight: ["400", "600", "700"],
-  variable: "--font-manrope",
-  display: "swap",
-});
 
 // DM Sans is used at `opsz` 14 everywhere in the design, so the axis is loaded
 // here and applied through the .u-dm utility in globals.css.
@@ -84,7 +76,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${manrope.variable} ${dmSans.variable} ${marcellus.variable} ${pinyon.variable} ${crimsonText.variable} ${plusJakarta.variable} ${cactusSandwich.variable}`}
+      className={`${dmSans.variable} ${marcellus.variable} ${pinyon.variable} ${crimsonText.variable} ${plusJakarta.variable} ${cactusSandwich.variable}`}
     >
       <body>{children}</body>
     </html>
