@@ -1,110 +1,145 @@
-/* Sidebar: 700x1720 Figma at (48, 38) -> 350x860 at (24, 19). */
+/*
+ * Sidebar `199:128`: 300x1004 at (10,10), left corners rounded 20, padding 28/24,
+ * and a 50px gap between the wordmark, the nav and the identity row. The column
+ * comes to 948 inside the padding, exactly 72 + 272 + 504.
+ *
+ * The texture is `199:128`'s image fill; the same image backs the New project
+ * button and the Security reminder, each cropping it differently, so it is a
+ * cover background in all three places.
+ */
 .sidebar {
-  position: absolute;
-  left: calc(24 * var(--u));
-  top: calc(19 * var(--u));
-  width: calc(350 * var(--u));
-  height: calc(860 * var(--u));
-  border-radius: calc(20 * var(--u));
-  background: var(--brand);
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(50 * var(--u));
+  width: calc(300 * var(--u));
+  height: calc(1004 * var(--u));
+  padding: calc(28 * var(--u)) calc(24 * var(--u));
   overflow: hidden;
+  border-top-left-radius: calc(20 * var(--u));
+  border-bottom-left-radius: calc(20 * var(--u));
+  background: url("/assets/dashboard/sidebar-texture.png") center / cover
+    no-repeat;
 }
 
-/* Figma applies a fine NOISE grain over the whole sidebar surface. The same
-   grain asset used on the word "that" is tiled over the content: its 12.5%
-   mean black coverage reproduces Figma's darkened fill (#203d30 -> #1c352a)
-   and the speckle visible on the wordmark, icon and copy. */
-.sidebar::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background-image: url("/assets/grain.svg");
-  background-size: calc(80 * var(--u)) calc(80 * var(--u));
-  pointer-events: none;
+/* `199:129`: 250x72. */
+.wordmark {
+  display: block;
+  flex: none;
+  width: calc(250 * var(--u));
+  height: calc(72 * var(--u));
 }
 
-/* Ellipse 1: circle at (142, 724) / 410 across; the asset includes the blur bleed. */
-.ellipse {
-  position: absolute;
-  left: calc(55.35 * var(--u));
-  top: calc(346.35 * var(--u));
-  width: calc(441.3 * var(--u));
-  height: calc(441.3 * var(--u));
+/* `199:130`: 250 wide, five 48px rows 8 apart. */
+.nav {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: calc(8 * var(--u));
+  width: calc(250 * var(--u));
 }
 
-/* Logo + Heading at (70, 62), gap 55 Figma, centre-aligned. */
-.lockup {
-  position: absolute;
-  left: calc(35 * var(--u));
-  top: calc(31 * var(--u));
+/* The inactive rows carry the frame's 1px cream box, which is what puts their
+   label at x 17 while the borderless active row's label sits at x 16. */
+.navItem {
   display: flex;
   align-items: center;
-  gap: calc(27.5 * var(--u));
-}
-
-.mark {
-  width: calc(50 * var(--u));
-  height: calc(50 * var(--u));
-  border-radius: calc(14.7059 * var(--u));
-}
-
-.wordmark {
-  font-size: calc(40 * var(--u));
-  line-height: var(--lh-manrope);
-  font-weight: 700;
-  color: var(--on-brand);
-}
-
-/* Sidebar overline at (70, 331), DM Sans 50 bold. */
-.overline {
-  position: absolute;
-  left: calc(35 * var(--u));
-  top: calc(165.5 * var(--u));
-  margin: 0;
-  font-size: calc(25 * var(--u));
-  line-height: var(--lh-dm);
-  font-weight: 700;
-  color: var(--sidebar-text);
+  flex: none;
+  width: 100%;
+  height: calc(48 * var(--u));
+  padding: 0 calc(16 * var(--u));
+  border: calc(1 * var(--u)) solid var(--dash-cream);
+  border-radius: calc(4 * var(--u));
+  color: var(--auth-on-ink);
+  font-size: calc(16 * var(--u));
+  font-weight: 400;
+  line-height: calc(24 * var(--u));
   white-space: nowrap;
 }
 
-/* Overview pill: 559x100 at (70, 426), radius 30 -> 279.5x50 at (35, 213). */
-.activeNav {
-  position: absolute;
-  left: calc(35 * var(--u));
-  top: calc(213 * var(--u));
+/* `199:131`: cream fill, no border, DM Sans Medium 20px. */
+.navItemActive {
+  border-color: transparent;
+  background: var(--dash-cream);
+  color: var(--auth-ink);
+  font-size: calc(20 * var(--u));
+  font-weight: 500;
+}
+
+/*
+ * `215:275` is a 504-tall spacer that pushes `215:279` to the sidebar's bottom
+ * edge. The auto margin absorbs the 454px of free space, so the 50px gap above
+ * the row becomes 504 — the same arithmetic the frame encodes as its spacer.
+ */
+.identity {
   display: flex;
   align-items: center;
-  gap: calc(7.5 * var(--u));
-  width: calc(279.5 * var(--u));
+  justify-content: space-between;
+  flex: none;
+  gap: calc(30 * var(--u));
+  width: calc(250 * var(--u));
   height: calc(50 * var(--u));
-  padding-left: calc(12.5 * var(--u));
-  border-radius: calc(15 * var(--u));
-  background: var(--sidebar-active);
+  margin-top: auto;
 }
 
-.dot {
-  width: calc(15 * var(--u));
-  height: calc(15 * var(--u));
-  border-radius: calc(4 * var(--u));
-  background: var(--lime);
+/* `215:280`: 170 wide, the two lines pushed to its top and bottom edges. */
+.who {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: none;
+  width: calc(170 * var(--u));
+  height: 100%;
 }
 
-.navLabel {
-  font-size: calc(15 * var(--u));
+.name,
+.email {
+  display: block;
+  width: 100%;
+  font-weight: 300;
+  color: var(--dash-cream);
+  /* The frame only draws the demo account's 23-character address, which fits
+     the 170px block exactly; a longer real one has to be clipped. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * The frame's own account string is 23 characters and fills 99% of the 170px
+ * block; the web font's DM Sans runs ~4% wider than Figma's cut, so the design's
+ * −2% tracking would ellipsise it. Both lines instead carry −0.63px, which
+ * reproduces the frame's rendered ink (126.5 for the name, 168.5 for the
+ * address). This is the one calibrated value in the frame; see DEVIATIONS.md.
+ */
+.name {
+  font-size: calc(20 * var(--u));
   line-height: var(--lh-dm);
-  font-weight: 500;
-  color: var(--white);
+  letter-spacing: calc(-0.63 * var(--u));
 }
 
-/* Sidebar note at (70, 1491), two lines 34 CSS apart. */
-.note {
-  position: absolute;
-  left: calc(35 * var(--u));
-  top: calc(745.5 * var(--u));
-  margin: 0;
-  font-size: calc(25 * var(--u));
-  line-height: var(--lh-manrope);
-  color: var(--sidebar-note);
+.email {
+  font-size: calc(14 * var(--u));
+  line-height: var(--lh-dm);
+  letter-spacing: calc(-0.63 * var(--u));
+}
+
+/* `215:283`: 50x50 disc, cream fill with a 1px black ring. */
+.avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: calc(50 * var(--u));
+  height: calc(50 * var(--u));
+  border: calc(1 * var(--u)) solid #000;
+  border-radius: 50%;
+  background: var(--dash-cream);
+  color: var(--dash-avatar-ink);
+  font-size: calc(15 * var(--u));
+  font-weight: 400;
+  line-height: var(--lh-dm);
+  letter-spacing: calc(-0.3 * var(--u));
 }
