@@ -3,9 +3,8 @@
  * deviceScaleFactor 2 and, when a Figma reference PNG is present, diffs
  * against it with pixelmatch.
  *
- * The auth frames (`45:234`, `82:673`) are 1440x1024 at 1x, so they are
- * captured at 2880x2048; the dashboard frame is 1440x900 at 2x, captured at
- * 2880x1800.
+ * The auth frames (`45:234`, `82:673`) and the dashboard frame (`144:125`) are
+ * all 1440x1024 at 1x, so each is captured at 2880x2048.
  *
  * Usage: node scripts/visual-check.mjs
  *   BASE_URL   default http://localhost:3100
@@ -23,7 +22,7 @@ const OUT = "visual-checks";
 const PAGES = [
   { name: "signup", path: "/signup", width: 1440, height: 1024 },
   { name: "login", path: "/login", width: 1440, height: 1024 },
-  { name: "dashboard", path: "/dashboard", width: 1440, height: 900, signIn: true },
+  { name: "dashboard", path: "/dashboard", width: 1440, height: 1024, signIn: true },
 ];
 
 const exists = async (file) => {
@@ -114,5 +113,5 @@ for (const view of PAGES) {
 
 await browser.close();
 
-console.log("\nVisual check (auth 1440x1024 @2x, dashboard 1440x900 @2x)");
+console.log("\nVisual check (all views 1440x1024 @2x)");
 console.table(rows);
