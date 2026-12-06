@@ -100,9 +100,15 @@ by a mean of **1.06/255 with 0.00 %** of pixels over 48. The green base is the s
 artwork in all four renders — it differs by 0.02–0.69 % over 48, all edge
 anti-aliasing — and the build never moves it.
 
-Sampled frame by frame from the first paint, the transform runs `+70 → 0 px`: it
-starts at the frame's 70, winds up to 77.3, and overshoots to −7.3 before settling,
-which is the back easing's ~10 % in both directions, over the prototype's 1 s. Under
+Sampled frame by frame from the first paint, the transform runs `+70 → 0 px` with a
+wind-up to 79.4 and no overshoot, over the prototype's 1 s. The overshoot is the one
+part of the prototype the build drops: it would push the card past the block's top
+edge, and since the block clips — as the component does in Figma — it sliced the
+card's top border and rounded corners off at the peak. With the curve ending at 1
+the transform never goes negative, the border band at rest matches the design render
+to **0.00 %** of pixels over 48 with rows 0–13 fully dark in both, and a mid-flight
+capture of the top corner shows it whole. During the wind-up the block's top strip is
+plain page background, so nothing is half-cut there either. Under
 `prefers-reduced-motion: reduce` the animation is `none` and the card sits at its
 settled position, filling the block.
 
