@@ -23,35 +23,18 @@
 /*
  * `224:25863`, 1375 x 639 at (14.5, 340) in the hero frame. Both layers are
  * single vector exports now, so the block no longer needs to clip an oversized
- * inner frame the way the old PNG hero did.
+ * inner frame the way the old PNG hero did. It is also the window the card
+ * rises through: at rest the card hangs 70px past the bottom edge and this clip
+ * is what hides that strip.
  */
 .imageBlock {
   position: relative;
   overflow: clip;
   width: calc(1375 * var(--hu));
   height: calc(639 * var(--hu));
-  animation: heroRise 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* The illustration rises a little from below and settles into place. */
-@keyframes heroRise {
-  from {
-    opacity: 0;
-    transform: translateY(calc(32 * var(--hu)));
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .imageBlock {
-    animation: none;
-  }
-}
-
-/* 1375 x 500 at (0, 139), bottom-aligned with the block. */
+/* The base: stationary in both of the design's hero states. */
 .sidePanel {
   position: absolute;
   left: 0;
@@ -63,12 +46,46 @@
     no-repeat;
 }
 
-/* `223:4495`, 1030 x 638.63 at (173, 70) inside the instance, clipped by the
-   instance's own bottom edge to the 1030 x 569 the export holds. */
+/*
+ * `223:4495`, 1030 x 638.63 at (173, 70) in the instance. The export comes from
+ * `223:20720`, the variant that holds the same card at y 0, so all 638.63px are
+ * in the file (rounded up to 639) and the strip the block clips off is really
+ * there to be revealed.
+ */
 .scene {
   position: absolute;
   left: calc(173 * var(--hu));
   top: calc(70 * var(--hu));
   width: calc(1030 * var(--hu));
-  height: calc(569 * var(--hu));
+  height: calc(639 * var(--hu));
+}
+
+/*
+ * The design's second hero state (`223:20643`) is this same block with the card
+ * 70px higher, its bottom edge arriving flush with the block's; the panel does
+ * not move. Driving that off the page scroll keeps the hero at the frame's own
+ * state when the page is at the top — the position everything is measured in —
+ * and spends the rise over one hero-image height of scrolling.
+ *
+ * Guarded rather than merely overridden: browsers without scroll-driven
+ * animations would otherwise run the keyframes once on load and park the card
+ * 70px off the frame.
+ */
+@keyframes catRise {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(-70 * var(--hu)));
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scene {
+      animation: catRise 1s linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px calc(639 * var(--hu));
+    }
+  }
 }

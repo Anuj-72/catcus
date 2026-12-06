@@ -2,10 +2,14 @@ import styles from "./Hero.module.css";
 
 /**
  * The hero illustration is two vector exports stacked in one 1375 x 639 block:
- * the green contour panel behind, the desert scene card on top of it. The
- * scene export is clipped by Figma to the frame's visible 1030 x 569, so the
- * card's 15px black stroke, its 35px top radius and the cut-off bottom edge all
- * arrive already painted — no CSS border or overflow trick is involved.
+ * the green contour panel behind, the desert scene card in front of it. The
+ * card's black stroke, its rounded top corners and its square bottom edge all
+ * arrive painted in its own export — no CSS border or radius is involved.
+ *
+ * The panel is the block's fixed base; the card is not. The design's two hero
+ * states (`223:20641`, `223:20643`) hold the panel at y 139 and move the card
+ * from y 70 to y 0, so the card is what rises, out of a stationary base. See
+ * `Hero.module.css` for how that motion is driven.
  */
 export default function Hero() {
   return (
