@@ -6,8 +6,9 @@ import styles from "./AuthPanel.module.css";
  * `173:218`, both 690x986). It is identical on both pages, so it lives here
  * once; only the form box on the right changes.
  *
- * The texture is the same Figma image fill as the homepage side panel
- * (byte-identical export), so the asset is shared rather than duplicated.
+ * The texture is the same contour artwork as the homepage panels, but the
+ * Frame crops it differently in each slot, so this is its own 690 x 986 vector
+ * export rather than a shared file.
  * The tagline is one lockup split across three exported vectors: the top line,
  * the word "that", and the "matter..." scribble that overlaps it.
  */
@@ -17,7 +18,7 @@ export function AuthPanel() {
       {/* eslint-disable-next-line @next/next/no-img-element -- the texture is clipped by the panel radius */}
       <img
         className={styles.texture}
-        src="/assets/homepage/hero-sides-panel-texture.png"
+        src="/assets/auth/panel-texture.svg"
         alt=""
         aria-hidden="true"
       />
