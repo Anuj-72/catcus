@@ -1,6 +1,6 @@
 .hero {
   width: 100%;
-  height: calc(965 * var(--hu));
+  height: calc(979 * var(--hu));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -20,13 +20,16 @@
   color: #000;
 }
 
-/* The illustration is 689 tall inside this 625 frame, so the design clips it:
-   the mascot's pot runs off the bottom edge. */
+/*
+ * `224:25863`, 1375 x 639 at (14.5, 340) in the hero frame. Both layers are
+ * single vector exports now, so the block no longer needs to clip an oversized
+ * inner frame the way the old PNG hero did.
+ */
 .imageBlock {
   position: relative;
   overflow: clip;
-  width: calc(1371 * var(--hu));
-  height: calc(625 * var(--hu));
+  width: calc(1375 * var(--hu));
+  height: calc(639 * var(--hu));
   animation: heroRise 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
@@ -48,155 +51,24 @@
   }
 }
 
-.inner {
-  position: relative;
-  width: 100%;
-  height: calc(689 * var(--hu));
-}
-
+/* 1375 x 500 at (0, 139), bottom-aligned with the block. */
 .sidePanel {
   position: absolute;
-  left: 50%;
-  bottom: calc(64 * var(--hu));
-  transform: translateX(-50%);
+  left: 0;
+  top: calc(139 * var(--hu));
   width: calc(1375 * var(--hu));
   height: calc(500 * var(--hu));
   border-radius: calc(30 * var(--hu));
-  background: url("/assets/homepage/hero-sides-panel-texture.png") center / cover
+  background: url("/assets/homepage/hero-panel-texture.svg") center / cover
     no-repeat;
 }
 
-.frame {
-  position: absolute;
-  left: calc(186 * var(--hu));
-  top: calc(50 * var(--hu));
-  width: calc(1000 * var(--hu));
-  height: calc(625 * var(--hu));
-}
-
-/*
- * The design draws the 15px frame as a stroke *outside* the 1000 x 625 node
- * (its export sizes are 1030 x 704, i.e. node + 15 per stroked edge). Content
- * box sizing with a -15px offset reproduces that, and the outer corner radius
- * becomes 35 + 15 = 50 so the fill's radius stays at the designed 35.
- */
+/* `223:4495`, 1030 x 638.63 at (173, 70) inside the instance, clipped by the
+   instance's own bottom edge to the 1030 x 569 the export holds. */
 .scene {
   position: absolute;
-  left: calc(-15 * var(--hu));
-  top: calc(-15 * var(--hu));
-  width: calc(1000 * var(--hu));
-  height: calc(625 * var(--hu));
-  box-sizing: content-box;
-  border: calc(15 * var(--hu)) solid #000;
-  border-bottom: 0;
-  border-radius: calc(50 * var(--hu)) calc(50 * var(--hu)) 0 0;
-  background: url("/assets/homepage/hero-desert-scene.png") center / cover
-    no-repeat;
-}
-
-.mascot {
-  position: absolute;
-  left: calc(200 * var(--hu));
-  top: calc(89 * var(--hu));
-  width: calc(600 * var(--hu));
-  height: calc(600 * var(--hu));
-}
-
-.key {
-  position: absolute;
-  left: calc(269 * var(--hu));
-  top: calc(75 * var(--hu));
-  width: calc(110 * var(--hu));
-  height: calc(110 * var(--hu));
-}
-
-.shieldBox {
-  position: absolute;
-  left: calc(588 * var(--hu));
-  top: calc(46 * var(--hu));
-  width: calc(70 * var(--hu));
-  height: calc(85 * var(--hu));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.shield {
-  width: calc(75.8487 * var(--hu));
-  height: calc(90.6103 * var(--hu));
-}
-
-.unlock {
-  position: absolute;
-  left: calc(759 * var(--hu));
-  top: calc(199 * var(--hu));
-  width: calc(100 * var(--hu));
-  height: calc(100 * var(--hu));
-}
-
-.fileDock {
-  position: absolute;
-  left: calc(123 * var(--hu));
-  top: calc(280 * var(--hu));
-  width: calc(120 * var(--hu));
-  height: calc(120 * var(--hu));
-}
-
-.arrow1Wrap {
-  position: absolute;
-  left: calc(323 * var(--hu));
-  top: calc(127 * var(--hu));
-  width: calc(106.274 * var(--hu));
-  height: calc(113.55 * var(--hu));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.arrow1 {
-  width: calc(61.0014 * var(--hu));
-  height: calc(97.9667 * var(--hu));
-  transform: rotate(-37deg);
-}
-
-.arrow2Wrap {
-  position: absolute;
-  left: calc(464 * var(--hu));
-  top: calc(79 * var(--hu));
-  width: calc(125.067 * var(--hu));
-  height: calc(118.764 * var(--hu));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.arrow2 {
-  width: calc(101 * var(--hu));
-  height: calc(108.97 * var(--hu));
-  transform: rotate(-101deg) scaleY(-1);
-}
-
-.arrow3 {
-  position: absolute;
-  left: calc(204.22 * var(--hu));
-  top: calc(257 * var(--hu));
-  width: calc(103.776 * var(--hu));
-  height: calc(32.0759 * var(--hu));
-}
-
-.arrow4Wrap {
-  position: absolute;
-  left: calc(702 * var(--hu));
-  top: calc(271 * var(--hu));
-  width: calc(117.185 * var(--hu));
-  height: calc(132.971 * var(--hu));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.arrow4 {
-  width: calc(71.0014 * var(--hu));
-  height: calc(114.127 * var(--hu));
-  transform: rotate(30deg);
+  left: calc(173 * var(--hu));
+  top: calc(70 * var(--hu));
+  width: calc(1030 * var(--hu));
+  height: calc(569 * var(--hu));
 }

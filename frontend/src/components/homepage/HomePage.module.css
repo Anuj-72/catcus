@@ -19,13 +19,18 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(80 * var(--hu));
 
   padding:
     calc(15 * var(--hu))
     calc(18 * var(--hu))
     0;
 }
+
+/*
+ * The frame's section spacing is uneven — 80px below the hero frame, 13px
+ * below the middle frame — so each section carries its own top margin instead
+ * of the page owning a single gap (see SiteFooter.module.css).
+ */
 
 /* The nav bar and the hero share one clipped frame in the design. */
 .heroSection {
@@ -37,6 +42,7 @@
 
 .middleSection {
   width: calc(1371 * var(--hu));
+  margin-top: calc(80 * var(--hu));
   display: flex;
   flex-direction: column;
   gap: calc(80 * var(--hu));

@@ -52,7 +52,7 @@ export default function SiteFooter() {
           <div className={styles.cactusWrap} aria-hidden="true">
             <img
               className={styles.cactus}
-              src="/assets/homepage/footer-cactus-illustration.png"
+              src="/assets/homepage/footer-cactus.svg"
               alt=""
             />
           </div>
