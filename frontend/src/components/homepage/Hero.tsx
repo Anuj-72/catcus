@@ -8,8 +8,8 @@ import styles from "./Hero.module.css";
  *
  * The panel is the block's fixed base; the card is not. The design's two hero
  * states (`223:20641`, `223:20643`) hold the panel at y 139 and move the card
- * from y 70 to y 0, so the card is what rises, out of a stationary base. See
- * `Hero.module.css` for how that motion is driven.
+ * from y 70 to y 0, so the card is what rises, out of a stationary base, and the
+ * prototype plays that on open. See `Hero.module.css`.
  */
 export default function Hero() {
   return (

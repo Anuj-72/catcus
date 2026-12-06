@@ -24,8 +24,8 @@
  * `224:25863`, 1375 x 639 at (14.5, 340) in the hero frame. Both layers are
  * single vector exports now, so the block no longer needs to clip an oversized
  * inner frame the way the old PNG hero did. It is also the window the card
- * rises through: at rest the card hangs 70px past the bottom edge and this clip
- * is what hides that strip.
+ * rises through: before the animation the card hangs 70px past the bottom edge
+ * and this clip is what hides that strip.
  */
 .imageBlock {
   position: relative;
@@ -47,45 +47,45 @@
 }
 
 /*
- * `223:4495`, 1030 x 638.63 at (173, 70) in the instance. The export comes from
- * `223:20720`, the variant that holds the same card at y 0, so all 638.63px are
- * in the file (rounded up to 639) and the strip the block clips off is really
- * there to be revealed.
+ * `223:4495`, 1030 x 638.63, drawn at the block's own origin in the design's
+ * second state. The export comes from `223:20720`, the variant that holds the
+ * card there, so all 638.63px are in the file (rounded up to 639). `top: 0` is
+ * therefore the settled position, and it is also what a reduced-motion visitor
+ * gets: the card filling the block, not held at the pre-animation offset.
  */
 .scene {
   position: absolute;
   left: calc(173 * var(--hu));
-  top: calc(70 * var(--hu));
+  top: 0;
   width: calc(1030 * var(--hu));
   height: calc(639 * var(--hu));
+  animation: catRise 1s cubic-bezier(0.68, -0.6, 0.32, 1.6) both;
 }
 
 /*
- * The design's second hero state (`223:20643`) is this same block with the card
- * 70px higher, its bottom edge arriving flush with the block's; the panel does
- * not move. Driving that off the page scroll keeps the hero at the frame's own
- * state when the page is at the top — the position everything is measured in —
- * and spends the rise over one hero-image height of scrolling.
+ * The prototype's own reaction on the hero instance (`224:25863`) is what this
+ * reproduces: `AFTER_TIMEOUT` at ~0ms, `CHANGE_TO` `223:20643`, smart animate,
+ * 1s, ease in and out back. Frame `4:2` holds the component at `Property
+ * 1=Default`, so the card starts 70px down with the block's top strip empty and
+ * its bottom edge clipped; the rise reveals that strip and leaves the card
+ * filling the block, the green base never moving.
  *
- * Guarded rather than merely overridden: browsers without scroll-driven
- * animations would otherwise run the keyframes once on load and park the card
- * 70px off the frame.
+ * The back easing overshoots by about a tenth, so the card rises ~7px past its
+ * resting place and settles back — and on the way in it dips the same amount
+ * first. The component clips its own contents, so Figma cuts the overshoot off
+ * at the block's top edge exactly as `overflow: clip` does here.
  */
 @keyframes catRise {
   from {
-    transform: translateY(0);
+    transform: translateY(calc(70 * var(--hu)));
   }
   to {
-    transform: translateY(calc(-70 * var(--hu)));
+    transform: translateY(0);
   }
 }
 
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .scene {
-      animation: catRise 1s linear both;
-      animation-timeline: scroll(root block);
-      animation-range: 0px calc(639 * var(--hu));
-    }
+@media (prefers-reduced-motion: reduce) {
+  .scene {
+    animation: none;
   }
 }
