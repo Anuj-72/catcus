@@ -194,8 +194,9 @@ Notes:
 - The DM Sans body uses `font-variation-settings: "opsz" 14`, exactly like the existing
   `.u-dm` utility in `src/app/globals.css`. Keep that utility.
 - The 35 px point titles use `line-height: 1` (Figma "leading-none"); all other Crimson Text is 1.3.
-- The benefits headline and "Our Socials:" carry a solid underline with
-  `text-decoration-thickness: from-font`.
+- The benefits headline and "Our Socials:" carry a solid underline. The benefits headline takes its
+  thickness from the font; "Our Socials:" cannot — the supplied Cactus Sandwich cut carries a
+  hairline underline metric, so both its thickness and its offset are set explicitly (§3.6).
 - **The benefits subline of the 2026-12-01 revision is gone.** `13:406` now has two children only.
 - **The footer contacts changed family** from Crimson Text to Plus Jakarta Sans in the 2026-12-04
   revision (nodes `14:483`, `14:482`, `variationSettings {wght: 400}`).
@@ -292,13 +293,14 @@ absolutely positioned layers inside a 1375 × 639 block.
 
 | Layer | Node | Box (in the instance) | Asset | Details |
 |---|---|---|---|---|
-| Side panel | `224:25714` | 1375 × 500 at (0, 139) | `hero-panel-texture.svg` | `border-radius:30px`. Bottom-aligned with the block: 139 + 500 = 639. |
-| Scene card | `223:4495` | 1030 × 638.63 at (173, 70) | `hero-scene.svg` | The card's 15 px black stroke and its 35 px top radius are painted into the export, so no CSS border is involved. |
+| Side panel | `224:25714` | 1375 × 500 at (0, 139) | `hero-panel-texture.svg` | `border-radius:30px`. Bottom-aligned with the block: 139 + 500 = 639. Stationary in both states. |
+| Scene card | `223:4495` | 1030 × 638.63 at (173, 70) | `hero-scene.svg` | The card's 15 px black stroke, its 51.29 px top radius and its square bottom edge are painted into the export, so no CSS border is involved. |
 
 The scene card is **taller than the block** — 70 + 638.63 = 708.63 against 639 — so the instance
-clips its bottom 69.63 px. The export is taken from inside the instance and is therefore already
-clipped to 1030 × 569, the visible box; that is why the CSS needs no border, no `content-box`
-trick and no clipping wrapper.
+clips its bottom 69.63 px. The block's `overflow: clip` is what hides that strip, and the card's
+export is therefore taken from the *second* variant (`223:20720`, below), where the card sits at
+y 0 and nothing is cropped: the hidden 70 rows are really in the file and can be revealed. That is
+why the CSS needs no border, no `content-box` trick and no clipping wrapper beyond the block.
 
 The instance is centred in the 1404 px hero frame, so the block's left edge lands at
 (1404 − 1375) / 2 = 14.5 px and the card's left edge at 14.5 + 173 = 187.5 px, the same absolute
@@ -307,6 +309,17 @@ position the old 1000 px node + 15 px stroke produced.
 Everything that used to be a separate layer — clouds, sun and distant land, desert vegetation, the
 mascot (`main-subject`), the foreground, the weather symbols, the wind and the four arrows — is one
 artwork inside `hero-scene.svg` now.
+
+**The two variants are one motion.** The set holds `223:20641` and `223:20643`, and they differ in
+exactly one thing: the scene card's y, 70 against 0. Every other node — the panel included — is at
+identical coordinates, and rendering both states and differencing them puts the card's band at a
+mean of 0.39/255 at a 70 px shift (the panel strips agree to within 7/255, i.e. the panel does not
+move at all). So the design's motion is the card rising 70 px while the base holds still.
+
+The frame `4:2` places the **first** variant, so y 70 is the resting state and y 0 is the state the
+page animates to. That is what fixes the trigger: the rest state has to be what is on screen when
+the page is at the top, which rules out an on-load animation and leaves the page scroll. The build
+reaches y 0 after one hero-image height (639 px) of scrolling, past which the card holds there.
 
 ### 3.3 Trusted By — `13:410` (1371 × 202)
 
@@ -438,7 +451,7 @@ Cell (2, col 1) contents:
 
 | Part | Node | Box | Details |
 |---|---|---|---|
-| "Our Socials:" | `14:666` | 419 × 140 | Cactus Sandwich Plain FM 400, 100 px, tracking −8 px, white, underlined, line-height 1.4, `nowrap` |
+| "Our Socials:" | `14:666` | 419 × 140 | Cactus Sandwich Plain FM 400, 100 px, tracking −8 px, white, line-height 1.4, `nowrap`, underlined with a 1.5 px rule whose centre sits 69.9 px below the cap top |
 | Social row | `14:684` | flex, gap 20 px | four 60 × 60 icons |
 | Facebook | `14:675` | 60 × 60 | `footer-social-facebook.svg` (60 × 60) |
 | Instagram | `14:535` | 60 × 60 | `footer-social-instagram.svg` — intrinsic **48 × 48**, so it must scale up to 60 |
@@ -471,12 +484,14 @@ that visibly matter.
 1. **Two section widths, both centred.** 1404 for the Main and Footer frames, 1371 for the Middle
    frame. A single shared container will be off by up to 33 px. Either keep each width or accept the
    difference deliberately.
-2. **The hero's scene card arrives pre-clipped.** The card is 638.63 px tall inside a 639 px block
-   and starts at y 70, so Figma clips its bottom 69.63 px. `hero-scene.svg` is exported from *inside*
-   the instance and is already 1030 × 569; re-exporting the node itself would hand back the
-   unclipped 638.63 px and put the pot below the panel.
-3. **The hero's stroke and radius are painted, not applied.** The card's 15 px black stroke and its
-   35 px top radius are part of `hero-scene.svg`. Adding a CSS `border` would double the stroke.
+2. **The hero's card is bigger than the block that holds it.** The card is 638.63 px tall inside a
+   639 px block and starts at y 70, so its bottom 69.63 px hang past the block's edge. The block's
+   `overflow: clip` hides that strip, and the card's export is 1030 × 639 so the strip can be
+   revealed — export it from `223:20720` (the variant that sits the card at y 0), never from
+   `223:4495`, which comes back already cut to 569.
+3. **The hero's stroke and radius are painted, not applied.** The card's 15 px black stroke, its
+   51.29 px top radius and its square bottom edge are part of `hero-scene.svg`. Adding a CSS
+   `border` or `border-radius` would double the stroke.
 4. **The footer wordmark is overlapped, not stacked — deliberately.** The panel's top edge (349)
    covers the wordmark's bottom 55 px. This is intentional and must not be "fixed".
 5. **Point cards are invisible.** Their background equals the page background. The section reads as
@@ -502,7 +517,7 @@ Intrinsic sizes come from the SVG root `width`/`height` and the PNG headers.
 | `nav-logo-catcus.svg` | `11:127` | SVG | 200.31 × 57.1367 | 200 × 57.1367 | Nav wordmark |
 | `nav-cta-arrow.svg` | `10:61` | SVG | 13.2071 × 10.3071 | 12 × 9.6 box (bbox 15.242 × 15.301) | CTA diagonal arrow |
 | `hero-panel-texture.svg` | `224:25714` | SVG | 1375 × 500 | 1375 × 500 | Green side panel |
-| `hero-scene.svg` | `223:4495` | SVG | 1030 × 569 | 1030 × 569 | Desert scene card: backdrop, clouds, sun and land, vegetation, the mascot, the foreground, the weather symbols, the wind and all four arrows |
+| `hero-scene.svg` | `223:20720` | SVG | 1030 × 639 | 1030 × 639 | Desert scene card: backdrop, clouds, sun and land, vegetation, the mascot, the foreground, the weather symbols, the wind and all four arrows |
 | `trusted-logo-1-diracai.png` | `13:198` | PNG RGBA | 200 × 200 | 100 × 100 | DiracAI logo |
 | `trusted-logo-2.svg` | `13:201` | SVG | 100 × 83 | 100 × 83 | Placeholder logo 2 |
 | `trusted-logo-3.svg` | `13:210` | SVG | 100.004 × 91 | 100.004 × 91 | Placeholder logo 3 |
@@ -564,7 +579,9 @@ A faithful, framework-neutral starting point. Adapt to CSS Modules and the proje
 .hero-image   { position: relative; width: 1375px; height: 639px; overflow: clip; }
 /* both layers are single exports that already fit the block */
 .hero-panel   { position: absolute; left: 0; top: 139px; width: 1375px; height: 500px; border-radius: 30px; }
-.hero-scene   { position: absolute; left: 173px; top: 70px; width: 1030px; height: 569px; }
+.hero-scene   { position: absolute; left: 173px; top: 70px; width: 1030px; height: 639px;
+                animation-timeline: scroll(root block);   /* 0 -> -70px over 639px of scroll */
+                animation-range: 0px 639px; }
 
 .footer-wordmark { position: absolute; top: 45px; left: 50%; transform: translateX(-50%); width: 1200px; height: 359px; }
 .footer-panel    { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
@@ -579,9 +596,9 @@ A faithful, framework-neutral starting point. Adapt to CSS Modules and the proje
 
 Behaviour notes:
 
-- The hero block keeps `overflow: clip` as a guard, but nothing overflows it now: the panel ends at
-  639 and the scene export is already cut to 569. The footer panel's `border-radius` is what rounds
-  the texture's top corners.
+- The hero block's `overflow: clip` is load-bearing: the panel ends at 639 but the card does not —
+  at rest its bottom 69.63 px hang past the block and this is what hides them. The footer panel's
+  `border-radius` is what rounds the texture's top corners.
 - Use `<img>`/background for the texture panels; do not attempt a flat `#294936` fill — the grain
   and swirls are part of the design.
 
@@ -592,9 +609,9 @@ Behaviour notes:
 | Area | Behaviour |
 |---|---|
 | Main frame `13:412` | `overflow: clip`, so the hero's clipped output cannot escape the column |
-| Hero green panel `224:25714` | painted first, 1375 × 500 at y 139; the scene card covers its middle, leaving 187.5 px visible on each side; rounded 30 px |
-| Hero scene card `223:4495` | painted on top at (173, 70); its 15 px black stroke and 35 px top radii are in the export |
-| Hero image slot `224:25863` | 1375 × 639; the card's bottom 69.63 px are cut by Figma and by the export, not by CSS |
+| Hero green panel `224:25714` | painted first, 1375 × 500 at y 139; the scene card covers its middle, leaving 187.5 px visible on each side; rounded 30 px; does not move |
+| Hero scene card `223:4495` | painted on top at (173, 70); its 15 px black stroke, 51.29 px top radii and square bottom edge are in the export; rises 70 px on scroll |
+| Hero image slot `224:25863` | 1375 × 639; the block's `overflow: clip` cuts the card's bottom 69.63 px at rest and reveals them as the card rises |
 | Mascot, clouds, vegetation, icons, arrows | all inside `hero-scene.svg`; no longer separate layers |
 | Footer wordmark | painted first; the green panel (next sibling) overlaps its bottom 55 px |
 | Footer cactus `224:28229` | inside the panel, column 2, 538 × 550 — exactly its cell |
@@ -623,8 +640,12 @@ States not present in Figma: hover, active, focus, disabled. Use the project's e
 focus convention (`:focus-visible` in `src/app/globals.css`) and record any hover styling in
 `DEVIATIONS.md`.
 
-**Motion.** The hero illustration rises into place on load, and the footer wordmark's `t` bobs
-±5 px on a 3 s loop. Both are project additions, disabled under `prefers-reduced-motion: reduce`.
+**Motion.** The hero's card rises 70 px out of the stationary green base as the page scrolls — the
+design's own two states, driven by a scroll timeline (`§3.2`, `DEVIATIONS.md`). The footer
+wordmark's `t` bobs ±5 px on a 3 s loop, which is a project addition. Both are off under
+`prefers-reduced-motion: reduce`, and the rise is additionally behind `@supports
+(animation-timeline: scroll())`, so browsers without scroll-driven animations keep the frame's own
+rest state rather than running the keyframes once on load.
 
 **Wiring into this repo:** `src/app/page.tsx` serves the homepage publicly. The auth proxy
 (`src/proxy.ts`) must continue to leave `/` public.

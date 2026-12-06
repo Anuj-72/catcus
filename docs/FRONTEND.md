@@ -163,8 +163,8 @@ The nav pill keeps a CSS approximation of Figma's Glass effect (see `DEVIATIONS.
 in normal flow and scrolls with the page; nothing on the homepage is `position: fixed`.
 
 Every large illustration on the page is now a vector export: the hero is two of them (the contour
-panel, and the desert scene card, which carries its own 15 px stroke and 35 px radius and is
-exported pre-clipped to 1030×569), and the footer's panel texture and cactus are two more. The
+panel, and the desert scene card, which carries its own 15 px stroke and its 51.29 px top radius
+and is exported uncropped at 1030×639), and the footer's panel texture and cactus are two more. The
 trusted-by DiracAI logo is the only remaining bitmap, because Figma still embeds two rasters in it
 rather than drawing it as paths.
 
@@ -185,12 +185,19 @@ Three fonts are added in `layout.tsx`: Crimson Text (display and serif body), Pl
 `src/app/fonts/` with `next/font/local` and used for "Our Socials:". Point body copy reuses DM
 Sans at `opsz 14`.
 
-Two CSS-only motion touches are disabled under `prefers-reduced-motion: reduce`: the hero
-illustration rises 32 px and fades in on load, and the footer wordmark's `t` bobs ±5 px on a 3 s
-loop. The wordmark ships as two files — the base and `footer-wordmark-catcus-t.svg` — sharing one
-viewBox so the `t` can animate; at rest the two composite pixel-identically. Global CSS hides the
-scrollbar while wheel, trackpad, keyboard and touch scrolling keep working. These departures are
-recorded in `DEVIATIONS.md`.
+Hero motion is scroll-linked rather than on-load: the desert scene card rises 70 px out of the
+stationary green base, over one hero-image height (639 px) of scrolling. Those are the design's own
+two states (`223:20641` and `223:20643`, which differ only in the card's y), and tying the rise to
+the scroll is what leaves the frame's own state on screen at the top of the page. It is a CSS
+`animation-timeline: scroll(root block)` guarded by `@supports`, so a browser without scroll-driven
+animations shows the frame's state instead of parking the card 70 px off. The card's export is the
+uncropped 1030×639, and the hero block's `overflow: clip` is what hides its bottom strip at rest.
+
+Both that and the footer wordmark's `t` — which bobs ±5 px on a 3 s loop, a project addition — are
+disabled under `prefers-reduced-motion: reduce`. The wordmark ships as two files, the base and
+`footer-wordmark-catcus-t.svg`, sharing one viewBox so the `t` can animate; at rest the two
+composite pixel-identically. Global CSS hides the scrollbar while wheel, trackpad, keyboard and
+touch scrolling keep working. These departures are recorded in `DEVIATIONS.md`.
 
 ## Auth screens
 
