@@ -63,14 +63,18 @@ on 2026-12-06. Comparing the new export against the one it replaced puts them
 ### The homepage (not in the table above)
 
 The homepage is a scrolling page rather than a 1440×1024 frame, so it has no row
-in the table and no script; it is measured by hand against a 1:1 render of `4:2`
-(1440×2970). After the vector refresh and the card's rise the whole page differs
-by a mean of 7.51/255, with 4.19 % of pixels over 48 — the same font-metric and
-anti-aliasing class as the auth screens. The regions this change touched:
+in the table and no script; it is measured by hand against 1:1 Figma renders. Two
+caveats for anyone repeating this: capture **after** the hero's 1 s animation has
+settled, and note that the `4:2` render is the state *before* that animation — the
+hero is compared against a render of `223:20643` instead, see below.
+
+At the frame's state the hero block differs by a mean of 1.95/255 with 0.65 % of
+pixels over 48, i.e. the same font-metric and anti-aliasing class as the auth
+screens. The regions this change touched:
 
 | Region | Mean | >24/255 | >48/255 |
 |---|---|---|---|
-| Hero artwork block (1375×639 at 32.5, 414) | 1.95 | 1.78 % | 0.65 % |
+| Hero block at the frame's state (1375×639 at 32.5, 414) | 1.95 | 1.78 % | 0.65 % |
 | — the card band | 2.29 | 2.48 % | 0.88 % |
 | — the 68 px strip the block clips | 5.29 | 7.37 % | 1.25 % |
 | — the green base, left and right | 1.74 / 2.36 | 0.13 / 0.60 % | 0.11 / 0.55 % |
@@ -87,19 +91,20 @@ and the Figma render, and both are 2970 px tall.
 
 ### The two motions
 
-**Hero.** The frame places the first of the component's two states, so at rest the
-page must equal it — which it does, to 0.65 % of pixels over 48, and changing the
-card's export for the uncropped one moved it by 3 pixels (all under 56/255) across
-the whole block. The other state is reachable by pinning the card 70 px up: against
-a 1:1 render of `223:20643` the card's interior then differs by a mean of 1.07/255
-with **0.00 %** of pixels over 48, once the comparison corrects for the 0.5 px
-phase of a crop that starts at x 32.5. The green base is identical in both states,
-and in the build it does not move at all.
+**Hero.** The component's two states are the animation's endpoints, and both are
+checked against the design's own renders. Before the animation the block differs
+from the `4:2` render by 0.65 % of pixels over 48, and swapping the card's export
+for the uncropped one moved it by 3 pixels (all under 56/255) across the whole
+block. Once settled, the card's interior differs from a 1:1 render of `223:20643`
+by a mean of **1.06/255 with 0.00 %** of pixels over 48. The green base is the same
+artwork in all four renders — it differs by 0.02–0.69 % over 48, all edge
+anti-aliasing — and the build never moves it.
 
-The rise is scroll-driven: the computed transform is exactly `0 → −70 px` over the
-first 639 px of scroll (−17.53 px at 160, −34.95 at 319, −52.58 at 480, −70 from 639
-on). Under `prefers-reduced-motion: reduce` the animation is `none`, the card sits
-at its rest position and scrolling does not move it.
+Sampled frame by frame from the first paint, the transform runs `+70 → 0 px`: it
+starts at the frame's 70, winds up to 77.3, and overshoots to −7.3 before settling,
+which is the back easing's ~10 % in both directions, over the prototype's 1 s. Under
+`prefers-reduced-motion: reduce` the animation is `none` and the card sits at its
+settled position, filling the block.
 
 **Footer label.** The design's underline is a ~1.5 px rule whose centre sits 69.9 px
 below the cap top. Read from the font it came out as a sub-pixel wash at 60 px, so

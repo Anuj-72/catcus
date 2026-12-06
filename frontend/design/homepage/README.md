@@ -294,7 +294,7 @@ absolutely positioned layers inside a 1375 × 639 block.
 | Layer | Node | Box (in the instance) | Asset | Details |
 |---|---|---|---|---|
 | Side panel | `224:25714` | 1375 × 500 at (0, 139) | `hero-panel-texture.svg` | `border-radius:30px`. Bottom-aligned with the block: 139 + 500 = 639. Stationary in both states. |
-| Scene card | `223:4495` | 1030 × 638.63 at (173, 70) | `hero-scene.svg` | The card's 15 px black stroke, its 51.29 px top radius and its square bottom edge are painted into the export, so no CSS border is involved. |
+| Scene card | `223:4495` | 1030 × 638.63 at (173, 70), or (173, 0) once settled | `hero-scene.svg` | The card's 15 px black stroke, its 51.29 px top radius and its square bottom edge are painted into the export, so no CSS border is involved. |
 
 The scene card is **taller than the block** — 70 + 638.63 = 708.63 against 639 — so the instance
 clips its bottom 69.63 px. The block's `overflow: clip` is what hides that strip, and the card's
@@ -314,12 +314,19 @@ artwork inside `hero-scene.svg` now.
 exactly one thing: the scene card's y, 70 against 0. Every other node — the panel included — is at
 identical coordinates, and rendering both states and differencing them puts the card's band at a
 mean of 0.39/255 at a 70 px shift (the panel strips agree to within 7/255, i.e. the panel does not
-move at all). So the design's motion is the card rising 70 px while the base holds still.
+move at all). So the design's motion is the card rising 70 px while the base holds still: at y 70
+the block's top strip is empty and the card's bottom 69.63 px are cut off, and at y 0 the card fills
+the block top to bottom.
 
-The frame `4:2` places the **first** variant, so y 70 is the resting state and y 0 is the state the
-page animates to. That is what fixes the trigger: the rest state has to be what is on screen when
-the page is at the top, which rules out an on-load animation and leaves the page scroll. The build
-reaches y 0 after one hero-image height (639 px) of scrolling, past which the card holds there.
+**The prototype plays it on open.** The instance in `4:2` (`224:25863`) sits at `Property 1=Default`
+and carries a reaction of `AFTER_TIMEOUT` at ~0 ms → `CHANGE_TO 223:20643`, smart animate, **1 s**,
+easing **ease in and out back**. So `4:2` is a snapshot of the state *before* the animation — the
+page is not meant to rest there. Read the interactions off the file rather than inferring them from
+the frame: nothing in the frame itself shows that the hero moves at all.
+
+The easing is a "back" curve, so the card winds up ~7 px lower before it rises and overshoots ~7 px
+past its resting place before settling. The component clips its own contents, so Figma cuts that
+overshoot off at the block's top edge — the same thing `overflow: clip` does in the build.
 
 ### 3.3 Trusted By — `13:410` (1371 × 202)
 
@@ -579,9 +586,9 @@ A faithful, framework-neutral starting point. Adapt to CSS Modules and the proje
 .hero-image   { position: relative; width: 1375px; height: 639px; overflow: clip; }
 /* both layers are single exports that already fit the block */
 .hero-panel   { position: absolute; left: 0; top: 139px; width: 1375px; height: 500px; border-radius: 30px; }
-.hero-scene   { position: absolute; left: 173px; top: 70px; width: 1030px; height: 639px;
-                animation-timeline: scroll(root block);   /* 0 -> -70px over 639px of scroll */
-                animation-range: 0px 639px; }
+/* top 0 is the settled state; the card animates up into it from +70px on open */
+.hero-scene   { position: absolute; left: 173px; top: 0; width: 1030px; height: 639px;
+                animation: catRise 1s cubic-bezier(0.68, -0.6, 0.32, 1.6) both; }
 
 .footer-wordmark { position: absolute; top: 45px; left: 50%; transform: translateX(-50%); width: 1200px; height: 359px; }
 .footer-panel    { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
@@ -597,8 +604,9 @@ A faithful, framework-neutral starting point. Adapt to CSS Modules and the proje
 Behaviour notes:
 
 - The hero block's `overflow: clip` is load-bearing: the panel ends at 639 but the card does not —
-  at rest its bottom 69.63 px hang past the block and this is what hides them. The footer panel's
-  `border-radius` is what rounds the texture's top corners.
+  before the animation its bottom 69.63 px hang past the block, and this is what hides them (and
+  what clips the overshoot at the top). The footer panel's `border-radius` is what rounds the
+  texture's top corners.
 - Use `<img>`/background for the texture panels; do not attempt a flat `#294936` fill — the grain
   and swirls are part of the design.
 
@@ -610,8 +618,8 @@ Behaviour notes:
 |---|---|
 | Main frame `13:412` | `overflow: clip`, so the hero's clipped output cannot escape the column |
 | Hero green panel `224:25714` | painted first, 1375 × 500 at y 139; the scene card covers its middle, leaving 187.5 px visible on each side; rounded 30 px; does not move |
-| Hero scene card `223:4495` | painted on top at (173, 70); its 15 px black stroke, 51.29 px top radii and square bottom edge are in the export; rises 70 px on scroll |
-| Hero image slot `224:25863` | 1375 × 639; the block's `overflow: clip` cuts the card's bottom 69.63 px at rest and reveals them as the card rises |
+| Hero scene card `223:4495` | painted on top at (173, 0) once settled, rising there from (173, 70) on open; its 15 px black stroke, 51.29 px top radii and square bottom edge are in the export |
+| Hero image slot `224:25863` | 1375 × 639; the block's `overflow: clip` cuts the card's bottom 69.63 px before the animation and reveals them as it rises |
 | Mascot, clouds, vegetation, icons, arrows | all inside `hero-scene.svg`; no longer separate layers |
 | Footer wordmark | painted first; the green panel (next sibling) overlaps its bottom 55 px |
 | Footer cactus `224:28229` | inside the panel, column 2, 538 × 550 — exactly its cell |
@@ -640,12 +648,11 @@ States not present in Figma: hover, active, focus, disabled. Use the project's e
 focus convention (`:focus-visible` in `src/app/globals.css`) and record any hover styling in
 `DEVIATIONS.md`.
 
-**Motion.** The hero's card rises 70 px out of the stationary green base as the page scrolls — the
-design's own two states, driven by a scroll timeline (`§3.2`, `DEVIATIONS.md`). The footer
+**Motion.** The hero's card rises 70 px out of the stationary green base when the page opens — the
+design's own two states and the prototype's own reaction (`§3.2`, `DEVIATIONS.md`). The footer
 wordmark's `t` bobs ±5 px on a 3 s loop, which is a project addition. Both are off under
-`prefers-reduced-motion: reduce`, and the rise is additionally behind `@supports
-(animation-timeline: scroll())`, so browsers without scroll-driven animations keep the frame's own
-rest state rather than running the keyframes once on load.
+`prefers-reduced-motion: reduce`; the card then simply sits where the animation would have left it,
+filling the block.
 
 **Wiring into this repo:** `src/app/page.tsx` serves the homepage publicly. The auth proxy
 (`src/proxy.ts`) must continue to leave `/` public.
