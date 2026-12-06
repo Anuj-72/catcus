@@ -166,8 +166,11 @@
   letter-spacing: -0.08em;
   color: #fff;
   text-decoration: underline;
-  text-decoration-thickness: from-font;
-  text-underline-offset: from-font;
+  /* This cut carries a hairline underline metric: `from-font` draws a ~0.3px
+     shadow at 60px into the 140px line box, where the design has a 1.5px rule
+     at 69.9. Explicit values are what land it there. */
+  text-decoration-thickness: calc(1.5 * var(--hu));
+  text-underline-offset: calc(10 * var(--hu));
   white-space: nowrap;
 }
 
