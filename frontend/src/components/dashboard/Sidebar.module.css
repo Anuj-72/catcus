@@ -3,9 +3,10 @@
  * and a 50px gap between the wordmark, the nav and the identity row. The column
  * comes to 948 inside the padding, exactly 72 + 272 + 504.
  *
- * The texture is `199:128`'s image fill; the same image backs the New project
- * button and the Security reminder, each cropping it differently, so it is a
- * cover background in all three places.
+ * The texture is `199:128`'s image fill. The frame paints one 1672 x 941 bitmap
+ * into this slot and two others with `FILL`, so each crops it at its own scale;
+ * the build shares the auth panel's vector crop of the same drawing instead —
+ * the only portrait one, so `cover` here zooms it just 1.8 % past 1:1.
  */
 .sidebar {
   position: relative;
@@ -20,8 +21,7 @@
   overflow: hidden;
   border-top-left-radius: calc(20 * var(--u));
   border-bottom-left-radius: calc(20 * var(--u));
-  background: url("/assets/dashboard/sidebar-texture.png") center / cover
-    no-repeat;
+  background: url("/assets/auth/panel-texture.svg") center / cover no-repeat;
 }
 
 /* `199:129`: 250x72. */
