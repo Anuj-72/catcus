@@ -55,6 +55,33 @@ Two differences are more than anti-aliasing, both documented in
 `DEVIATIONS.md`: the account bar's rule sits half a pixel off, and two long
 strings end up to 10px short of Figma's advance width. Neither moves any element.
 
+The two auth references were re-exported from the refreshed `45:234` / `82:673`
+on 2026-12-06. Comparing the new export against the one it replaced puts them
+0.046 % apart over 48/255 — the contour texture moving from a bitmap to a vector
+— and re-running the diff reproduces the 5.58 % / 5.80 % above exactly.
+
+### The homepage (not in the table above)
+
+The homepage is a scrolling page rather than a 1440×1024 frame, so it has no row
+in the table and no script; it is measured by hand against a 1:1 render of `4:2`
+(1440×2970). After the vector refresh the whole page differs by a mean of
+6.91/255, with 4.22 % of pixels over 48 — the same font-metric and anti-aliasing
+class as the auth screens. The regions this change touched:
+
+| Region | Mean | >24/255 | >48/255 |
+|---|---|---|---|
+| Hero artwork block (1376×639) | 1.48 | 1.83 % | 0.70 % |
+| Nav bar (untouched) | 0.00 | 0.00 % | 0.00 % |
+| Footer panel (1360×630) | 5.69 | 3.63 % | 2.93 % |
+| Footer cactus cell (538×550) | 2.05 | 0.55 % | 0.23 % |
+
+Isolating the pure texture strips — the parts of each green panel that no content
+sits on — puts the three vector textures at 0.04–1.07 % of pixels over 48, so they
+carry the same artwork the rasters did. What remains on the footer panel is its
+text. The build's geometry also lands on the frame exactly: the scene card's black
+border starts at y 484 and the footer panel's top edge at y 2345 in both the build
+and the Figma render, and both are 2970 px tall.
+
 ## 2. Geometry assertions — 211/211 passed
 
 `node scripts/geometry-check.mjs`, tolerance ±0.5 px, every framed screen
@@ -116,9 +143,10 @@ every size.
 
 - `npm run build` — pass (TypeScript + route compilation).
 - `npx tsc --noEmit` — pass.
-- `npm run lint` — 0 errors; 22 warnings, all `@next/next/no-img-element` on the
-  homepage, where the design's SVGs are served as plain `<img>` (the auth and
-  dashboard screens carry the same inline disable comments).
+- `npm run lint` — 0 errors; 13 warnings, all `@next/next/no-img-element`, where a
+  supplied SVG is served as a plain `<img>` because its own stroke, radius or
+  filter has to survive (the hero scene, the footer cactus and the social icons
+  among them).
 
 ## 6. Not verified
 
