@@ -2,6 +2,11 @@
  * Security reminder `199:156`: 1032x115, radius 8, on the same texture as the
  * sidebar. The 67px text block centres in the 115px box, giving the frame's
  * 24px top and bottom inset without any vertical padding.
+ *
+ * The frame scales its one bitmap down to 62 % here, so its grain runs twice as
+ * fine as the sidebar's. The build shows the hero panel's vector crop at its
+ * intrinsic size instead — a 1:1 window into the same drawing, the scale the
+ * rest of the site draws it at, and what a per-slot export would have been.
  */
 .reminder {
   display: flex;
@@ -12,7 +17,7 @@
   height: calc(115 * var(--u));
   padding: 0 calc(28 * var(--u));
   border-radius: calc(8 * var(--u));
-  background: url("/assets/dashboard/sidebar-texture.png") center / cover
+  background: url("/assets/homepage/hero-panel-texture.svg") center / auto
     no-repeat;
 }
 
