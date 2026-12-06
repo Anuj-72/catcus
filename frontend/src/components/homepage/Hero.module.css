@@ -59,7 +59,7 @@
   top: 0;
   width: calc(1030 * var(--hu));
   height: calc(639 * var(--hu));
-  animation: catRise 1s cubic-bezier(0.68, -0.6, 0.32, 1.6) both;
+  animation: catRise 1s cubic-bezier(0.68, -0.6, 0.32, 1) both;
 }
 
 /*
@@ -70,10 +70,13 @@
  * its bottom edge clipped; the rise reveals that strip and leaves the card
  * filling the block, the green base never moving.
  *
- * The back easing overshoots by about a tenth, so the card rises ~7px past its
- * resting place and settles back — and on the way in it dips the same amount
- * first. The component clips its own contents, so Figma cuts the overshoot off
- * at the block's top edge exactly as `overflow: clip` does here.
+ * Its easing is the prototype's back curve with the outgoing overshoot left off
+ * (`0.32, 1.6` → `0.32, 1`). The overshoot is a tenth of the travel, and since
+ * the card already starts flush with the block's top edge and the block clips
+ * its contents — as the component does in Figma — it slices the card's top
+ * border and rounded corners off at the peak. Ending the curve at 1 keeps the
+ * wind-up (the card dips ~9px before it rises) and drops the card exactly into
+ * place instead. See `DEVIATIONS.md`.
  */
 @keyframes catRise {
   from {
