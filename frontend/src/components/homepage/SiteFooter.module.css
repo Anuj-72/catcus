@@ -1,12 +1,13 @@
 /*
- * The page's 80px gap would stack with the 41px of air the wordmark carries
- * inside its own frame, leaving 145px of whitespace above the footer against
- * the 90-100px the other section boundaries show. The frame is pulled up so
- * the vertical rhythm holds (DEVIATIONS.md, Homepage).
+ * The design gaps its own sections unevenly: 80px between the hero frame and
+ * the middle frame, then 13px between the middle frame and this one (14:2 puts
+ * the footer at y 1991, directly under the middle frame's y 1978 bottom edge).
+ * The earlier build trimmed a uniform 80px gap by hand; the refreshed frame
+ * bakes the tighter footer gap in, so it is now a plain margin.
  */
 .footer {
   position: relative;
-  margin-top: calc(-50 * var(--hu));
+  margin-top: calc(13 * var(--hu));
   width: calc(1404 * var(--hu));
   height: calc(979 * var(--hu));
   display: flex;
@@ -69,7 +70,7 @@
   width: calc(1360 * var(--hu));
   height: calc(630 * var(--hu));
   border-radius: calc(40 * var(--hu)) calc(40 * var(--hu)) 0 0;
-  background: url("/assets/homepage/footer-panel-texture.png") center / cover
+  background: url("/assets/homepage/footer-panel-texture.svg") center / cover
     no-repeat;
   display: flex;
   flex-direction: column;
@@ -137,9 +138,11 @@
   justify-content: center;
 }
 
+/* `224:28229`, 538 x 550: exactly the size of its grid cell, so it needs no
+   bleed allowance the way the old bitmap (1092 x 1116, drawn at 546 x 558) did. */
 .cactus {
-  width: calc(546 * var(--hu));
-  height: calc(558 * var(--hu));
+  width: calc(538 * var(--hu));
+  height: calc(550 * var(--hu));
 }
 
 .socials {
