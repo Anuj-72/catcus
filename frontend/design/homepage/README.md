@@ -324,9 +324,11 @@ easing **ease in and out back**. So `4:2` is a snapshot of the state *before* th
 page is not meant to rest there. Read the interactions off the file rather than inferring them from
 the frame: nothing in the frame itself shows that the hero moves at all.
 
-The easing is a "back" curve, so the card winds up ~7 px lower before it rises and overshoots ~7 px
-past its resting place before settling. The component clips its own contents, so Figma cuts that
-overshoot off at the block's top edge — the same thing `overflow: clip` does in the build.
+The easing is a "back" curve, so the card winds up before it rises. The build keeps that dip (~9 px)
+and drops the curve's outgoing overshoot, which is the one part of the prototype not worth copying:
+the card starts flush with the block's top edge, the component clips its own contents — as
+`overflow: clip` does in the build — so a tenth of a 70 px overshoot slices the card's top border and
+its rounded corners clean off at the peak. See `DEVIATIONS.md`.
 
 ### 3.3 Trusted By — `13:410` (1371 × 202)
 
@@ -588,7 +590,7 @@ A faithful, framework-neutral starting point. Adapt to CSS Modules and the proje
 .hero-panel   { position: absolute; left: 0; top: 139px; width: 1375px; height: 500px; border-radius: 30px; }
 /* top 0 is the settled state; the card animates up into it from +70px on open */
 .hero-scene   { position: absolute; left: 173px; top: 0; width: 1030px; height: 639px;
-                animation: catRise 1s cubic-bezier(0.68, -0.6, 0.32, 1.6) both; }
+                animation: catRise 1s cubic-bezier(0.68, -0.6, 0.32, 1) both; }
 
 .footer-wordmark { position: absolute; top: 45px; left: 50%; transform: translateX(-50%); width: 1200px; height: 359px; }
 .footer-panel    { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
@@ -605,8 +607,8 @@ Behaviour notes:
 
 - The hero block's `overflow: clip` is load-bearing: the panel ends at 639 but the card does not —
   before the animation its bottom 69.63 px hang past the block, and this is what hides them (and
-  what clips the overshoot at the top). The footer panel's `border-radius` is what rounds the
-  texture's top corners.
+  what hides them — and nothing else needs clipping, since the curve never takes the card above the
+  block). The footer panel's `border-radius` is what rounds the texture's top corners.
 - Use `<img>`/background for the texture panels; do not attempt a flat `#294936` fill — the grain
   and swirls are part of the design.
 

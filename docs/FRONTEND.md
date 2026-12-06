@@ -192,7 +192,8 @@ reaction on the instance in `4:2` — `AFTER_TIMEOUT` at ~0 ms, `CHANGE_TO` the 
 animate, 1 s, ease in and out back. So the frame is a snapshot of the state *before* the animation
 runs, not the page's resting state. The card's export is the uncropped 1030×639, taken from the
 variant that holds it at the block's top; the block's `overflow: clip` hides its bottom strip before
-the animation and clips the easing's overshoot at the top.
+the animation. The prototype's easing overshoots its target, which would slice the card's top border
+off against that clip, so the build drops just that part of the curve and keeps its wind-up.
 
 Both that and the footer wordmark's `t` — which bobs ±5 px on a 3 s loop, a project addition — are
 disabled under `prefers-reduced-motion: reduce`. The wordmark ships as two files, the base and
