@@ -64,16 +64,19 @@ on 2026-12-06. Comparing the new export against the one it replaced puts them
 
 The homepage is a scrolling page rather than a 1440×1024 frame, so it has no row
 in the table and no script; it is measured by hand against a 1:1 render of `4:2`
-(1440×2970). After the vector refresh the whole page differs by a mean of
-6.91/255, with 4.22 % of pixels over 48 — the same font-metric and anti-aliasing
-class as the auth screens. The regions this change touched:
+(1440×2970). After the vector refresh and the card's rise the whole page differs
+by a mean of 7.51/255, with 4.19 % of pixels over 48 — the same font-metric and
+anti-aliasing class as the auth screens. The regions this change touched:
 
 | Region | Mean | >24/255 | >48/255 |
 |---|---|---|---|
-| Hero artwork block (1376×639) | 1.48 | 1.83 % | 0.70 % |
-| Nav bar (untouched) | 0.00 | 0.00 % | 0.00 % |
-| Footer panel (1360×630) | 5.69 | 3.63 % | 2.93 % |
-| Footer cactus cell (538×550) | 2.05 | 0.55 % | 0.23 % |
+| Hero artwork block (1375×639 at 32.5, 414) | 1.95 | 1.78 % | 0.65 % |
+| — the card band | 2.29 | 2.48 % | 0.88 % |
+| — the 68 px strip the block clips | 5.29 | 7.37 % | 1.25 % |
+| — the green base, left and right | 1.74 / 2.36 | 0.13 / 0.60 % | 0.11 / 0.55 % |
+| Footer panel (1360×630) | 6.64 | 3.61 % | 2.90 % |
+| Footer cactus cell (538×550 at 862, 2420) | 3.11 | 0.55 % | 0.23 % |
+| Footer "Our Socials:" label (419×140 at 130, 2790) | 38.64 | 23.22 % | 20.83 % |
 
 Isolating the pure texture strips — the parts of each green panel that no content
 sits on — puts the three vector textures at 0.04–1.07 % of pixels over 48, so they
@@ -81,6 +84,32 @@ carry the same artwork the rasters did. What remains on the footer panel is its
 text. The build's geometry also lands on the frame exactly: the scene card's black
 border starts at y 484 and the footer panel's top edge at y 2345 in both the build
 and the Figma render, and both are 2970 px tall.
+
+### The two motions
+
+**Hero.** The frame places the first of the component's two states, so at rest the
+page must equal it — which it does, to 0.65 % of pixels over 48, and changing the
+card's export for the uncropped one moved it by 3 pixels (all under 56/255) across
+the whole block. The other state is reachable by pinning the card 70 px up: against
+a 1:1 render of `223:20643` the card's interior then differs by a mean of 1.07/255
+with **0.00 %** of pixels over 48, once the comparison corrects for the 0.5 px
+phase of a crop that starts at x 32.5. The green base is identical in both states,
+and in the build it does not move at all.
+
+The rise is scroll-driven: the computed transform is exactly `0 → −70 px` over the
+first 639 px of scroll (−17.53 px at 160, −34.95 at 319, −52.58 at 480, −70 from 639
+on). Under `prefers-reduced-motion: reduce` the animation is `none`, the card sits
+at its rest position and scrolling does not move it.
+
+**Footer label.** The design's underline is a ~1.5 px rule whose centre sits 69.9 px
+below the cap top. Read from the font it came out as a sub-pixel wash at 60 px, so
+both thickness and offset are now explicit and the rule lands at 69.5 px with the
+same weight; between the old build and the new, only three rows of the label changed
+(one for the old rule, two for the new). The label's remaining difference from the
+frame is its advance width — Chromium's Cactus Sandwich cut is ~7 px narrower, which
+walks every glyph left of the shared right edge out of alignment. That is the same
+class of metric difference the dashboard records, and it is why the label band still
+reads 39/255; it is not the rule.
 
 ## 2. Geometry assertions — 211/211 passed
 
