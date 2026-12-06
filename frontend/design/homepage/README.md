@@ -17,11 +17,12 @@ document is the measured specification that implementation was built against.
 | Frame link | https://www.figma.com/design/FBclI6hmPzrcSUOruwDjMu/CatCus-HomePage?node-id=4-2 |
 | File key | `FBclI6hmPzrcSUOruwDjMu` |
 | Root node | `4:2` — "Catcus Homepage - Desktop" |
-| Figma frame | 1440 × 3023 px (1 CSS px per design px); built as three scrolling sections (§1) |
+| Figma frame | 1440 × 2970 px (1 CSS px per design px); built as three scrolling sections (§1) |
 | Figma page | `0:1` (Page 1) |
 | First extracted | 2026-12-01 |
 | Re-extracted | 2026-12-04, after the frame was reworked (nav, hero, benefits, points, footer) |
-| Extraction session | Figma MCP session `ee18102b-9e94-406e-bac9-e80fb4ba4197` |
+| Re-extracted | 2026-12-06, after the hero illustration, the shared green texture and the footer cactus were re-drawn as vectors |
+| Extraction session | Figma MCP session `ee18102b-9e94-406e-bac9-e80fb4ba4197`; vector re-export `0108cf5a-6f05-4485-b7fe-b399377bd5a4` |
 
 > **Scale.** Every number in this document is in Figma CSS pixels. The frame is 1440 px wide, so
 > at a 1440 px viewport these values map 1:1. Do not halve them (the older auth frames were 2880 px
@@ -40,16 +41,17 @@ Runtime assets, all in `frontend/public/assets/homepage/`:
 
 ```
 nav-logo-catcus.svg          nav-cta-arrow.svg
-hero-sides-panel-texture.png hero-desert-scene.png          hero-mascot.png
-hero-icon-unlock.svg         hero-icon-key.svg              hero-icon-file-dock-add.svg
-hero-icon-shield-check.svg   hero-arrow-1.svg … hero-arrow-4.svg
+hero-panel-texture.svg       hero-scene.svg
 trusted-logo-1-diracai.png   trusted-logo-2.svg … trusted-logo-5.svg
 point-1-cable.svg … point-4-chart.svg
 footer-wordmark-catcus.svg   footer-wordmark-catcus-t.svg   (derived: see §3.6)
-footer-panel-texture.png     footer-cactus-illustration.png  footer-team-catcus.svg
+footer-panel-texture.svg     footer-cactus.svg               footer-team-catcus.svg
 footer-social-facebook.svg   footer-social-instagram.svg
 footer-social-youtube.svg    footer-social-linkedin.svg
 ```
+
+The same green contour artwork also fills the login and Create Account panel; that slot is its own
+crop and lives with the other auth assets as `frontend/public/assets/auth/panel-texture.svg`.
 
 Fonts are in `frontend/src/app/fonts/` (`CactusSandwichPlainFm.ttf` + `license.txt`).
 
@@ -62,39 +64,41 @@ Settled with the project owner. These override the raw Figma geometry where the 
 | Decision | Agreed |
 |---|---|
 | Custom font | **Cactus Sandwich Plain FM** is supplied and self-hosted (§2.5). No substitution. |
-| Page height | **Do not build a fixed 3023 px canvas.** The page is three stacked scrolling sections — Main, Middle, Footer — each at its Figma height (§1). |
+| Page height | **Do not build a fixed 2970 px canvas.** The page is three stacked scrolling sections — Main, Middle, Footer — each at its Figma height (§1). |
 | CTA label | Keep **"Action"**; wired to `/login`. (§8) |
 | Nav | The bar scrolls with the page. It is not pinned. (§3.1) |
 | Measurement precision | The values below are the Figma targets. Small pixel drift is accepted (§4). |
 | Footer overlap | The green panel overlapping the "Catcus" wordmark is **deliberate** (§3.6). |
-| Footer spacing | The section gap above the footer is trimmed by 50 px. The wordmark carries 41 px of its own air, so the frame's 80 px gap reads as 145 px of whitespace against the 90–100 px every other section boundary shows. Trimmed to 95 px (§3.6). |
+| Section gaps | The frame gaps its sections **unevenly** — 80 px below the Main frame, 13 px below the Middle frame — so each section carries its own `margin-top` instead of the page owning one `gap` (§1). |
+| Footer spacing | The old build trimmed a uniform 80 px gap by 50 px by hand. The refreshed frame bakes the tighter gap in as 13 px, so that deviation is gone (§3.6). |
 
 ---
 
 ## 1. Page composition
 
 The page is a single centred column of three stacked sections on a `#f2f2f7` canvas. The Figma
-frame is 1440 × 3023, but the build deliberately does **not** use a fixed-height canvas: the
+frame is 1440 × 2970, but the build deliberately does **not** use a fixed-height canvas: the
 sections scroll, each at its Figma height.
 
 | Scrolling section | Figma node | Height | Contents |
 |---|---|---|---|
-| **Main** | `13:412` | 1024 px | Navigation Bar 59 + Hero 965 |
+| **Main** | `13:412` | 1038 px | Navigation Bar 59 + Hero 979 |
 | **Middle** | `13:411` | 845 px | Trusted By 202 + 80 gap + Benefits 218 + 80 gap + Points 265 |
 | **Footer** | `45:104` | 979 px | Wordmark + green panel |
 
-Total = `15 + 1024 + 80 + 845 + 80 + 979 = 3023` — the frame's height exactly, because the root
-frame sets a top padding of 15 and a section gap of 80, and no bottom padding. The build trims
-the last of those gaps by 50 px (see the decisions table above), so the rendered page is 2973 px.
+Total = `15 + 1038 + 80 + 845 + 13 + 979 = 2970` — the frame's height exactly, because the root
+frame sets a top padding of 15 and no bottom padding. Its section gaps are **uneven**: the Middle
+frame sits 80 px below the Main frame, but the Footer frame starts at y 1991, only 13 px below the
+Middle frame's y 1978 bottom edge.
 
 ```
 ┌──────────────────────────── 1440 ────────────────────────────┐
 │ 15 px padding top                                             │
-│   ┌──────────── Main Frame 1404 × 1024 ────────────┐          │ ← 18 px from left
+│   ┌──────────── Main Frame 1404 × 1038 ────────────┐          │ ← 18 px from left
 │   │ Navigation Bar            1404 × 59            │          │
-│   │ Hero & Hero Image         1404 × 965           │          │
-│   │   Hero text  1404 × 260                        │          │
-│   │   Hero image 1371 × 625 (centred; clips at 625)│          │
+│   │ Hero & Hero Image         1404 × 979           │          │
+│   │   Hero text  1404 × 260 at y 30                │          │
+│   │   Hero image 1375 × 639 at (14.5, 340)         │          │
 │   └────────────────────────────────────────────────┘          │
 │ 80 px gap                                                     │
 │   ┌──────────── Middle Frame 1371 × 845 ───────────┐          │ ← 34.5 px from left
@@ -104,7 +108,7 @@ the last of those gaps by 50 px (see the decisions table above), so the rendered
 │   │ 80 px gap                                      │          │
 │   │ Points       1371 × 265                        │          │
 │   └────────────────────────────────────────────────┘          │
-│ 80 px gap                                                     │
+│ 13 px gap                                                     │
 │   ┌──────────── Footer Frame 1404 × 979 ───────────┐          │ ← 18 px from left
 │   │ Catcus wordmark  1200 × 359 at (102, 45)       │          │
 │   │ Green panel      1360 × 630, bottom-aligned    │          │
@@ -122,14 +126,15 @@ background: #f2f2f7;
 display: flex;
 flex-direction: column;
 align-items: center;
-gap: 80px;
 padding: 15px 18px 0;
 /* no fixed height — the sections stack and the page scrolls */
+/* no gap: the two gaps differ, so each section carries its own margin-top */
 ```
 
-**z-order / overflow:** the Main frame clips its content, so the hero illustration (689 px tall
-inside a 625 px slot) is cut off at the bottom. The footer wordmark sits behind the green panel,
-which overlaps its bottom 55 px. Keep normal document flow; the overflows are described in §3.
+**z-order / overflow:** the hero's two layers and the scene card are single vector exports that
+Figma has already clipped to the frame's visible box, so the build no longer clips an oversized
+inner frame the way the PNG hero did. The footer wordmark sits behind the green panel, which
+overlaps its bottom 55 px. Keep normal document flow; the overflows are described in §3.
 
 ---
 
@@ -270,44 +275,38 @@ CTA button internals:
 | "Action" | `10:58` | 72 × 39 | Crimson Text 30 px, tracking −1.5 px, white |
 | Arrow | `10:61` | 12 × 9.6 | `nav-cta-arrow.svg` (intrinsic 13.2071 × 10.3071), drawn at `inset:-3.68% -4.17% -3.68% -5.89%` of the 12 × 9.6 box, then `rotate(134deg) scaleY(-1)`, which produces a "↗" mark. Its post-transform bounding box is 15.242 × 15.301. |
 
-### 3.2 Hero — `11:125` (1404 × 965)
+### 3.2 Hero — `11:125` (1404 × 979)
 
 Layout: `display:flex; flex-direction:column; align-items:center; gap:50px; padding-top:30px;`
 
-**Headline `6:21` — 1404 × 260**
+**Headline `6:21` — 1404 × 260 at y 30**
 Text: `Security Everywhere.` (one line, ends with a period)
 Crimson Text 400, 200 px, tracking −16 px, `#000`, centred, `line-height: 1.3`, `white-space: nowrap`.
 
-**Hero image `45:192` (component `45:153`) — 1371 × 625, `overflow: clip`**
+**Hero image `224:25863` — 1375 × 639 at (14.5, 340), `overflow: clip`**
 
-The component's root is 625 px tall and clips. Its child `45:117` "Main Hero Frame" is 689 px tall,
-so the bottom 64 px of the illustration are cut off.
+One component instance, drawn entirely as vectors and shipped as two exports. The earlier build
+stacked a raster side panel, a raster desert photograph, a raster mascot and eight separate little
+SVGs by hand; the refreshed frame groups all of it into this instance, so the build is now two
+absolutely positioned layers inside a 1375 × 639 block.
 
-**Main Hero Frame `45:117` — 1371 × 689**, `position: relative`.
+| Layer | Node | Box (in the instance) | Asset | Details |
+|---|---|---|---|---|
+| Side panel | `224:25714` | 1375 × 500 at (0, 139) | `hero-panel-texture.svg` | `border-radius:30px`. Bottom-aligned with the block: 139 + 500 = 639. |
+| Scene card | `223:4495` | 1030 × 638.63 at (173, 70) | `hero-scene.svg` | The card's 15 px black stroke and its 35 px top radius are painted into the export, so no CSS border is involved. |
 
-| Layer | Node | Box | Details |
-|---|---|---|---|
-| Side panel | `45:118` | 1375 × 500 at (−2, 125) | `border-radius:30px`; background `hero-sides-panel-texture.png` (1672 × 941) with `object-fit: cover`. It is 2 px wider than the column on each side, so green shows 188 px to the left and 187 px to the right of the 1000 px illustration frame. Its bottom edge lands exactly on the clip line. |
-| Illustration frame | `45:119` | 1000 × 625 at (186, 50) | container for the layers below |
-| Dessert scene | `45:120` | 1000 × 625 at (0,0) | `border-top-left-radius:35px; border-top-right-radius:35px`; background `hero-desert-scene.png` (1586 × 992), `object-fit: cover`. The 15 px black stroke is drawn **outside** the node on top/left/right only, so the painted mark is 1030 × 640 with an outer corner radius of 50. |
-| Mascot | `45:121` | 600 × 600 at (200, 89) | `hero-mascot.png` (1254 × 1254 RGBA). Its bottom edge is at y = 689, i.e. it runs past the clip line. |
-| Key icon | `5:24` | 110 × 110 at (269, 75) | `hero-icon-key.svg` (110 × 110) |
-| Shield icon | `6:18` | 70 × 85 at (588, 46) | `hero-icon-shield-check.svg` (75.8487 × 90.6103) drawn at `inset:-3.43% -4.18% -3.17% -4.18%` of the 70 × 85 box |
-| Unlock icon | `5:18` | 100 × 100 at (759, 199) | `hero-icon-unlock.svg` (100 × 100) |
-| File-dock icon | `5:36` | 120 × 120 at (123, 280) | `hero-icon-file-dock-add.svg` (120 × 120) |
+The scene card is **taller than the block** — 70 + 638.63 = 708.63 against 639 — so the instance
+clips its bottom 69.63 px. The export is taken from inside the instance and is therefore already
+clipped to 1030 × 569, the visible box; that is why the CSS needs no border, no `content-box`
+trick and no clipping wrapper.
 
-Arrows — each is an absolutely positioned, un-rotated wrapper whose inner SVG is rotated:
+The instance is centred in the 1404 px hero frame, so the block's left edge lands at
+(1404 − 1375) / 2 = 14.5 px and the card's left edge at 14.5 + 173 = 187.5 px, the same absolute
+position the old 1000 px node + 15 px stroke produced.
 
-| Arrow | Node | Wrapper box (in `45:119`) | Inner box | Transform | Asset |
-|---|---|---|---|---|---|
-| Arrow 1 | `45:135` | 106.274 × 113.55 at (323, 127) | 60 × 96.967 | `rotate(-37deg)` | `hero-arrow-1.svg` (61.0014 × 97.9667) |
-| Arrow 2 | `45:132` | 125.067 × 118.764 at (464, 79) | 100 × 107.969 | `rotate(-101deg) scaleY(-1)` | `hero-arrow-2.svg` (101 × 108.97) |
-| Arrow 3 | `45:129` | 102.776 × 31.076 at (204.22, 257) | = wrapper | none | `hero-arrow-3.svg` (103.776 × 32.0759) |
-| Arrow 4 | `45:126` | 117.185 × 132.971 at (702, 271) | 70 × 113.127 | `rotate(30deg)` | `hero-arrow-4.svg` (71.0014 × 114.127) |
-
-Implementation note: the wrapper is a flex box that centres the rotated inner element; position the
-wrapper with `left/top/width/height` and apply the rotation to the inner element. The Figma
-metadata `x` for rotated nodes is the *post-transform bounding box*, not the CSS origin.
+Everything that used to be a separate layer — clouds, sun and distant land, desert vegetation, the
+mascot (`main-subject`), the foreground, the weather symbols, the wind and the four arrows — is one
+artwork inside `hero-scene.svg` now.
 
 ### 3.3 Trusted By — `13:410` (1371 × 202)
 
@@ -401,15 +400,15 @@ paragraph's text, but do account for its line box (§3.5 above).
 Layout: `display:flex; flex-direction:column; align-items:center; gap:10px; padding: 0 10px;` — but
 both children are **absolutely positioned**, so the frame's 979 px height is what defines the section.
 
-The frame starts 45 px below the middle frame's bottom edge plus the page's 80 px gap, but the
-wordmark's own box adds 41 px of air on top of that. The build therefore pulls the frame up by
-50 px, which brings the whitespace between the points copy and the wordmark from 145 px to 95 px —
-level with the 91 / 90 / 100 px the other section boundaries measure.
+The frame sits 13 px below the middle frame's own bottom edge (footer top y 1991, middle bottom
+y 1978) — the frame's gap as drawn. An earlier revision separated every section by 80 px and left
+the build to trim 50 px by hand; the refreshed design bakes the tighter footer spacing in, so the
+trim is gone and no deviation remains.
 
 | Part | Node | Box | Details |
 |---|---|---|---|
 | Catcus wordmark | `159:127` | 1200 × 359 at top 45, centred | `footer-wordmark-catcus.svg` (intrinsic 1208 × 367, drawn at `inset:-1.11% -0.33%`, i.e. 1207.92 × 366.97). Black filled wordmark. Sits **behind** the green panel, which overlaps its bottom **55 px** (wordmark bottom 404, panel top 349). |
-| Green panel | `14:436` | 1360 × 630, bottom-aligned and centred | `border-radius:40px 40px 0 0`; background `footer-panel-texture.png` (1672 × 941), `object-fit: cover`; `display:flex; flex-direction:column; align-items:flex-end; justify-content:flex-end;` |
+| Green panel | `224:28138` | 1360 × 630, bottom-aligned and centred | `border-radius:40px 40px 0 0`; background `footer-panel-texture.svg` (1360 × 630 — this slot's own crop of the contour artwork), `object-fit: cover`; `display:flex; flex-direction:column; align-items:flex-end; justify-content:flex-end;` |
 
 The panel's content is a 2 × 2 grid, `14:755`: **1270 × 550**, `gap: 111px 194px`,
 `grid-template-columns: repeat(2, minmax(0,1fr))`, `grid-template-rows: repeat(2, minmax(0,1fr))`
@@ -448,8 +447,9 @@ Cell (2, col 1) contents:
 
 Cell (2, rows 1–2) cactus illustration:
 
-`14:435` contains `footer-cactus-illustration.png` (1092 × 1116 RGBA), rendered at about
-546 × 558 and centred in the 538 × 550 cell, bleeding ~4 px per side.
+`224:28229` is `footer-cactus.svg` at its natural 538 × 550 — exactly the size of the two-row cell
+it occupies, so it needs neither the bleed nor the re-centring the old bitmap
+(`footer-cactus-illustration.png`, 1092 × 1116, drawn at about 546 × 558) required.
 
 **Wordmark split.** The `t` glyph must be able to bob independently (§8), so the exported wordmark is
 stored as two files that share one viewBox:
@@ -471,24 +471,25 @@ that visibly matter.
 1. **Two section widths, both centred.** 1404 for the Main and Footer frames, 1371 for the Middle
    frame. A single shared container will be off by up to 33 px. Either keep each width or accept the
    difference deliberately.
-2. **The hero illustration is clipped.** `45:153` is 625 px tall with `overflow: clip` while its
-   child frame is 689 px, so the mascot's pot and the scene's bottom 50 px are cut. Do not remove
-   the clip.
-3. **The hero frame's stroke is outside the node.** The node is 1000 × 625 and the 15 px black stroke
-   is painted beyond its left, right and top edges. A `border-box` border is 15 px too small on each
-   side.
+2. **The hero's scene card arrives pre-clipped.** The card is 638.63 px tall inside a 639 px block
+   and starts at y 70, so Figma clips its bottom 69.63 px. `hero-scene.svg` is exported from *inside*
+   the instance and is already 1030 × 569; re-exporting the node itself would hand back the
+   unclipped 638.63 px and put the pot below the panel.
+3. **The hero's stroke and radius are painted, not applied.** The card's 15 px black stroke and its
+   35 px top radius are part of `hero-scene.svg`. Adding a CSS `border` would double the stroke.
 4. **The footer wordmark is overlapped, not stacked — deliberately.** The panel's top edge (349)
    covers the wordmark's bottom 55 px. This is intentional and must not be "fixed".
 5. **Point cards are invisible.** Their background equals the page background. The section reads as
    four text columns, and card content deliberately overflows the card box.
 6. **The nav pill is effectively transparent.** `rgba(242,242,247,0.2)` over `#f2f2f7` adds ~2 %
    white; the pill is only perceptible by its shape and its Glass effect.
-7. **Both dark-green panels share one texture file.** `hero-sides-panel-texture.png` and
-   `footer-panel-texture.png` have the same SHA-256
-   (`d65a2fe2a7af206907fb926c236b84b2ab035d6b3ea8a99855d5cb6701174b45`). Use one asset and reference
-   it twice; delete the duplicate if you prefer. The 1672 × 941 texture is cropped differently by
-   `object-fit: cover` in each slot (2.75:1 slot vs 2.16:1 slot), so the grain scale differs —
-   that is correct.
+7. **The green contour artwork is one drawing in several crops.** The hero side panel, the footer
+   panel, the auth panel and — still as a bitmap — the dashboard sidebar all fill with it, but each
+   slot crops it differently. The old build shipped one 1672 × 941 bitmap twice and let
+   `object-fit: cover` do the cropping (2.75:1 slot against 2.16:1), which is why the grain scale
+   differed between them. The vector exports are taken per slot instead
+   (`hero-panel-texture.svg` 1375 × 500, `footer-panel-texture.svg` 1360 × 630,
+   `auth/panel-texture.svg` 690 × 986), so each one is 1:1 with its box and `cover` never rescales.
 
 ---
 
@@ -500,17 +501,8 @@ Intrinsic sizes come from the SVG root `width`/`height` and the PNG headers.
 |---|---|---|---|---|---|
 | `nav-logo-catcus.svg` | `11:127` | SVG | 200.31 × 57.1367 | 200 × 57.1367 | Nav wordmark |
 | `nav-cta-arrow.svg` | `10:61` | SVG | 13.2071 × 10.3071 | 12 × 9.6 box (bbox 15.242 × 15.301) | CTA diagonal arrow |
-| `hero-sides-panel-texture.png` | `45:118` | PNG RGB | 1672 × 941 | 1375 × 500 | Green side panels |
-| `hero-desert-scene.png` | `45:120` | PNG RGB | 1586 × 992 | 1000 × 625 | Desert photograph |
-| `hero-mascot.png` | `45:121` | PNG RGBA | 1254 × 1254 | 600 × 600 | Pixel cactus mascot |
-| `hero-icon-key.svg` | `5:24` | SVG | 110 × 110 | 110 × 110 | Key doodle |
-| `hero-icon-shield-check.svg` | `6:18` | SVG | 75.8487 × 90.6103 | 70 × 85 box | Shield check doodle |
-| `hero-icon-unlock.svg` | `5:18` | SVG | 100 × 100 | 100 × 100 | Unlock doodle |
-| `hero-icon-file-dock-add.svg` | `5:36` | SVG | 120 × 120 | 120 × 120 | File-add doodle |
-| `hero-arrow-1.svg` | `45:135` | SVG | 61.0014 × 97.9667 | inner 60 × 96.967, −37° | Squiggle arrow |
-| `hero-arrow-2.svg` | `45:132` | SVG | 101 × 108.97 | inner 100 × 107.969, −101° + flip Y | Squiggle arrow |
-| `hero-arrow-3.svg` | `45:129` | SVG | 103.776 × 32.0759 | 102.776 × 31.076, none | Curved arrow |
-| `hero-arrow-4.svg` | `45:126` | SVG | 71.0014 × 114.127 | inner 70 × 113.127, 30° | Curved arrow |
+| `hero-panel-texture.svg` | `224:25714` | SVG | 1375 × 500 | 1375 × 500 | Green side panel |
+| `hero-scene.svg` | `223:4495` | SVG | 1030 × 569 | 1030 × 569 | Desert scene card: backdrop, clouds, sun and land, vegetation, the mascot, the foreground, the weather symbols, the wind and all four arrows |
 | `trusted-logo-1-diracai.png` | `13:198` | PNG RGBA | 200 × 200 | 100 × 100 | DiracAI logo |
 | `trusted-logo-2.svg` | `13:201` | SVG | 100 × 83 | 100 × 83 | Placeholder logo 2 |
 | `trusted-logo-3.svg` | `13:210` | SVG | 100.004 × 91 | 100.004 × 91 | Placeholder logo 3 |
@@ -522,9 +514,9 @@ Intrinsic sizes come from the SVG root `width`/`height` and the PNG headers.
 | `point-4-chart.svg` | `13:399` | SVG | 75 × 75 | 75 × 75 | Visual Growth icon |
 | `footer-wordmark-catcus.svg` | `159:127` | SVG | 1208 × 367 | 1207.92 × 366.97 | Giant footer wordmark (base) |
 | `footer-wordmark-catcus-t.svg` | `159:127` | SVG | 1208 × 367 | same | Derived `t` overlay |
-| `footer-panel-texture.png` | `14:436` | PNG RGB | 1672 × 941 | 1360 × 630 | Footer panel background (duplicate of hero panel texture) |
+| `footer-panel-texture.svg` | `224:28138` | SVG | 1360 × 630 | 1360 × 630 | Footer panel background |
 | `footer-team-catcus.svg` | `14:690` | SVG | 550.131 × 93.6871 | 550.131 × 93.687 | "team Catcus" lockup |
-| `footer-cactus-illustration.png` | `14:435` | PNG RGBA | 1092 × 1116 | ≈546 × 558 | Cartoon cactus |
+| `footer-cactus.svg` | `224:28229` | SVG | 538 × 550 | 538 × 550 | Cartoon cactus |
 | `footer-social-facebook.svg` | `14:675` | SVG | 60 × 60 | 60 × 60 | Facebook |
 | `footer-social-instagram.svg` | `14:535` | SVG | 48 × 48 | 60 × 60 | Instagram (scales up) |
 | `footer-social-youtube.svg` | `14:678` | SVG | 60 × 60 | 60 × 60 | YouTube |
@@ -533,11 +525,13 @@ Intrinsic sizes come from the SVG root `width`/`height` and the PNG headers.
 Asset handling rules:
 
 - **Do not edit, recolor, redraw or inline the SVGs** — except the wordmark split (§3.6), which is
-  required for the `t` animation. Their fills are baked in and are what the design uses.
+  required for the `t` animation, and the footer cactus's grain filter (§9.4), which does not render
+  as exported. Their fills are baked in and are what the design uses.
 - **Do not override SVG root `width`/`height`.** Size the wrapper and let the SVG scale — except the
   Instagram mark, which is 48 px and must render at 60.
-- `hero-mascot.png` is RGBA with fully transparent pixels storing magenta RGB. Keep the alpha
-  channel; never flatten it onto white.
+- The texture exports are the same contour artwork cropped per slot. Each is transparent outside
+  its own panel shape, which is what lets the CSS `border-radius` clip them; do not flatten them
+  onto the page colour.
 - Several SVGs carry generated `id`s (`stroke0_0_N`, `clip0_0_N`, `filterN_g_0_N`) that differ
   between exports while the geometry is identical. Ignore those differences when re-extracting.
 
@@ -555,25 +549,22 @@ A faithful, framework-neutral starting point. Adapt to CSS Modules and the proje
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 80px;
   padding: 15px 18px 0;
+  /* no gap: the frame's two gaps differ — see the per-section margins below */
   /* no fixed height — the page scrolls through the three sections */
 }
 
-/* Main, Middle, Footer */
+/* Main, Middle, Footer — the frame's two gaps differ, so each carries its own margin */
 .main-section   { width: 1404px; overflow: clip; display: flex; flex-direction: column; }
-.middle-section { width: 1371px; display: flex; flex-direction: column; gap: 80px; }
-.footer-section { position: relative; width: 1404px; height: 979px; }
+.middle-section { width: 1371px; margin-top: 80px; display: flex; flex-direction: column; gap: 80px; }
+.footer-section { position: relative; width: 1404px; height: 979px; margin-top: 13px; }
 
 .nav          { height: 59px; padding: 1px 15px; display: flex; align-items: center; justify-content: space-between; }
-.hero         { height: 965px; padding-top: 30px; display: flex; flex-direction: column; align-items: center; gap: 50px; }
-.hero-image   { position: relative; width: 1371px; height: 625px; overflow: clip; }
-.hero-inner   { position: relative; width: 100%; height: 689px; }
-.hero-frame   { position: absolute; left: 186px; top: 50px; width: 1000px; height: 625px; }
-/* 15px stroke painted outside the node: content-box, offset by -15px, outer radius 50 */
-.hero-scene   { position: absolute; left: -15px; top: -15px; width: 1000px; height: 625px;
-                box-sizing: content-box; border: 15px solid #000; border-bottom: 0;
-                border-radius: 50px 50px 0 0; }
+.hero         { height: 979px; padding-top: 30px; display: flex; flex-direction: column; align-items: center; gap: 50px; }
+.hero-image   { position: relative; width: 1375px; height: 639px; overflow: clip; }
+/* both layers are single exports that already fit the block */
+.hero-panel   { position: absolute; left: 0; top: 139px; width: 1375px; height: 500px; border-radius: 30px; }
+.hero-scene   { position: absolute; left: 173px; top: 70px; width: 1030px; height: 569px; }
 
 .footer-wordmark { position: absolute; top: 45px; left: 50%; transform: translateX(-50%); width: 1200px; height: 359px; }
 .footer-panel    { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
@@ -588,8 +579,9 @@ A faithful, framework-neutral starting point. Adapt to CSS Modules and the proje
 
 Behaviour notes:
 
-- The hero image needs `overflow: clip`; the footer panel's `border-radius` is what rounds the
-  texture's top corners.
+- The hero block keeps `overflow: clip` as a guard, but nothing overflows it now: the panel ends at
+  639 and the scene export is already cut to 569. The footer panel's `border-radius` is what rounds
+  the texture's top corners.
 - Use `<img>`/background for the texture panels; do not attempt a flat `#294936` fill — the grain
   and swirls are part of the design.
 
@@ -600,13 +592,12 @@ Behaviour notes:
 | Area | Behaviour |
 |---|---|
 | Main frame `13:412` | `overflow: clip`, so the hero's clipped output cannot escape the column |
-| Hero green panel | behind the illustration frame; visible 187 px on each side; rounded 30 px |
-| Hero dessert scene | 15 px black stroke outside the node on top/left/right, 35 px node corner radii, no bottom stroke |
-| Hero image slot `45:153` | `overflow: clip` at 625 px — the scene and mascot are cut |
-| Mascot | above the scene; runs to y = 689 inside the 689 px frame, so its bottom 64 px are clipped |
-| Hero icons/arrows | top layer, absolutely positioned over the scene and mascot |
+| Hero green panel `224:25714` | painted first, 1375 × 500 at y 139; the scene card covers its middle, leaving 187.5 px visible on each side; rounded 30 px |
+| Hero scene card `223:4495` | painted on top at (173, 70); its 15 px black stroke and 35 px top radii are in the export |
+| Hero image slot `224:25863` | 1375 × 639; the card's bottom 69.63 px are cut by Figma and by the export, not by CSS |
+| Mascot, clouds, vegetation, icons, arrows | all inside `hero-scene.svg`; no longer separate layers |
 | Footer wordmark | painted first; the green panel (next sibling) overlaps its bottom 55 px |
-| Footer cactus illustration | inside the panel, column 2, spans both rows |
+| Footer cactus `224:28229` | inside the panel, column 2, 538 × 550 — exactly its cell |
 | Footer panel | bottom-aligned in the 979 px frame, so it defines the page bottom |
 
 ---
@@ -651,7 +642,7 @@ Do not substitute Crimson Text — the letterforms are entirely different.
 
 `src/app/globals.css` defines
 `--u: max(0.35px, min(calc(100vw / 1440), calc(100vh / 900), 2px))`. The `100vh / 900` term exists
-so the **fixed 1440 × 900 auth cards** fit short windows. The homepage is 3023 px tall and scrolls,
+so the **fixed 1440 × 900 auth cards** fit short windows. The homepage is 2970 px tall and scrolls,
 so tying the unit to viewport height would shrink the entire page on short windows for no benefit.
 
 For the homepage use a width-only unit, e.g. `--hu: min(calc(100vw / 1440), 1px)`, and keep the
@@ -669,10 +660,24 @@ For the homepage use a width-only unit, e.g. `--hu: min(calc(100vw / 1440), 1px)
 | 6 | Body copy | Point cards use lorem ipsum; replace with product copy when available (not a visual deviation). |
 | 7 | Hover/focus | Undesigned. Follow the auth-screen convention and record it. |
 | 8 | Responsive behaviour | **No mobile/tablet frame exists in the Figma file.** Any breakpoint behaviour is an implementation decision, not a design reproduction. |
-| 9 | Duplicate texture | `hero-sides-panel-texture.png` and `footer-panel-texture.png` are the same bytes; keep one if you prefer. |
+| 9 | Texture crops | Resolved: the contour artwork is exported once per slot rather than shared and re-cropped (§4.7). |
 | 10 | Points overflow | The card content is 277 px in a 265 px card. Reproduce the overflow; the fills are identical so it is invisible. |
-| 11 | Page structure | Three scrolling sections (Main / Middle / Footer); no fixed 3023 px canvas — see §1. |
+| 11 | Page structure | Three scrolling sections (Main / Middle / Footer); no fixed 2970 px canvas — see §1. |
 | 12 | Measurement tolerance | Exact pixels may drift; approximations are accepted (§0). |
+
+### 9.4 Footer cactus grain filter
+
+Figma's `NOISE` effect on `224:28229` exports as `feTurbulence` → `luminanceToAlpha` → a *discrete*
+`feComponentTransfer` (`baseFrequency="2 2"`, `numOctaves="3"`). Chromium renders that as flat
+colour: the noise varies faster than one device pixel, so it averages out.
+
+The filter is retuned to a continuous alpha-noise chain — `baseFrequency="1.5"`, `numOctaves="1"`,
+and an alpha-slope `feColorMatrix` (`0.95`) in place of the luminance/discrete pair — keeping the
+design's own `rgba(0, 0, 0, 0.25)` flood. At the cactus's centre the body then matches the reference
+almost exactly (mean 94.7 against 94.4, standard deviation 62.07 against 61.98) and the cell's pixel
+diff falls from 12.88 % of pixels over 24/255 to 0.55 %. The grain is finer-grained in Figma
+(horizontal gradient 6.31 against 7.25), the same kind of residual recorded for the auth mascot.
+This is the second and last edit made to a supplied asset.
 
 ---
 
@@ -683,7 +688,7 @@ For the homepage use a width-only unit, e.g. `--hu: min(calc(100vw / 1440), 1px)
 | Root frame | `4:2` | ✅ | — |
 | Navigation bar | `11:70` | ✅ | 2 |
 | Hero headline | `6:21` | ✅ | — |
-| Hero image | `11:125`, `45:117`–`45:135` | ✅ | 11 |
+| Hero image | `11:125`, `224:25863` | ✅ | 2 |
 | Trusted By | `13:410` | ✅ | 5 |
 | Benefits | `13:406` | ✅ | — |
 | Points | `13:405` | ✅ | 4 |
@@ -691,7 +696,7 @@ For the homepage use a width-only unit, e.g. `--hu: min(calc(100vw / 1440), 1px)
 | Design variables | `4:2` | `get_variable_defs` | — |
 | Fonts | — | — | 1 TTF + licence (§2.5) |
 
-Everything visible in the frame is accounted for: 30 static assets + 1 derived overlay + 1 font file,
+Everything visible in the frame is accounted for: 21 static assets + 1 derived overlay + 1 font file,
 0 unresolved image URLs.
 
 ---
