@@ -92,11 +92,12 @@ CSS `background` where the frame uses an image fill). **Never run SVGO on them**
 the mascot contains a grain filter that breaks when optimised.
 `public/assets/auth/` holds the auth screens' wordmark, "Welcome", logo, mascot,
 tagline, provider icons, eye and tick; the mascot's filter is retuned so Chromium
-renders it (see `DEVIATIONS.md`). `public/assets/dashboard/` holds the
-dashboard's two assets: the 250×72 sidebar wordmark, and the 1672×941 green
-texture that the frame reuses as the fill of the sidebar, the "New project"
-button and the "Security reminder" panel. `frontend/design/dashboard/README.md`
-lists them.
+renders it (see `DEVIATIONS.md`). `public/assets/dashboard/` holds one asset, the
+250×72 sidebar wordmark: the dashboard's textured panels — the sidebar and the
+"Security reminder" — are drawn from the same contour crops the homepage and auth
+panels use, and its "New project" button is a flat `var(--auth-ink)`. The
+dashboard therefore ships no bitmap at all. `frontend/design/dashboard/README.md`
+§5 lists the three slots and the file each one takes.
 
 ## The `--u` scale unit
 
