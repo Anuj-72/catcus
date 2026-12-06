@@ -37,8 +37,9 @@ with its own `--hu` unit; the login (`45:234`), create account (`82:673`) and da
 | **Borders** | On the dashboard (2× frame) Figma's 1px black strokes are drawn as `1px` CSS so browsers do not drop or double them; its input borders use `calc(0.5835 * var(--u))` and snap to a device pixel. The auth frames are 1×, so their 1px strokes are `calc(1 * var(--u))`. |
 | **Divider rule** | The auth "OR" rules are CSS borders (`1px` in `--auth-text`) rather than an exported line asset. |
 | **Half-pixel stroke snap** | Figma centres a 1px stroke on the node edge, so the exported render covers 719.5–720.5 for the form box; a CSS border sits inside the box, covering 720–721. The build keeps the **content** on the design's coordinates (the 514 column stays centred on the frame) and accepts the 0.5 CSS px shift of the stroke itself, which is a single device pixel at 2×. |
-| **Auth mascot noise** | The exported `panel-mascot.svg` filter (`feTurbulence` + `luminanceToAlpha` + a discrete `feComponentTransfer`) renders as flat dark grey in Chromium. The filter is retuned to a continuous alpha-noise chain (`baseFrequency 1`, `numOctaves 1`, alpha slope 0.95) so the paper, cactus and pot means match the reference (189.6/113.9/169.4 against 187.1/112.3/167.0); the grain is slightly softer than Figma's (std 10.4 against 19.3). This is the only edit to a supplied asset. |
-| **Auth panel texture** | The panel's Figma image fill is byte-identical to the homepage side panel's, so the build shares `homepage/hero-sides-panel-texture.png` instead of shipping a second copy. |
+| **Auth mascot noise** | The exported `panel-mascot.svg` filter (`feTurbulence` + `luminanceToAlpha` + a discrete `feComponentTransfer`) renders as flat dark grey in Chromium. The filter is retuned to a continuous alpha-noise chain (`baseFrequency 1`, `numOctaves 1`, alpha slope 0.95) so the paper, cactus and pot means match the reference (189.6/113.9/169.4 against 187.1/112.3/167.0); the grain is slightly softer than Figma's (std 10.4 against 19.3). |
+| **Footer cactus noise** | Same cause, same fix, on the footer cactus: `baseFrequency 1.5`, `numOctaves 1` and an alpha-slope `feColorMatrix` in place of the luminance/discrete pair, keeping the design's own `rgba(0, 0, 0, 0.25)` flood. As exported the cactus renders completely flat. Retuned, the body matches the reference to within 0.3/255 on the mean (94.7 against 94.4) and 0.09 on the standard deviation (62.07 against 61.98), and the cell's diff falls from 12.88 % to 0.55 % of pixels over 24/255; the grain reads a little finer than Figma's (horizontal gradient 6.31 against 7.25). These two filters are the only edits made to a supplied asset. |
+| **Auth panel texture** | The contour artwork is shared with the homepage panels, but each slot crops it differently, so the auth panel ships its own 690 × 986 export (`auth/panel-texture.svg`) instead of referencing a homepage file. |
 | **Sidebar noise** | Figma's `NOISE` effect on the dashboard sidebar is reproduced by `frontend/public/assets/grain.svg`, a generated `feTurbulence` tile (12.5% mean black coverage) tiled at 80 CSS px and clipped to the sidebar box. It is an authored asset, not a Figma export: it was tuned against the reference screenshots so the mean and grain contrast match. |
 | **DM Sans tracking** | Figma's DM Sans tracks about -5% relative to the Google variable font at `opsz` 14, which otherwise renders ~9% wider. `.u-dm` applies `letter-spacing: -0.05em`, so the tracking scales with `--u`. The auth frames are the same story: placeholders track -3%, name fields and the checkbox labels track -5% and 0 respectively. |
 | **Logout icon size** | Rendered at 22.5 CSS px (45 Figma px, per `STYLE.md`). The task brief said 30 CSS px; `STYLE.md` won. |
@@ -62,18 +63,18 @@ entry point. Measurements come from `frontend/design/homepage/README.md`.
 | The pill keeps its CSS glass approximation | The Figma node still carries `{ type: GLASS, radius: 4 }`, so the effect is still in the design even though the bar no longer floats over the hero | `SiteNav.module.css` |
 | The benefits headline's `text-underline-offset` is an explicit `15 × --hu` rather than `from-font` | Chromium draws the font's own underline at y = 117 of the 156 px line box; the design draws it at 129 | `Benefits.module.css` |
 | The points card content reserves `min-height: 277 × --hu` | The design's copy node carries a trailing blank line, and that line box is what holds the visible text 6 px above the card's centre | `Points.module.css` |
-| The gap above the footer is trimmed by 50 px | The page's 80 px section gap stacks with the 41 px of air inside the wordmark's own box, leaving 145 px of whitespace above the wordmark against the 91 / 90 / 100 px the other section boundaries show. The trimmed 95 px keeps the vertical rhythm | `SiteFooter.module.css` |
+| The two section gaps are carried as per-section `margin-top` (80 px then 13 px) instead of one page `gap` | The refreshed frame gaps its sections unevenly, so a single `gap` can no longer express it. This replaces the earlier hand-applied 50 px trim, which the new frame's own 13 px footer gap makes unnecessary | `HomePage.module.css`, `SiteFooter.module.css` |
 | The page scrollbar is hidden app-wide | Requested; the design shows no scrollbar. Wheel, trackpad, keyboard and touch scrolling still work | `globals.css` |
 | Responsive behaviour is the desktop layout scaled proportionally with a width-only `--hu = min(100vw / 1440, 1px)` | The Figma file has no mobile or tablet frame; no breakpoint was designed. The 1 px cap stops the page growing past its native size | `HomePage.module.css` |
 | "Specifications" and "How-To" are non-interactive labels; social icons are `href="#"`; point copy is lorem ipsum; trusted logos 2–5 are placeholders | No target sections or destinations exist in the design | `SiteNav.tsx`, `SiteFooter.tsx`, `Points.tsx` |
 
 | Reproduction limit | Detail |
 |---|---|
-| **Page height** | Scroll height is 2977 px against the frame's 3023 px: the footer is pulled up 50 px (see above), 4 px of the footer illustration bleeds past the frame, and the build wraps one fewer line than Figma's copy node. All expected. |
+| **Page height** | Scroll height is exactly 2970 px, matching the frame: the three sections stack at the design's own gaps (80 px, then 13 px) with a 15 px top padding and no bottom padding. |
 | **Nav label widths** | Google's Crimson Text renders the four nav labels ~2 px narrower each than Figma's cut, so the centred pill redistributes them by up to 4 px. The auth screens record the same class of difference for DM Sans. |
 | **Footer contact widths** | Google's Plus Jakarta Sans renders the two contact lines ~2 px wider than Figma's cut, which pushes the socials row's label ~7 px right. The four social icons themselves land pixel-identically. |
 | **Glass effect** | Figma's Glass effect (Light −45° at 80 %, Refraction 80, Depth 20, Dispersion 50, Frost 4, Splay 0) has no CSS equivalent for refraction, depth or dispersion. It is approximated with a `--hu`-scaled 4 px `backdrop-filter: blur()`, a −45° 80 % white sheen, a white rim and faint red/blue inner edges. Browsers without `backdrop-filter` get a 65 % tint fallback. |
-| **Hero frame stroke** | The design paints the 15 px stroke outside its 1000 × 625 node, so the mark is 1030 × 640 with an outer corner radius of 50. The build reproduces that with `box-sizing: content-box` offset by −15 px, not with a `border-box` border. |
+| **Hero scene card** | The card's 15 px black stroke and 35 px top radii are painted into `hero-scene.svg`, which is exported from inside the component instance and is therefore already clipped to the visible 1030 × 569. No `border` or `content-box` trick is involved, and the export cannot be taken from the card node itself. |
 | **Wordmark filter** | The wordmark's `feTurbulence` + `feDisplacementMap` outline renders slightly softer in Chromium than in Figma. The split base/overlay pair composites pixel-identically to the export, so the difference is the filter alone. |
 | **Nav logo bleed** | The mark is drawn at `inset: -0.12%`, i.e. 0.068 px past its 200 × 57 box on the top and bottom. Kept for exactness. |
 
@@ -82,8 +83,9 @@ entry point. Measurements come from `frontend/design/homepage/README.md`.
 Both routes reproduce their own Figma frame (`45:234`, `82:673`) at 1× and share one left
 panel component, since the panel is identical in the two frames. Points worth recording:
 
-- The left panel is not an exported image: its texture is the shared homepage asset, and the
-  logo, mascot and tagline are placed from their Figma nodes on top of it. The 548×174 tagline
+- The left panel's texture is its own 690×986 export of the shared contour artwork
+  (`auth/panel-texture.svg`), and the logo, mascot and tagline are placed from their Figma nodes
+  on top of it. The 548×174 tagline
   is three vectors — the top line, the word "that", and the "matter..." scribble at (171,101) —
   because the frame now draws the lockup that way.
 - The instruction under "Welcome" is the supplied vector, not live text: the two frames set it

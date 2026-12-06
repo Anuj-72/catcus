@@ -230,8 +230,9 @@ The button is right-aligned to the reminder's content box, so its right edge is 
 | `dashboard/sidebar-wordmark.svg` | `199:129` | 250 × 72, 39 KB | sidebar wordmark |
 
 `download_assets` also lists a second raw image (418 × 236, `17d0e2a2…`) that the frame never
-references; it is not used. 1.9 MB matches `homepage/hero-desert-scene.png` and
-`homepage/footer-panel-texture.png`, which are already shipped at exactly that size.
+references; it is not used. The 1672 × 941 texture is the same bitmap the homepage panels carried
+before they moved to vector exports; the dashboard still ships it as `sidebar-texture.png`, and its
+noise is reproduced by `assets/grain.svg` (see `DEVIATIONS.md`).
 
 The texture is only 1672 px wide while the sidebar needs 600 × 2008 device px at 2×, so the
 design upscales it; no larger export exists in the file.

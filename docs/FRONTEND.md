@@ -159,11 +159,16 @@ homepage. The header CTA links to `/login`; of the other nav items, only "Benefi
 and "Contact Us" (`#contact`) point anywhere. Measuring and composition come from
 `design/homepage/README.md` (the Figma frame is 1440 px wide at 1×).
 
-The nav pill is a floating glass pill: it stays pinned to the top of the viewport while the page
-scrolls beneath it, while the logo and CTA scroll with the header. Its Figma Glass effect is
-approximated in `SiteNav.module.css` (see `DEVIATIONS.md`).
+The nav pill keeps a CSS approximation of Figma's Glass effect (see `DEVIATIONS.md`). The bar sits
+in normal flow and scrolls with the page; nothing on the homepage is `position: fixed`.
 
-The page is a ~3,100 px scrolling document, so it uses a width-only scale unit instead of the
+Every large illustration on the page is now a vector export: the hero is two of them (the contour
+panel, and the desert scene card, which carries its own 15 px stroke and 35 px radius and is
+exported pre-clipped to 1030×569), and the footer's panel texture and cactus are two more. The
+trusted-by DiracAI logo is the only remaining bitmap, because Figma still embeds two rasters in it
+rather than drawing it as paths.
+
+The page is a 2970 px scrolling document, so it uses a width-only scale unit instead of the
 auth `--u`:
 
 ```css
@@ -195,8 +200,8 @@ recorded in `DEVIATIONS.md`.
   `AuthPanel`, and the 690×986 form box at (720,19) with its green 1px border and
   20px right-hand radii. The Create Account box also carries the frame's 2px 8%
   grey halo (keyed off the signup form with `:has`); the login box does not.
-- `components/auth/AuthPanel.tsx` — the 690×986 panel at (24,19): the shared
-  homepage texture (`hero-sides-panel-texture.png`, byte-identical in Figma), the
+- `components/auth/AuthPanel.tsx` — the 690×986 panel at (24,19): the contour
+  texture at this slot's own crop (`auth/panel-texture.svg`), the
   300×86 logo linking to `/`, the 400×400 mascot, and the 548×174 tagline lockup
   assembled from three exported vectors. The panel pads 64/72 and centres its
   548 wide column vertically, so the logo's box sits at (64,93) and the mascot at
