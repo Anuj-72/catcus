@@ -11,7 +11,7 @@ same size as its Figma export.
 |---|---|---|---|
 | Create Account | `/signup` | 2880×2048 | 5.58% differing pixels |
 | Login | `/login` | 2880×2048 | 5.80% differing pixels |
-| Dashboard | `/dashboard` | 2880×2048 | **1.38%** differing pixels |
+| Dashboard | `/dashboard` | 2880×2048 | **1.35%** differing pixels |
 
 ### The auth screens
 
@@ -28,32 +28,53 @@ reference's mean but not its grain phase or contrast (std 10.4 against 19.3). Se
 
 ### The dashboard
 
-The dashboard's 1.38% is almost entirely glyph anti-aliasing. The diff image
+The dashboard's 1.35% is almost entirely glyph anti-aliasing. The diff image
 (`visual-checks/diff/dashboard.png`) shows no structural difference: every
 border, fill, badge, tab and panel edge composites to white, including the
-texture regions. Per region, at 2×:
+texture regions. These are the frame's own boxes, each region's share of the
+differing pixels from the same `pixelmatch` call as the figure above
+(`threshold: 0.1`, `includeAA: false`):
 
 | Region | Differing | Note |
 |---|---|---|
-| Sidebar | 1.50% | texture and nav |
-| — wordmark | 5.26% | a supplied vector; anti-aliasing at its spiky outline |
-| — nav rows | 2.87% | cream on dark green: the highest-contrast text on the page |
-| — identity block | 12.64% | the densest text in a 250×50 box, at 300 weight |
-| Account bar | 3.18% | |
-| — its 1px bottom rule | 33.27% | 4448 device px, i.e. 0.15% of the frame: the rule sits one device pixel off the frame's centred stroke (the project-wide half-pixel convention) |
-| Welcome header | 6.57% | the 50px ExtraLight headline |
-| New project button | 11.20% | centred label, so a 2.5px advance difference re-centres every glyph |
-| Metrics | 3.03% | |
-| Projects column | 3.07% | |
-| — the table | 3.33% | |
-| Activity column | 4.93% | |
-| — the list | 4.57% | |
-| Security reminder | 5.55% | cream on green, plus the title's 10.5px advance residual |
-| Review access button | 12.17% | centred label again |
+| Sidebar | 0.79% | nav and texture |
+| — wordmark | 0.10% | a supplied vector |
+| — nav rows | 1.60% | cream on dark green: the highest-contrast text on the page |
+| — identity block | 9.13% | the densest text in a 250×50 box, at 300 weight |
+| — its texture margin (x 10–32) | 0.00% | pure texture, no content on it |
+| Account bar | 1.68% | |
+| — its 1px bottom rule | 50.00% | 4448 device px, i.e. 0.15% of the frame: the rule sits one device pixel off the frame's centred stroke (the project-wide half-pixel convention) |
+| Welcome header | 3.01% | the 50px ExtraLight headline |
+| — New project button | 7.76% | centred label, so a 2.5px advance difference re-centres every glyph |
+| Metrics | 1.26% | |
+| Projects column | 1.30% | |
+| — the table | 1.49% | |
+| Activity column | 2.15% | |
+| — the list | 2.01% | |
+| Security reminder | 3.52% | cream on green, plus the title's 10.5px advance residual |
+| — its texture, left half | 6.51% | text over texture |
+| — Review access button | 4.72% | centred label again |
 
 Two differences are more than anti-aliasing, both documented in
 `DEVIATIONS.md`: the account bar's rule sits half a pixel off, and two long
 strings end up to 10px short of Figma's advance width. Neither moves any element.
+
+The panels moved from the frame's 1672 × 941 bitmap to the shared contour
+artwork's vector crops, and the New project button from that texture to a flat
+green. Every textured region either improved or held, and nothing else moved by
+a pixel:
+
+| Region | Before | After |
+|---|---|---|
+| Whole frame | 1.38% | **1.35%** |
+| Sidebar | 0.74% | 0.79% |
+| Security reminder | 4.02% | 3.52% |
+| — its texture, left half | 7.57% | 6.51% |
+| New project button | 8.71% | 7.76% |
+
+The panels' mean tone does move — the redrawn artwork is ~2/255 greener and 1.6
+lower in red than the bitmap the frame paints — which the 0.1 YIQ threshold does
+not count. It moves the region means without moving the differing-pixel shares.
 
 The two auth references were re-exported from the refreshed `45:234` / `82:673`
 on 2026-12-06. Comparing the new export against the one it replaced puts them

@@ -59,8 +59,9 @@ exactly the box's inner height.
 | Main navigation | `199:130` | 250 × 272 | (35, 160) |
 | Workspace details | `215:275` | 250 × 504 | (35, 482) |
 
-Background: `sidebar-texture.png` at `center / cover no-repeat`. The same image is the fill of
-the New project button and the Security reminder, each cropping it differently — see §5.
+Background: the auth panel's vector crop of the shared contour drawing, at `center / cover
+no-repeat` — the only portrait crop, so `cover` scales it 1.8 % past 1:1. The frame instead paints
+one 1672 × 941 bitmap here and in two other slots, with `FILL`; see §5.
 
 ### 2.1 Navigation — five 250 × 48 rows, 8 apart
 
@@ -145,7 +146,7 @@ and the 46px button to 29.
 |---|---|---|---|---|
 | Headline | `196:154` | 482 × 67 | (357, 108.5) | DM Sans **ExtraLight** 50px/67px, tracking −2.5px, `#294936` |
 | Subline | `196:155` | 438 × 22 | (357, 179.5) | DM Sans Regular 16px/22px, `#657068` |
-| New project | `199:160` | 140 × 46 | (1249, 132) | radius 4, texture fill, `padding:12px 24px`; DM Sans **Medium** 16px/22px `#FFF4E0` |
+| New project | `199:160` | 140 × 46 | (1249, 132) | radius 4, `padding:12px 24px`; DM Sans **Medium** 16px/22px `#FFF4E0`. The frame fills it with the sidebar texture; the build uses the homepage Action button's flat `#294936` (`DEVIATIONS.md`) |
 
 The two lines are 4 apart; the headline's own line box already carries the frame's 5.5px offset.
 
@@ -211,7 +212,8 @@ Content: (Access key created, API service, 2 hours ago) / (Project connected, Cu
 
 ### 4.4 Security reminder `199:156` — 1032 × 115
 
-Radius 8, `padding:0 28px`, flex, `space-between`, `align-items:center`, on the sidebar texture.
+Radius 8, `padding:0 28px`, flex, `space-between`, `align-items:center`, on the shared contour
+drawing — the hero panel's vector crop at its intrinsic size, so the box is a 1:1 window into it.
 The 67px text block centres in 115, which is the frame's own 24px inset with no vertical padding.
 
 | Layer | Node | Box | Type |
@@ -224,18 +226,31 @@ The button is right-aligned to the reminder's content box, so its right edge is 
 
 ## 5. Assets
 
+**The dashboard ships one asset of its own.**
+
 | Asset | Figma | Size | Where |
 |---|---|---|---|
-| `dashboard/sidebar-texture.png` | image hash `ddaae3b5…` | 1672 × 941 PNG, 1.9 MB | **three** cover backgrounds: the sidebar, the New project button and the Security reminder |
 | `dashboard/sidebar-wordmark.svg` | `199:129` | 250 × 72, 39 KB | sidebar wordmark |
 
-`download_assets` also lists a second raw image (418 × 236, `17d0e2a2…`) that the frame never
-references; it is not used. The 1672 × 941 texture is the same bitmap the homepage panels carried
-before they moved to vector exports; the dashboard still ships it as `sidebar-texture.png`, and its
-noise is reproduced by `assets/grain.svg` (see `DEVIATIONS.md`).
+The sidebar used to carry `sidebar-texture.png`, a 1672 × 941 bitmap (1.9 MB) the frame paints into
+three slots with `FILL` — the sidebar, the New project button and the Security reminder — so each
+slot cropped it at its own scale: 1.07×, 0.62× and 0.08×. It is gone. The two remaining textured
+panels take the shared contour drawing's existing vector crops instead:
 
-The texture is only 1672 px wide while the sidebar needs 600 × 2008 device px at 2×, so the
-design upscales it; no larger export exists in the file.
+| Slot | Now drawn with | Scale |
+|---|---|---|
+| Sidebar `199:128` | `auth/panel-texture.svg` 690 × 986 | `cover`, i.e. 1.8 % past 1:1 |
+| Security reminder `199:156` | `homepage/hero-panel-texture.svg` 1375 × 500 | intrinsic size, so a 1:1 1032 × 115 window |
+| New project `199:160` | flat `var(--auth-ink)` | — |
+
+Those are the same files the auth and homepage panels use, so nothing new was exported and the
+dashboard no longer holds a bitmap at all. Both panels are drawn at the scale the rest of the site
+draws the artwork at rather than at the frame's per-slot crops, and the button is flat rather than
+textured; `DEVIATIONS.md` records both. The upscaling the frame's 1672 px source forced on the
+600 × 2008 device-pixel sidebar is gone with it.
+
+`download_assets` also lists a second raw image (418 × 236, `17d0e2a2…`) that the frame never
+references; it is not used.
 
 ## 6. Type
 

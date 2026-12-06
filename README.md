@@ -45,5 +45,6 @@ known gaps are listed in [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md). The
 Google / GitHub buttons
 are no-ops. Do not optimise the SVGs in `frontend/design-assets/` or
 `frontend/public/assets/` — their grain and blur filters break.
-`frontend/public/assets/grain.svg` is generated, not exported: its alpha curve is
-tuned to Figma's NOISE effect, so changing the filter values changes the diff.
+The only hand-edited assets are two Figma exports whose grain filters are retuned
+so Chromium renders them at all; `DEVIATIONS.md` names them and records the
+values.
