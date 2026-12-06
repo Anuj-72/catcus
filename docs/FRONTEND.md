@@ -185,13 +185,14 @@ Three fonts are added in `layout.tsx`: Crimson Text (display and serif body), Pl
 `src/app/fonts/` with `next/font/local` and used for "Our Socials:". Point body copy reuses DM
 Sans at `opsz 14`.
 
-Hero motion is scroll-linked rather than on-load: the desert scene card rises 70 px out of the
-stationary green base, over one hero-image height (639 px) of scrolling. Those are the design's own
-two states (`223:20641` and `223:20643`, which differ only in the card's y), and tying the rise to
-the scroll is what leaves the frame's own state on screen at the top of the page. It is a CSS
-`animation-timeline: scroll(root block)` guarded by `@supports`, so a browser without scroll-driven
-animations shows the frame's state instead of parking the card 70 px off. The card's export is the
-uncropped 1030×639, and the hero block's `overflow: clip` is what hides its bottom strip at rest.
+The hero follows the prototype: when the page opens, the desert scene card rises 70 px out of the
+stationary green base over 1 s, and the card then fills the hero block. Those are the design's own
+two states (`223:20641` and `223:20643`, which differ only in the card's y) and the prototype's own
+reaction on the instance in `4:2` — `AFTER_TIMEOUT` at ~0 ms, `CHANGE_TO` the second variant, smart
+animate, 1 s, ease in and out back. So the frame is a snapshot of the state *before* the animation
+runs, not the page's resting state. The card's export is the uncropped 1030×639, taken from the
+variant that holds it at the block's top; the block's `overflow: clip` hides its bottom strip before
+the animation and clips the easing's overshoot at the top.
 
 Both that and the footer wordmark's `t` — which bobs ±5 px on a 3 s loop, a project addition — are
 disabled under `prefers-reduced-motion: reduce`. The wordmark ships as two files, the base and
