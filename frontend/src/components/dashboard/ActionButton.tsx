@@ -3,10 +3,10 @@ import styles from "./ActionButton.module.css";
 type ActionButtonProps = {
   children: React.ReactNode;
   /**
-   * `texture` is the frame's filled button ("New project"), drawn on the
-   * sidebar texture; `cream` is the lighter one ("Review access").
+   * `green` is the frame's filled button ("New project"), on the homepage's
+   * Action-button green; `cream` is the lighter one ("Review access").
    */
-  variant?: "texture" | "cream";
+  variant?: "green" | "cream";
 };
 
 /**
@@ -16,7 +16,7 @@ type ActionButtonProps = {
  */
 export function ActionButton({
   children,
-  variant = "texture",
+  variant = "green",
 }: ActionButtonProps) {
   return (
     <button

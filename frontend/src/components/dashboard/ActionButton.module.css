@@ -1,8 +1,8 @@
 /*
  * The frame's two filled buttons, both 46 tall with a DM Sans Medium 16px
- * label: `199:160` "New project" (140x46) sits on the sidebar texture, and
- * `196:237` "Review access" is a cream 3px-radius box. Only their fill, radius
- * and side padding differ, so the shared geometry lives here.
+ * label: `199:160` "New project" (140x46) and `196:237` "Review access", a cream
+ * 3px-radius box. Only their fill, radius and side padding differ, so the
+ * shared geometry lives here.
  */
 .button {
   display: inline-flex;
@@ -23,11 +23,16 @@
   cursor: pointer;
 }
 
-.texture {
+/*
+ * The frame fills this one with the sidebar texture. It is a flat brand green
+ * instead, the homepage's "Action" button fill — on a 140x46 box the texture was
+ * only ever a 17 %-wide crop of it, at a grain four times finer than the panel
+ * it sits on. See `DEVIATIONS.md`.
+ */
+.green {
   padding: 0 calc(24 * var(--u));
   border-radius: calc(4 * var(--u));
-  background: url("/assets/dashboard/sidebar-texture.png") center / cover
-    no-repeat;
+  background: var(--auth-ink);
 }
 
 .cream {
