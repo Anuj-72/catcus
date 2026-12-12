@@ -17,6 +17,9 @@ dependencies = [
 [tool.setuptools.packages.find]
 include = ["config*", "accounts*", "scripts*"]
 
+[tool.vercel]
+entrypoint = "config.wsgi:application"
+
 # Vercel runs this after installing dependencies and before the deployment
 # serves traffic, so the schema is migrated by the build that needs it.
 [tool.vercel.scripts]
