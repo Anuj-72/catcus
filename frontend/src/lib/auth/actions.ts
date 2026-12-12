@@ -4,22 +4,20 @@ import { redirect } from "next/navigation";
 import {
   BackendError,
   authenticateUser,
-  logout as revokeToken,
-  refreshSession as renewSession,
+  logout as endSession,
   registerUser,
 } from "./backend";
 import {
   createSession,
   destroySession,
-  readRefreshToken,
+  readCsrfToken,
   readSessionToken,
-  verifySessionToken,
 } from "./session";
 import { validateSignup } from "./validation";
 
 /**
  * Server Actions are the browser-facing auth API (BFF). They call the private
- * FastAPI service, then store the backend-issued token in the HttpOnly cookie.
+ * Django service and store its session and CSRF values in HttpOnly cookies.
  */
 
 export type AuthState = {
@@ -41,7 +39,7 @@ function signupError(error: unknown): string {
   if (error.kind === "email_taken") {
     return "An account with this email already exists.";
   }
-  if (error.status === 422) return SIGNUP_REJECTED;
+  if (error.status === 400) return SIGNUP_REJECTED;
   return SIGNUP_FAILED;
 }
 
@@ -49,7 +47,7 @@ function loginError(error: unknown): string {
   if (!(error instanceof BackendError)) return LOGIN_FAILED;
   if (error.kind === "unreachable") return UNREACHABLE;
   // The backend returns 401 for both unknown email and wrong password.
-  if (error.kind === "invalid_credentials" || error.status === 422) {
+  if (error.kind === "invalid_credentials" || error.status === 400) {
     return BAD_CREDENTIALS;
   }
   return LOGIN_FAILED;
@@ -68,17 +66,17 @@ export async function loginAction(
   }
 
   try {
-    const {
-      token,
-      expiresIn,
-      refreshToken,
-      refreshExpiresIn,
-    } = await authenticateUser({
+    const { session } = await authenticateUser({
       email,
       password,
       remember,
     });
-    await createSession(token, expiresIn, refreshToken, refreshExpiresIn);
+    await createSession(
+      session.sessionId,
+      session.sessionMaxAge,
+      session.csrfToken,
+      session.csrfMaxAge,
+    );
   } catch (error) {
     return { error: loginError(error), email };
   }
@@ -109,17 +107,17 @@ export async function signupAction(
   if (validationError) return { error: validationError, ...values };
 
   try {
-    const {
-      token,
-      expiresIn,
-      refreshToken,
-      refreshExpiresIn,
-    } = await registerUser({
+    const { session } = await registerUser({
       full_name: `${firstName} ${lastName}`,
       email,
       password,
     });
-    await createSession(token, expiresIn, refreshToken, refreshExpiresIn);
+    await createSession(
+      session.sessionId,
+      session.sessionMaxAge,
+      session.csrfToken,
+      session.csrfMaxAge,
+    );
   } catch (error) {
     return { error: signupError(error), ...values };
   }
@@ -129,19 +127,14 @@ export async function signupAction(
 }
 
 export async function logoutAction(): Promise<void> {
-  const token = await readSessionToken();
-  const refreshToken = await readRefreshToken();
-  if (token || refreshToken) {
+  const sessionId = await readSessionToken();
+  const csrfToken = await readCsrfToken();
+  if (sessionId && csrfToken) {
     try {
-      if (refreshToken && (!token || !(await verifySessionToken(token)))) {
-        const refreshed = await renewSession(refreshToken, token ?? undefined);
-        await revokeToken(refreshed.token, refreshed.refreshToken);
-      } else {
-        await revokeToken(token ?? undefined, refreshToken ?? undefined);
-      }
+      await endSession(sessionId, csrfToken);
     } catch (error) {
-      // Never block sign-out on revocation; the cookie is cleared regardless.
-      console.error("auth: token revocation failed", error);
+      // Never block sign-out on backend failure; the cookies are cleared regardless.
+      console.error("auth: session invalidation failed", error);
     }
   }
 

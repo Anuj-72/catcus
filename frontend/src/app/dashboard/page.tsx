@@ -9,7 +9,7 @@ import { Sidebar } from "@/components/dashboard/Sidebar";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { WelcomeHeader } from "@/components/dashboard/WelcomeHeader";
 import { BackendError, getCurrentUser } from "@/lib/auth/backend";
-import { readSessionToken, verifySessionToken } from "@/lib/auth/session";
+import { readSessionToken } from "@/lib/auth/session";
 import {
   ACTIVITY_HEADING,
   METRICS,
@@ -21,15 +21,15 @@ import styles from "./Dashboard.module.css";
 export const metadata: Metadata = { title: "Dashboard" };
 
 export default async function DashboardPage() {
-  const token = await readSessionToken();
-  if (!token) redirect("/login");
+  const sessionId = await readSessionToken();
+  if (!sessionId) redirect("/login");
 
   let name: string;
   let email: string;
 
   try {
-    // The backend is the authority: a revoked or deleted-user token fails here.
-    const user = await getCurrentUser(token);
+    // Django is the authority: an ended session or deleted user fails here.
+    const user = await getCurrentUser(sessionId);
     name = user.full_name;
     email = user.email;
   } catch (error) {
@@ -38,14 +38,16 @@ export default async function DashboardPage() {
       redirect("/api/auth/clear-session");
     }
 
-    // Backend outage: keep the locally verified session rather than signing
-    // everyone out. Revocation cannot be checked until the API is back.
-    const session = await verifySessionToken(token);
-    if (!session) redirect("/api/auth/clear-session");
-
-    console.error("auth: /auth/me unavailable; using verified session", error);
-    name = session.name;
-    email = session.email;
+    console.error("auth: /api/auth/me unavailable", error);
+    return (
+      <main className={styles.stage}>
+        <div className={styles.frame}>
+          <p style={{ padding: 40 }}>
+            Could not load your account. Please try again.
+          </p>
+        </div>
+      </main>
+    );
   }
 
   return (
