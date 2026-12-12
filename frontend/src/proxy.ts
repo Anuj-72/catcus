@@ -1,11 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import {
-  REFRESH_COOKIE,
-  SESSION_COOKIE,
-  verifySessionToken,
-} from "@/lib/auth/jwt";
-
-const ACCESS_REFRESH_WINDOW_SECONDS = 60;
+import { SESSION_COOKIE } from "@/lib/auth/session";
 
 function loginRedirect(request: NextRequest): NextResponse {
   const url = request.nextUrl.clone();
@@ -14,44 +8,22 @@ function loginRedirect(request: NextRequest): NextResponse {
   return NextResponse.redirect(url);
 }
 
-function refreshRedirect(request: NextRequest): NextResponse {
-  const url = request.nextUrl.clone();
-  url.pathname = "/api/auth/refresh";
-  url.search = "";
-  url.searchParams.set(
-    "returnTo",
-    request.nextUrl.pathname + request.nextUrl.search,
-  );
-  return NextResponse.redirect(url);
-}
-
 /**
- * Route protection (Next 16 `proxy.ts`). The backend-issued session JWT is
- * verified here as well as in the pages, so a tampered cookie never reaches a
- * protected render. Token rotation is delegated to a Route Handler.
+ * Route protection (Next 16 `proxy.ts`). The session is opaque and Django is
+ * the authority, so this only checks that a session cookie exists. Every
+ * protected render resolves identity through the backend.
  */
-export async function proxy(request: NextRequest) {
-  const token = request.cookies.get(SESSION_COOKIE)?.value;
-  const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value;
-  const session = token ? await verifySessionToken(token) : null;
+export function proxy(request: NextRequest) {
+  const hasSession = Boolean(request.cookies.get(SESSION_COOKIE)?.value);
   const { pathname } = request.nextUrl;
 
   const isAuthRoute = pathname === "/login" || pathname === "/signup";
-  const needsRefresh =
-    !!refreshToken &&
-    (!session ||
-      session.expiresAt <=
-        Math.floor(Date.now() / 1000) + ACCESS_REFRESH_WINDOW_SECONDS);
 
-  if (needsRefresh) {
-    return refreshRedirect(request);
-  }
-
-  if (!session && pathname.startsWith("/dashboard")) {
+  if (!hasSession && pathname.startsWith("/dashboard")) {
     return loginRedirect(request);
   }
 
-  if (session && isAuthRoute) {
+  if (hasSession && isAuthRoute) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     url.search = "";

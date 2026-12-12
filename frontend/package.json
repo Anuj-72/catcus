@@ -11,16 +11,16 @@
     "db:up": "docker compose -f ../docker-compose.yml up -d --wait",
     "db:down": "docker compose -f ../docker-compose.yml down",
     "db:reset": "docker compose -f ../docker-compose.yml down -v && docker compose -f ../docker-compose.yml up -d --wait",
-    "backend:setup": "cd ../backend && python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'",
-    "backend:migrate": "cd ../backend && .venv/bin/alembic upgrade head && .venv/bin/python -m scripts.seed",
-    "backend:dev": "cd ../backend && .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload",
+    "backend:setup": "cd ../backend && python3 -m venv .venv && .venv/bin/pip install -e .",
+    "backend:migrate": "cd ../backend && .venv/bin/python manage.py migrate && .venv/bin/python manage.py seed_demo",
+    "backend:dev": "cd ../backend && .venv/bin/python manage.py runserver 127.0.0.1:8000",
+    "backend:test": "cd ../backend && .venv/bin/python manage.py test --noinput",
     "check:geometry": "node scripts/geometry-check.mjs",
     "check:functional": "node scripts/functional-check.mjs",
     "check:visual": "node scripts/visual-check.mjs",
     "check:responsive": "node scripts/responsive-check.mjs"
   },
   "dependencies": {
-    "jose": "^6.2.17",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"

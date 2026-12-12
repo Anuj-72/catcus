@@ -1,12 +1,13 @@
 /**
- * Server-only client for the FastAPI auth API. The browser never calls the
- * backend directly: Server Actions are the only callers, so no CORS setup or
- * public backend URL is needed.
+ * Server-only client for the Django/DRF auth API. The browser never calls the
+ * backend: Server Components and Server Actions are the only callers, so no
+ * CORS setup or public backend URL is needed.
  */
 
 const DEFAULT_BACKEND_URL = "http://127.0.0.1:8000";
 /** Generous on purpose: the deployed API and database can both cold-start. */
 const REQUEST_TIMEOUT_MS = 15_000;
+const DEFAULT_SESSION_MAX_AGE = 604_800;
 
 export type BackendUser = {
   id: string;
@@ -15,12 +16,11 @@ export type BackendUser = {
   created_at: string;
 };
 
-export type AuthResult = {
-  token: string;
-  expiresIn: number;
-  refreshToken: string;
-  refreshExpiresIn: number;
-  user: BackendUser;
+export type SessionCredentials = {
+  sessionId: string;
+  sessionMaxAge: number;
+  csrfToken: string;
+  csrfMaxAge: number;
 };
 
 export type BackendErrorKind =
@@ -52,7 +52,10 @@ function backendUrl(path: string): string {
 type RequestOptions = {
   method?: "GET" | "POST";
   body?: unknown;
-  token?: string;
+  /** Django cookie header, built from the BFF's stored values. */
+  cookie?: string;
+  /** Echoed as X-CSRFToken on unsafe requests. */
+  csrf?: string;
   /** Backend error kind for a 401; login and protected calls differ. */
   unauthorized?: BackendErrorKind;
 };
@@ -60,13 +63,16 @@ type RequestOptions = {
 async function request(
   path: string,
   options: RequestOptions = {},
-): Promise<unknown> {
+): Promise<Response> {
   const headers: Record<string, string> = { accept: "application/json" };
   if (options.body !== undefined) {
     headers["content-type"] = "application/json";
   }
-  if (options.token) {
-    headers.authorization = `Bearer ${options.token}`;
+  if (options.cookie) {
+    headers.cookie = options.cookie;
+  }
+  if (options.csrf) {
+    headers["x-csrftoken"] = options.csrf;
   }
 
   let response: Response;
@@ -89,8 +95,11 @@ async function request(
     throw new BackendError(options.unauthorized ?? "rejected", 401);
   }
   if (!response.ok) throw new BackendError("rejected", response.status);
-  if (response.status === 204) return undefined;
 
+  return response;
+}
+
+async function readJson(response: Response): Promise<unknown> {
   try {
     return await response.json();
   } catch {
@@ -119,86 +128,125 @@ function parseUser(value: unknown): BackendUser {
   };
 }
 
-function parseAuthResponse(value: unknown): AuthResult {
-  if (value === null || typeof value !== "object") {
+type StoredCookie = { value: string; maxAge?: number };
+
+function parseSetCookies(response: Response): Map<string, StoredCookie> {
+  const headers =
+    (
+      response.headers as Headers & { getSetCookie?: () => string[] }
+    ).getSetCookie?.() ?? [];
+
+  const cookies = new Map<string, StoredCookie>();
+  for (const header of headers) {
+    const [pair, ...attributes] = header.split(";");
+    const separator = pair.indexOf("=");
+    if (separator < 0) continue;
+
+    const name = pair.slice(0, separator).trim();
+    const value = pair.slice(separator + 1).trim();
+    let maxAge: number | undefined;
+
+    for (const attribute of attributes) {
+      const [key, raw] = attribute.split("=");
+      if (key.trim().toLowerCase() !== "max-age" || !raw) continue;
+      const parsed = Number(raw.trim());
+      if (Number.isFinite(parsed)) maxAge = parsed;
+    }
+
+    cookies.set(name, { value, maxAge });
+  }
+  return cookies;
+}
+
+function sessionCredentials(response: Response): SessionCredentials {
+  const cookies = parseSetCookies(response);
+  const session = cookies.get("sessionid");
+  const csrf = cookies.get("csrftoken");
+  if (!session?.value || !csrf?.value) {
     throw new BackendError("invalid_response");
   }
-  const record = value as Record<string, unknown>;
-  if (
-    typeof record.access_token !== "string" ||
-    !record.access_token ||
-    record.token_type !== "bearer" ||
-    typeof record.expires_in !== "number" ||
-    !Number.isFinite(record.expires_in) ||
-    record.expires_in <= 0 ||
-    typeof record.refresh_token !== "string" ||
-    !record.refresh_token ||
-    typeof record.refresh_expires_in !== "number" ||
-    !Number.isFinite(record.refresh_expires_in) ||
-    record.refresh_expires_in <= 0
-  ) {
-    throw new BackendError("invalid_response");
-  }
+
+  const maxAge =
+    session.maxAge !== undefined && session.maxAge > 0
+      ? session.maxAge
+      : DEFAULT_SESSION_MAX_AGE;
+
   return {
-    token: record.access_token,
-    expiresIn: record.expires_in,
-    refreshToken: record.refresh_token,
-    refreshExpiresIn: record.refresh_expires_in,
-    user: parseUser(record.user),
+    sessionId: session.value,
+    sessionMaxAge: maxAge,
+    csrfToken: csrf.value,
+    csrfMaxAge: maxAge,
   };
+}
+
+async function fetchCsrfToken(): Promise<string> {
+  const response = await request("/api/auth/csrf");
+  const body = await readJson(response);
+  if (body === null || typeof body !== "object") {
+    throw new BackendError("invalid_response");
+  }
+  const token = (body as Record<string, unknown>).csrf_token;
+  if (typeof token !== "string" || !token) {
+    throw new BackendError("invalid_response");
+  }
+  return token;
 }
 
 export async function registerUser(input: {
   full_name: string;
   email: string;
   password: string;
-}): Promise<AuthResult> {
-  return parseAuthResponse(
-    await request("/auth/register", { method: "POST", body: input }),
-  );
+}): Promise<{ user: BackendUser; session: SessionCredentials }> {
+  const csrf = await fetchCsrfToken();
+  const response = await request("/api/auth/register", {
+    method: "POST",
+    body: input,
+    cookie: `csrftoken=${csrf}`,
+    csrf,
+  });
+  return {
+    user: parseUser(await readJson(response)),
+    session: sessionCredentials(response),
+  };
 }
 
 export async function authenticateUser(input: {
   email: string;
   password: string;
   remember: boolean;
-}): Promise<AuthResult> {
-  return parseAuthResponse(
-    await request("/auth/login", {
-      method: "POST",
-      body: input,
-      unauthorized: "invalid_credentials",
-    }),
-  );
+}): Promise<{ user: BackendUser; session: SessionCredentials }> {
+  const csrf = await fetchCsrfToken();
+  const response = await request("/api/auth/login", {
+    method: "POST",
+    body: input,
+    cookie: `csrftoken=${csrf}`,
+    csrf,
+    unauthorized: "invalid_credentials",
+  });
+  return {
+    user: parseUser(await readJson(response)),
+    session: sessionCredentials(response),
+  };
 }
 
-export async function getCurrentUser(token: string): Promise<BackendUser> {
-  return parseUser(
-    await request("/auth/me", { token, unauthorized: "invalid_token" }),
-  );
-}
-
-export async function refreshSession(
-  refreshToken: string,
-  accessToken?: string,
-): Promise<AuthResult> {
-  return parseAuthResponse(
-    await request("/auth/refresh", {
-      method: "POST",
-      body: { refresh_token: refreshToken, access_token: accessToken },
-      unauthorized: "invalid_token",
-    }),
-  );
+export async function getCurrentUser(
+  sessionId: string,
+): Promise<BackendUser> {
+  const response = await request("/api/auth/me", {
+    cookie: `sessionid=${sessionId}`,
+    unauthorized: "invalid_token",
+  });
+  return parseUser(await readJson(response));
 }
 
 export async function logout(
-  token?: string,
-  refreshToken?: string,
+  sessionId: string,
+  csrfToken: string,
 ): Promise<void> {
-  await request("/auth/logout", {
+  await request("/api/auth/logout", {
     method: "POST",
-    body: refreshToken ? { refresh_token: refreshToken } : {},
-    token,
+    cookie: `sessionid=${sessionId}; csrftoken=${csrfToken}`,
+    csrf: csrfToken,
     unauthorized: "invalid_token",
   });
 }
