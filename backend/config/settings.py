@@ -36,9 +36,18 @@ def _env_int(name: str, default: int) -> int:
     return int(raw) if raw else default
 
 
+IS_VERCEL_PREVIEW = (
+    os.environ.get("VERCEL_ENV", "").strip().lower() == "preview"
+)
+
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
-    raise ImproperlyConfigured("Set DJANGO_SECRET_KEY in the environment.")
+    if IS_VERCEL_PREVIEW:
+        # shortcut: preview builds have no credentials; add Preview-scoped env
+        # vars when preview authentication needs to work
+        SECRET_KEY = "preview-only-insecure-secret-key"
+    else:
+        raise ImproperlyConfigured("Set DJANGO_SECRET_KEY in the environment.")
 
 DEBUG = _env_bool("DJANGO_DEBUG", True)
 ALLOWED_HOSTS = [
@@ -46,6 +55,9 @@ ALLOWED_HOSTS = [
     for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
     if host.strip()
 ]
+if vercel_url := os.environ.get("VERCEL_URL"):
+    if vercel_url not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(vercel_url)
 
 
 def _database_config(url: str) -> dict:
@@ -64,10 +76,19 @@ def _database_config(url: str) -> dict:
 
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
-if not DATABASE_URL:
+if DATABASE_URL:
+    DATABASES = {"default": _database_config(DATABASE_URL)}
+elif IS_VERCEL_PREVIEW:
+    # shortcut: preview builds render the UI without a database; preview
+    # authentication stays unavailable until Preview-scoped vars are added
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": ":memory:",
+        }
+    }
+else:
     raise ImproperlyConfigured("Set DATABASE_URL in the environment.")
-
-DATABASES = {"default": _database_config(DATABASE_URL)}
 
 INSTALLED_APPS = [
     "django.contrib.admin",
