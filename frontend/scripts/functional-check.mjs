@@ -1,6 +1,6 @@
 /**
- * Functional checklist for the backend-backed auth flow.
- * Requires PostgreSQL and FastAPI: start everything with `npm run up`.
+ * Functional checklist for the Django session-backed auth flow.
+ * Requires PostgreSQL and the Django API: start everything with `npm run up`.
  * Usage: node scripts/functional-check.mjs
  */
 import { chromium } from "@playwright/test";
@@ -12,10 +12,15 @@ const results = [];
 const record = (name, ok, detail = "") =>
   results.push({ check: name, result: ok ? "PASS" : "FAIL", detail });
 
+const daysUntil = (cookie) =>
+  (cookie.expires * 1000 - Date.now()) / 86_400_000;
+
 const browser = await chromium.launch();
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 const page = await context.newPage();
 const settle = () => page.waitForLoadState("networkidle");
+const cookie = async (name) =>
+  (await context.cookies()).find((c) => c.name === name);
 
 const signOut = async () => {
   await context.clearCookies();
@@ -42,52 +47,36 @@ record("dashboard shows the new user's name", dashText.includes("Rosa Vega"));
 record("dashboard shows the new user's email", dashText.includes(newEmail));
 record("avatar initials are derived (RV)", badges > 0);
 
-let signupCookie = (await context.cookies()).find((c) => c.name === "catcus_session");
-let signupToken = signupCookie?.value ?? "";
-const signupRefreshCookie = (await context.cookies()).find((c) => c.name === "catcus_refresh");
+const signupSession = await cookie("sessionid");
+const signupCsrf = await cookie("csrftoken");
 record(
-  "session cookie contains a backend JWT",
-  signupToken.split(".").length === 3,
+  "signup stores an opaque Django session cookie",
+  Boolean(signupSession?.value) && signupSession.value.length > 20 && !signupSession.value.includes("."),
 );
+record("session cookie is HttpOnly", signupSession?.httpOnly === true);
+record("CSRF cookie is HttpOnly", signupCsrf?.httpOnly === true);
 record(
-  "refresh token is stored in its own HttpOnly cookie",
-  !!signupRefreshCookie?.value && signupRefreshCookie.httpOnly,
-);
-record(
-  "auth tokens are absent from sessionStorage",
+  "auth values are absent from sessionStorage",
   await page.evaluate(() => sessionStorage.length === 0),
 );
+record(
+  "signup session lasts ~7 days by default",
+  daysUntil(signupSession) > 6.95 && daysUntil(signupSession) < 7.05,
+  `${daysUntil(signupSession).toFixed(1)} days`,
+);
 
-/* Force an invalid access cookie to verify the proxy can rotate the refresh
-   token and retry the protected navigation. */
-const oldRefreshToken = signupRefreshCookie?.value;
-await context.addCookies([
-  {
-    name: "catcus_session",
-    value: "invalid.access.token",
-    domain: "localhost",
-    path: "/",
-  },
-]);
-await page.goto(`${BASE}/dashboard`);
-await settle();
-signupCookie = (await context.cookies()).find((c) => c.name === "catcus_session");
-const rotatedRefreshCookie = (await context.cookies()).find((c) => c.name === "catcus_refresh");
-signupToken = signupCookie?.value ?? "";
-record("expired access session is refreshed before dashboard render", page.url().endsWith("/dashboard"));
-record("proxy rotation replaces the refresh token", !!rotatedRefreshCookie?.value && rotatedRefreshCookie.value !== oldRefreshToken);
-
-/* 2. Logout clears the session, revokes the token, and /dashboard is protected. */
+/* 2. Logout ends the session server-side and /dashboard is protected. */
+const signedInSession = signupSession.value;
 await page.click('form button[type="submit"]');
 await page.waitForURL("**/login");
 record("logout redirects to /login", page.url().endsWith("/login"));
-const revokedMe = await fetch(`${BACKEND}/auth/me`, {
-  headers: { authorization: `Bearer ${signupToken}` },
+const endedSession = await fetch(`${BACKEND}/api/auth/me`, {
+  headers: { cookie: `sessionid=${signedInSession}` },
 });
 record(
-  "logout revokes the backend token",
-  revokedMe.status === 401,
-  `status ${revokedMe.status}`,
+  "logout ends the backend session",
+  endedSession.status === 401,
+  `status ${endedSession.status}`,
 );
 await page.goto(`${BASE}/dashboard`);
 await page.waitForURL("**/login");
@@ -152,15 +141,18 @@ await page.goto(`${BASE}/signup`);
 await page.waitForURL("**/dashboard");
 record("signed-in /signup redirects to /dashboard", page.url().endsWith("/dashboard"));
 
-/* 6. Access cookies last 1 hour; refresh cookies last 7 or 30 days. */
-const hourCookie = (await context.cookies()).find((c) => c.name === "catcus_session");
-const hourDays = (hourCookie.expires * 1000 - Date.now()) / 86_400_000;
-record("default session cookie lasts ~1 hour", hourDays > 0.035 && hourDays < 0.05, `${(hourDays * 24).toFixed(1)} hours`);
-record("session cookie is httpOnly", hourCookie.httpOnly === true);
-const weekCookie = (await context.cookies()).find((c) => c.name === "catcus_refresh");
-const weekDays = (weekCookie.expires * 1000 - Date.now()) / 86_400_000;
-record("default refresh cookie lasts ~7 days", weekDays > 6.95 && weekDays < 7.05, `${weekDays.toFixed(1)} days`);
-record("refresh cookie is httpOnly", weekCookie.httpOnly === true);
+/* 6. Sessions last 7 days by default, 30 days with Remember Me. */
+const weekSession = await cookie("sessionid");
+const weekCsrf = await cookie("csrftoken");
+record(
+  "default session cookie lasts ~7 days",
+  daysUntil(weekSession) > 6.95 && daysUntil(weekSession) < 7.05,
+  `${daysUntil(weekSession).toFixed(1)} days`,
+);
+record(
+  "default CSRF cookie matches the session lifetime",
+  Math.abs(daysUntil(weekCsrf) - daysUntil(weekSession)) < 0.05,
+);
 
 await signOut();
 await page.goto(`${BASE}/login`);
@@ -170,39 +162,39 @@ await page.fill("#password", "Password@12");
 await page.check("#remember");
 await page.click('button[type="submit"]');
 await page.waitForURL("**/dashboard");
-const rememberAccessCookie = (await context.cookies()).find((c) => c.name === "catcus_session");
-const rememberAccessDays = (rememberAccessCookie.expires * 1000 - Date.now()) / 86_400_000;
-record("Remember Me keeps access tokens short-lived", rememberAccessDays > 0.035 && rememberAccessDays < 0.05);
-const monthCookie = (await context.cookies()).find((c) => c.name === "catcus_refresh");
-const monthDays = (monthCookie.expires * 1000 - Date.now()) / 86_400_000;
-record("Remember Me refresh cookie lasts ~30 days", monthDays > 29 && monthDays < 31, `${monthDays.toFixed(1)} days`);
+const monthSession = await cookie("sessionid");
+record(
+  "Remember Me session lasts ~30 days",
+  daysUntil(monthSession) > 29 && daysUntil(monthSession) < 31,
+  `${daysUntil(monthSession).toFixed(1)} days`,
+);
 
-/* 7. Revoking the token behind a still-present cookie closes the dashboard. */
-const monthToken = rememberAccessCookie.value;
-const directRevoke = await fetch(`${BACKEND}/auth/logout`, {
+/* 7. Ending the session behind a still-present cookie closes the dashboard. */
+const revokedSession = monthSession.value;
+const revokedCsrf = (await cookie("csrftoken")).value;
+const directLogout = await fetch(`${BACKEND}/api/auth/logout`, {
   method: "POST",
   headers: {
-    authorization: `Bearer ${monthToken}`,
-    "content-type": "application/json",
+    cookie: `sessionid=${revokedSession}; csrftoken=${revokedCsrf}`,
+    "x-csrftoken": revokedCsrf,
   },
-  body: JSON.stringify({ refresh_token: monthCookie.value }),
 });
 record(
-  "backend logout revokes the token directly",
-  directRevoke.status === 204,
-  `status ${directRevoke.status}`,
+  "backend logout ends the session directly",
+  directLogout.status === 204,
+  `status ${directLogout.status}`,
 );
 await page.goto(`${BASE}/dashboard`);
 await page.waitForURL("**/login");
-record("revoked token cannot keep the dashboard open", page.url().endsWith("/login"));
+record("ended session cannot keep the dashboard open", page.url().endsWith("/login"));
 
 /* 8. A tampered cookie is treated as signed out. */
 await context.addCookies([
-  { name: "catcus_session", value: "tampered.token.value", domain: "localhost", path: "/" },
+  { name: "sessionid", value: "tampered-session-value", domain: "localhost", path: "/" },
 ]);
 await page.goto(`${BASE}/dashboard`);
 await page.waitForURL("**/login");
-record("tampered cookie is rejected", page.url().endsWith("/login"));
+record("tampered session cookie is rejected", page.url().endsWith("/login"));
 
 /* 9. Keyboard: checkbox toggles with Space, Enter submits. */
 await page.goto(`${BASE}/login`);
