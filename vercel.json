@@ -14,7 +14,8 @@
       ]
     },
     "api": {
-      "root": "backend/"
+      "root": "backend/",
+      "entrypoint": "config.wsgi:application"
     }
   },
   "rewrites": [
