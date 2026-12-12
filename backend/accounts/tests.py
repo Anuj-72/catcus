@@ -219,6 +219,25 @@ class CsrfTests(TestCase):
 
         assert response.status_code == 201
 
+    def test_register_accepts_the_api_origin_on_https(self):
+        token = self.bootstrap()
+
+        response = self.client.post(
+            "/api/auth/register",
+            {
+                "full_name": "CSRF User",
+                "email": self.email,
+                "password": "Password@12",
+            },
+            format="json",
+            HTTP_X_CSRFTOKEN=token,
+            HTTP_ORIGIN="https://testserver",
+            HTTP_X_FORWARDED_PROTO="https",
+            SERVER_PORT="443",
+        )
+
+        assert response.status_code == 201
+
     def test_login_requires_csrf(self):
         token = self.bootstrap()
         User.objects.create_user(

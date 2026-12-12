@@ -74,6 +74,9 @@ async function request(
   if (options.csrf) {
     headers["x-csrftoken"] = options.csrf;
   }
+  // Django requires Origin (or Referer) for CSRF on HTTPS. The API's own
+  // origin matches the Host Django checks.
+  headers.origin = new URL(backendUrl("/")).origin;
 
   let response: Response;
   try {

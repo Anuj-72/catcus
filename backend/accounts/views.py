@@ -24,7 +24,14 @@ def _enforce_csrf(request) -> None:
     try:
         SessionAuthentication().enforce_csrf(request)
     except PermissionDenied as exc:
-        logger.warning("csrf rejected: %s", exc.detail)
+        logger.warning(
+            "csrf rejected: %s secure=%s host=%r origin=%r referer=%r",
+            exc.detail,
+            request.is_secure(),
+            request.get_host(),
+            request.META.get("HTTP_ORIGIN"),
+            request.META.get("HTTP_REFERER"),
+        )
         raise
 
 
