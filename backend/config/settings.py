@@ -58,6 +58,10 @@ ALLOWED_HOSTS = [
 if vercel_url := os.environ.get("VERCEL_URL"):
     if vercel_url not in ALLOWED_HOSTS:
         ALLOWED_HOSTS.append(vercel_url)
+if os.environ.get("VERCEL"):
+    # Service bindings use an internal *.services.vercel-infra.com host that
+    # VERCEL_URL does not expose.
+    ALLOWED_HOSTS.append(".services.vercel-infra.com")
 
 
 def _database_config(url: str) -> dict:
