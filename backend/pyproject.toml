@@ -5,31 +5,19 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "catcus-backend"
 version = "0.1.0"
-description = "CATCUS auth and persistence API"
+description = "CATCUS Django/DRF API"
 requires-python = ">=3.12"
 dependencies = [
-  "fastapi>=0.115",
-  "uvicorn>=0.32",
-  "sqlalchemy>=2.0.36",
+  "Django>=6.1",
+  "djangorestframework>=3.18",
   "psycopg[binary]>=3.2",
-  "alembic>=1.14",
-  "pydantic-settings>=2.6",
-  "pwdlib[argon2]>=0.2",
-  "email-validator>=2.2",
-  "PyJWT>=2.10",
+  "argon2-cffi>=25.1",
 ]
 
-[project.optional-dependencies]
-dev = ["pytest>=8.3", "httpx>=0.28"]
-
 [tool.setuptools.packages.find]
-include = ["app*", "scripts*"]
+include = ["config*", "accounts*", "scripts*"]
 
 # Vercel runs this after installing dependencies and before the deployment
 # serves traffic, so the schema is migrated by the build that needs it.
 [tool.vercel.scripts]
 build = "python -m scripts.deploy_setup"
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-addopts = "-q"
