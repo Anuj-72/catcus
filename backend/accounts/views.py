@@ -1,3 +1,5 @@
+import logging
+
 from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.db import IntegrityError
@@ -6,6 +8,7 @@ from django.middleware.csrf import get_token
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import status
 from rest_framework.authentication import SessionAuthentication
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -13,10 +16,16 @@ from rest_framework.views import APIView
 from .models import User
 from .serializers import LoginSerializer, RegisterSerializer, UserSerializer
 
+logger = logging.getLogger("accounts.auth")
+
 
 def _enforce_csrf(request) -> None:
     """Public auth views are anonymous, so SessionAuthentication will not do it."""
-    SessionAuthentication().enforce_csrf(request)
+    try:
+        SessionAuthentication().enforce_csrf(request)
+    except PermissionDenied as exc:
+        logger.warning("csrf rejected: %s", exc.detail)
+        raise
 
 
 @ensure_csrf_cookie

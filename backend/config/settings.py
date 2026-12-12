@@ -162,6 +162,26 @@ CSRF_COOKIE_SECURE = not DEBUG
 # The BFF sets its own cookie lifetime; Django's cookie never reaches the browser.
 CSRF_COOKIE_AGE = None
 
+# Vercel terminates TLS; without this Django sees the request as insecure and
+# rejects an https Origin.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+for _host in (
+    os.environ.get("VERCEL_PROJECT_PRODUCTION_URL"),
+    os.environ.get("VERCEL_URL"),
+    os.environ.get("VERCEL_BRANCH_URL"),
+):
+    if not _host:
+        continue
+    _origin = _host if "://" in _host else f"https://{_host}"
+    if _origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(_origin)
+
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "accounts.authentication.SessionAuthentication401",
