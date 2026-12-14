@@ -7,7 +7,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from projects.models import ProjectMembership
 from projects.services import get_membership
 
-from .models import Checkpoint, Task
+from .models import Checkpoint, Task, TaskRequest, TaskRequestComment
 
 ADMIN_TRANSITIONS = {
     (Task.Status.IN_REVIEW, Task.Status.DONE),
@@ -106,3 +106,110 @@ def unassign_member_tasks(project, user_id):
         status=Task.Status.TODO,
         updated_at=timezone.now(),
     )
+
+
+def get_task_request_and_membership(user, pk):
+    """Return the TR and the caller's membership; hide it with a 404."""
+    task_request = get_object_or_404(TaskRequest, pk=pk)
+    return task_request, get_membership(user, task_request.project)
+
+
+def get_task_request_for_member(user, pk):
+    return get_task_request_and_membership(user, pk)[0]
+
+
+@transaction.atomic
+def submit_task_request(project, requester, title, description, comment=""):
+    task_request = TaskRequest.objects.create(
+        project=project,
+        requester=requester,
+        title=title,
+        description=description,
+    )
+    if comment:
+        TaskRequestComment.objects.create(
+            task_request=task_request, author=requester, body=comment
+        )
+    return task_request
+
+
+def add_task_request_comment(task_request, author, body, parent_id=None):
+    if parent_id is not None and not task_request.comments.filter(
+        pk=parent_id
+    ).exists():
+        raise ValidationError({"detail": "invalid_parent"})
+    return TaskRequestComment.objects.create(
+        task_request=task_request,
+        author=author,
+        body=body,
+        parent_id=parent_id,
+    )
+
+
+def update_task_request(task_request, user, data):
+    if task_request.requester_id != user.id:
+        raise PermissionDenied
+    if task_request.status != TaskRequest.Status.CHANGES_REQUESTED:
+        raise ValidationError({"detail": "not_editable"})
+    for field, value in data.items():
+        setattr(task_request, field, value)
+    task_request.save()
+    return task_request
+
+
+def resubmit_task_request(task_request, user):
+    if task_request.requester_id != user.id:
+        raise PermissionDenied
+    if task_request.status != TaskRequest.Status.CHANGES_REQUESTED:
+        raise ValidationError({"detail": "not_editable"})
+    task_request.status = TaskRequest.Status.OPEN
+    task_request.save()
+    return task_request
+
+
+def _lock_open_task_request(task_request):
+    # Lock the row so concurrent reviews cannot both act on an open TR.
+    task_request = TaskRequest.objects.select_for_update().get(pk=task_request.pk)
+    if task_request.status != TaskRequest.Status.OPEN:
+        raise ValidationError({"detail": "invalid_transition"})
+    return task_request
+
+
+@transaction.atomic
+def request_changes(task_request, admin, comment):
+    task_request = _lock_open_task_request(task_request)
+    TaskRequestComment.objects.create(
+        task_request=task_request, author=admin, body=comment
+    )
+    task_request.status = TaskRequest.Status.CHANGES_REQUESTED
+    task_request.save()
+    return task_request
+
+
+@transaction.atomic
+def reject_task_request(task_request, admin, comment=""):
+    task_request = _lock_open_task_request(task_request)
+    if comment:
+        TaskRequestComment.objects.create(
+            task_request=task_request, author=admin, body=comment
+        )
+    task_request.status = TaskRequest.Status.REJECTED
+    task_request.save()
+    return task_request
+
+
+@transaction.atomic
+def accept_task_request(task_request):
+    task_request = _lock_open_task_request(task_request)
+    require_team_member(task_request.project, task_request.requester_id)
+    task = Task.objects.create(
+        project=task_request.project,
+        created_by=task_request.requester,
+        assignee=task_request.requester,
+        source_tr=task_request,
+        title=task_request.title,
+        description=task_request.description,
+    )
+    task_request.status = TaskRequest.Status.ACCEPTED
+    task_request.save()
+    return task
