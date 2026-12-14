@@ -74,9 +74,15 @@
   line-height: calc(23 * var(--u));
   letter-spacing: calc(-0.4 * var(--u));
   color: var(--auth-ink);
+  text-decoration: none;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.name:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.1em;
 }
 
 .description {

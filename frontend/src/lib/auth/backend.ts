@@ -50,7 +50,7 @@ function backendUrl(path: string): string {
 }
 
 type RequestOptions = {
-  method?: "GET" | "POST";
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
   body?: unknown;
   /** Django cookie header, built from the BFF's stored values. */
   cookie?: string;
@@ -58,6 +58,8 @@ type RequestOptions = {
   csrf?: string;
   /** Backend error kind for a 401; login and protected calls differ. */
   unauthorized?: BackendErrorKind;
+  /** Backend error kind for a 409; only signup treats it as a taken email. */
+  conflict?: BackendErrorKind;
 };
 
 async function request(
@@ -93,7 +95,9 @@ async function request(
     throw new BackendError("unreachable");
   }
 
-  if (response.status === 409) throw new BackendError("email_taken", 409);
+  if (response.status === 409) {
+    throw new BackendError(options.conflict ?? "rejected", 409);
+  }
   if (response.status === 401) {
     throw new BackendError(options.unauthorized ?? "rejected", 401);
   }
@@ -206,6 +210,7 @@ export async function registerUser(input: {
     body: input,
     cookie: `csrftoken=${csrf}`,
     csrf,
+    conflict: "email_taken",
   });
   return {
     user: parseUser(await readJson(response)),
@@ -238,6 +243,29 @@ export async function getJson<T>(path: string, sessionId: string): Promise<T> {
     cookie: `sessionid=${sessionId}`,
     unauthorized: "invalid_token",
   });
+  return (await readJson(response)) as T;
+}
+
+/**
+ * Authenticated mutation on behalf of a Server Action, with the stored CSRF
+ * token echoed as Django requires. Returns the parsed body, or null for a 204.
+ */
+export async function sendJson<T>(
+  path: string,
+  method: "POST" | "PATCH" | "DELETE",
+  sessionId: string,
+  csrfToken: string,
+  body?: unknown,
+): Promise<T | null> {
+  const response = await request(path, {
+    method,
+    body,
+    cookie: `sessionid=${sessionId}; csrftoken=${csrfToken}`,
+    csrf: csrfToken,
+    unauthorized: "invalid_token",
+    conflict: "rejected",
+  });
+  if (response.status === 204) return null;
   return (await readJson(response)) as T;
 }
 

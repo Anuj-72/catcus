@@ -18,8 +18,10 @@ export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const isAuthRoute = pathname === "/login" || pathname === "/signup";
+  const isProtected =
+    pathname.startsWith("/dashboard") || pathname.startsWith("/projects");
 
-  if (!hasSession && pathname.startsWith("/dashboard")) {
+  if (!hasSession && isProtected) {
     return loginRedirect(request);
   }
 
@@ -34,5 +36,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/login", "/signup"],
+  matcher: ["/dashboard/:path*", "/projects/:path*", "/login", "/signup"],
 };

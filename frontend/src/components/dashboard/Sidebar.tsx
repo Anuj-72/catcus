@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { initialsFor } from "@/lib/auth/user";
+import type { WorkspaceSection } from "./Workspace";
 import styles from "./Sidebar.module.css";
 
 /**
@@ -6,7 +8,15 @@ import styles from "./Sidebar.module.css";
  * green texture. A 250-wide column centres in its 252 content box, so every
  * child starts at x 25 (abs 35).
  */
-export function Sidebar({ name, email }: { name: string; email: string }) {
+export function Sidebar({
+  name,
+  email,
+  active,
+}: {
+  name: string;
+  email: string;
+  active: WorkspaceSection;
+}) {
   return (
     <aside className={styles.sidebar}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -17,14 +27,25 @@ export function Sidebar({ name, email }: { name: string; email: string }) {
         className={styles.wordmark}
       />
 
-      {/* Overview is the only v1 destination; the demo's other rows are gone. */}
       <nav className={styles.nav} aria-label="Workspace">
-        <span
-          className={`${styles.navItem} ${styles.navItemActive}`}
-          aria-current="page"
+        <Link
+          href="/dashboard"
+          className={`${styles.navItem} ${
+            active === "overview" ? styles.navItemActive : ""
+          }`}
+          aria-current={active === "overview" ? "page" : undefined}
         >
           Overview
-        </span>
+        </Link>
+        <Link
+          href="/projects"
+          className={`${styles.navItem} ${
+            active === "projects" ? styles.navItemActive : ""
+          }`}
+          aria-current={active === "projects" ? "page" : undefined}
+        >
+          Projects
+        </Link>
       </nav>
 
       {/* `215:279`: pinned to the sidebar's bottom edge, the signed-in name and
