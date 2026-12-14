@@ -240,3 +240,30 @@ class ProjectApiTests(TestCase):
                     user=self.member,
                     role=ProjectMembership.Role.ADMIN,
                 )
+
+
+class ProjectCsrfTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            email="csrf@example.com",
+            full_name="CSRF User",
+            password="Password@12",
+        )
+        self.client = APIClient(enforce_csrf_checks=True)
+        self.client.force_login(self.user)
+
+    def test_project_mutations_require_csrf(self):
+        response = self.client.post(
+            "/api/projects", {"name": "Alpha"}, format="json"
+        )
+        assert response.status_code == 403
+
+        token = self.client.get("/api/auth/csrf").json()["csrf_token"]
+        response = self.client.post(
+            "/api/projects",
+            {"name": "Alpha"},
+            format="json",
+            HTTP_X_CSRFTOKEN=token,
+        )
+
+        assert response.status_code == 201
