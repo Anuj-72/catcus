@@ -54,9 +54,9 @@ src/
     auth/                   AuthPanel, AuthHeader, DividerOr, SignupForm, LoginForm
     ui/                     TextField, Checkbox, PrimaryButton, SocialButton
     dashboard/              Sidebar, AccountBar, WelcomeHeader, StatCard, ProjectTable,
-                            ActivityList, SecurityReminder, ActionButton, SectionHeading, LogoutButton
+                            TaskRequestList, SectionHeading, LogoutButton
   lib/auth/                 session.ts, backend.ts, actions.ts, validation.ts, user.ts
-  lib/dashboard/data.ts     the dashboard frame's prototype content (see LIMITATIONS.md)
+  lib/dashboard/data.ts     server-loaded projects, tasks and task requests
   app/api/auth/clear-session/  clears the local cookies and redirects
   proxy.ts                  route protection (Next 16 proxy, checks that a session cookie exists)
 scripts/                    visual / geometry / functional / responsive checks
@@ -234,28 +234,38 @@ is the only spacing difference between the two.
 
 ## Dashboard
 
-`/dashboard` is session-gated and reproduces the `144:125` frame. `Dashboard.module.css` holds
-the fixed stage, the 1440×1024 frame, the 1114×1004 main box and the 1032-wide content column at
-x 357; each section is its own component under `components/dashboard/`:
+`/dashboard` is session-gated and keeps the `144:125` layout and visual language while
+rendering only the signed-in user's persisted data. `Dashboard.module.css` holds the fixed
+stage, the 1440×1024 frame, the 1114×1004 main box and the 1032-wide content column at x 357;
+each section is its own component under `components/dashboard/`:
 
-- `Sidebar.tsx` — the 300×1004 textured panel: the 250×72 wordmark, a `<nav>` of five 250×48
-  rows (Overview filled cream and current), and the signed-in identity block pinned to the
-  bottom edge — the user's name and address, with their initials in a 50×50 disc.
+- `Sidebar.tsx` — the 300×1004 textured panel: the 250×72 wordmark, a `<nav>` whose one
+  250×48 row is Overview (filled cream and current), and the signed-in identity block pinned
+  to the bottom edge — the user's name and address, with their initials in a 50×50 disc.
 - `AccountBar.tsx` — the 60px top bar: the "Workspace / Overview" breadcrumb, "Personal account"
   and the 102×40 Log out button, which is the real `logoutAction` form.
-- `WelcomeHeader.tsx` — the 50px ExtraLight headline, its subline and the "New project" button.
-- `StatCard.tsx` — one of three 330×144 summary cards, driven by `METRICS`.
-- `ProjectTable.tsx` — the 681×352 bordered list: a `#E9EBED` header row, three 85px project rows
-  with a `Secured` badge, and the 45px footnote. Rows carry table roles.
-- `ActivityList.tsx` — the 330×352 bordered list of three 102px entries and a 44px footer.
-- `SecurityReminder.tsx` — the 1032×115 textured panel and its "Review access" button.
-- `ActionButton.tsx` and `SectionHeading.tsx` — the frame's two 46px filled buttons and its two
-  41px column headings, each used twice.
+- `WelcomeHeader.tsx` — the 50px ExtraLight headline and its subline.
+- `StatCard.tsx` — one of three 330×144 summary cards: the user's project, task and task
+  request counts.
+- `ProjectTable.tsx` — the 681×352 bordered list: a `#E9EBED` header row, up to three 85px
+  project rows (name, description, task count, last updated) and the 45px footnote. Rows carry
+  table roles. With no projects it renders one empty-state row in the same 85px slot.
+- `TaskRequestList.tsx` — the 330×352 bordered list of up to three recent 102px task request
+  entries (title, project, status and date) and a 44px footer.
+- `SectionHeading.tsx` — the two 41px column headings.
 
-All of the copy is the frame's own demo content, kept in `lib/dashboard/data.ts`; the only live
-values are the identity block's. Nothing on the page has a destination — see
-`docs/LIMITATIONS.md`. `frontend/design/dashboard/README.md` is the measured spec: every node,
-box, type size, weight, tracking and colour, plus the one calibrated tracking value.
+`lib/dashboard/data.ts` runs on the server: `loadDashboard()` calls `GET /api/projects` with the
+stored session, pages through the project list, and reads each project's task and task request
+lists for their paginated `count` and most recent entries. It returns display-ready summaries,
+so the components hold no copy or figures of their own. A Django rejection or an unavailable API
+renders the dashboard's error panel; a rejected session goes through
+`/api/auth/clear-session`, exactly as the identity call does.
+
+The inert demo controls are gone: the sidebar's Projects, Access keys, Activity and Settings
+rows, the "New project" and "Review access" buttons, the activity feed and the security reminder
+panel are removed rather than left dead. `frontend/design/dashboard/README.md` remains the
+measured spec for the boxes, type and colour the build keeps, plus the one calibrated tracking
+value.
 
 ## Auth flow
 
@@ -279,11 +289,14 @@ BASE_URL=http://localhost:3000 npm run check:responsive   # no scrollbars at 6 v
 ```
 
 `check:geometry` measures every framed screen at 1440×1024 (its frame size, where `--u` is
-exactly 1) and asserts 211 boxes and computed styles, 100 of them the dashboard's.
-`check:visual` captures all three views at 1440×1024 with `deviceScaleFactor: 2`, so each
-screenshot is 2880×2048 — the same size as its Figma export — and writes
+exactly 1) and asserts its boxes and computed styles. The dashboard's data-dependent rows are
+asserted structurally (row height, empty state, one to three task request entries) rather than
+by a fixed row count. `check:visual` captures all three views at 1440×1024 with
+`deviceScaleFactor: 2`, so each screenshot is 2880×2048, and writes
 `frontend/visual-checks/mine/<view>.png`; each view also gets a diff at
-`frontend/visual-checks/diff/<view>.png` and a percentage of differing pixels.
+`frontend/visual-checks/diff/<view>.png` and a percentage of differing pixels. The dashboard's
+reference export shows demo content, so its diff now records the live-data difference rather than
+a regression.
 
 Expected acceptable differences: font anti-aliasing, grain speckle (phase, not
 amplitude) and sub-pixel border snapping.

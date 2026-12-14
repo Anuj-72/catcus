@@ -12,7 +12,9 @@ The dashboard is the fourth frame in file `FBclI6hmPzrcSUOruwDjMu`
 
 Unlike the homepage this is a **framed, non-scrolling screen**, so it follows the auth
 screens: a `position: fixed` stage that fits a 1440 × 1024 frame to both axes and letterboxes
-in the frame's own `#F2F2F7`.
+in the frame's own `#F2F2F7`. The frame's demo content and inert controls are no longer
+rendered: the boxes, type and colours below are kept, while the content comes from the
+signed-in user's persisted projects, tasks and task requests.
 
 ## Contents
 
@@ -21,7 +23,7 @@ frontend/design/dashboard/README.md          this file
 frontend/public/assets/dashboard/            the frame's two assets
 frontend/src/app/dashboard/Dashboard.module.css   stage, frame, main, content, split
 frontend/src/components/dashboard/           one module per component
-frontend/src/lib/dashboard/data.ts           the frame's prototype content
+frontend/src/lib/dashboard/data.ts           server-loaded dashboard data
 ```
 
 ## 1. Frame composition
@@ -77,7 +79,7 @@ All rows are `padding:0 16px` with `align-items:center`; the inactive rows' 1px 
 shifts their label from x 16 to x 17. Reproduce by giving every row the padding and the border,
 and clearing the border colour on the active row.
 
-The five rows are drawn but **have no routes** — see `docs/LIMITATIONS.md`.
+The frame draws five rows; the build keeps only Overview, the one v1 destination.
 
 ### 2.2 Workspace details `215:275` — the signed-in identity
 
