@@ -1,6 +1,6 @@
 # API Specification
 
-**Status:** The authentication API in §2 is implemented and verified in production. The project/task API in §4 is the target contract; none of it is implemented yet. The FastAPI/JWT contract is removed and not recorded here.
+**Status:** The authentication API in §2 and the project/membership API in §4.1 are implemented. The Task Request and task API in §4.2–§4.4 is the target contract. The FastAPI/JWT contract is removed and not recorded here.
 
 **Boundary:** the browser never calls Django. Next.js server code calls the private Django/DRF service, and the browser only talks to Next.js Server Actions and Route Handlers. Django owns identity and authorization.
 
@@ -112,9 +112,9 @@ These are Next.js Server Actions or Route Handlers, not Django endpoints.
 
 There is no refresh endpoint and no refresh token.
 
-## 4. Target project and task API (not implemented)
+## 4. Project and task API
 
-All endpoints below require a session. Roles are project-scoped: `admin` is the project's Admin; `team_member` is an eligible Team Member. "Member" means either role.
+All endpoints below require a session. Roles are project-scoped: `admin` is the project's Admin; `team_member` is an eligible Team Member. "Member" means either role. §4.1 is implemented; §4.2–§4.4 are target and not implemented.
 
 ### 4.1 Projects
 

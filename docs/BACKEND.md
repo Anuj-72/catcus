@@ -56,7 +56,7 @@ cd backend
 
 Registration accepts `full_name`, `email` and `password` (8–128 characters), stores the email lower-case and hashes the password with Argon2id. Login rejects inactive accounts with the same `invalid_credentials` response. The `User` response is `{id, email, full_name, created_at}`.
 
-The full contract is in [`API_SPECIFICATION.md`](API_SPECIFICATION.md).
+Project and membership endpoints live under `/api/projects`; the full contract is in [`API_SPECIFICATION.md`](API_SPECIFICATION.md) §4.1.
 
 ## Sessions and CSRF
 
@@ -73,7 +73,7 @@ The full contract is in [`API_SPECIFICATION.md`](API_SPECIFICATION.md).
 - PostgreSQL 15 in Docker; the local database is `catcus_django`.
 - Django migrations are the only schema authority. The application never creates tables outside them.
 - `DATABASE_URL` points at the pooled Neon endpoint in production; `DATABASE_URL_UNPOOLED` is used for migrations.
-- Implemented tables: `users` (UUID primary key, lower-case unique email), `django_session`, and Django's auth/permission tables.
+- Implemented tables: `users` (UUID primary key, lower-case unique email), `projects`, `project_memberships`, `django_session`, and Django's auth/permission tables.
 - The prototype `catcus` database and its token tables are untouched and unused.
 - Target tables for projects, memberships, tasks, task requests, comments and checkpoints are specified in [`DATABASE_DESIGN.md`](DATABASE_DESIGN.md).
 

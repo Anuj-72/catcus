@@ -1,6 +1,6 @@
 # UML Models
 
-**Status:** Authentication is implemented with Django session auth; its diagrams below match the code. Project, TR and task diagrams describe the agreed v1 target and are not implemented. Roles are project-scoped: the same user can be Admin in one project and Team Member in another.
+**Status:** Authentication and project/membership models are implemented with Django; their diagrams below match the code. Task Request and task diagrams describe the agreed v1 target and are not implemented. Roles are project-scoped: the same user can be Admin in one project and Team Member in another.
 
 ## 1. Use case diagram
 
