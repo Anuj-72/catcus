@@ -30,6 +30,13 @@ class Task(models.Model):
         on_delete=models.PROTECT,
         related_name="created_tasks",
     )
+    source_tr = models.OneToOneField(
+        "TaskRequest",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="task",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -72,6 +79,86 @@ class TaskComment(models.Model):
 
     def __str__(self) -> str:
         return f"comment on {self.task_id}"
+
+
+class TaskRequest(models.Model):
+    class Status(models.TextChoices):
+        OPEN = "open", "open"
+        CHANGES_REQUESTED = "changes requested", "changes requested"
+        ACCEPTED = "accepted", "accepted"
+        REJECTED = "rejected", "rejected"
+
+    project = models.ForeignKey(
+        "projects.Project", on_delete=models.CASCADE, related_name="task_requests"
+    )
+    requester = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="task_requests",
+    )
+    title = models.CharField(max_length=200)
+    description = models.TextField()
+    status = models.CharField(
+        max_length=20, choices=Status.choices, default=Status.OPEN
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [
+            models.Index(
+                fields=["project", "status"], name="idx_tr_project_status"
+            )
+        ]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(
+                    status__in=[
+                        "open",
+                        "changes requested",
+                        "accepted",
+                        "rejected",
+                    ]
+                ),
+                name="ck_task_request_status",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class TaskRequestComment(models.Model):
+    task_request = models.ForeignKey(
+        TaskRequest, on_delete=models.CASCADE, related_name="comments"
+    )
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="task_request_comments",
+    )
+    parent = models.ForeignKey(
+        "self",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="replies",
+    )
+    body = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        indexes = [
+            models.Index(
+                fields=["task_request", "created_at"],
+                name="idx_tr_comment_tr_created",
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"comment on request {self.task_request_id}"
 
 
 class Checkpoint(models.Model):
