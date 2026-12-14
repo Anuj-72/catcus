@@ -226,6 +226,66 @@ await page.click('button[type="submit"]');
 await page.locator("#form-error").waitFor({ state: "visible" });
 record("empty signup shows a validation message", page.url().endsWith("/signup"));
 
+/* 11. The dashboard renders persisted data, not the frame's demo content. */
+await page.goto(`${BASE}/login`);
+await settle();
+await page.fill("#email", "andrewmartin@catcus.com");
+await page.fill("#password", "Password@12");
+await page.click('button[type="submit"]');
+await page.waitForURL("**/dashboard");
+await settle();
+
+const dashboardSession = (await cookie("sessionid")).value;
+const dashboardCsrf = (await cookie("csrftoken")).value;
+const projectName = `Functional check ${Date.now()}`;
+const created = await fetch(`${BACKEND}/api/projects`, {
+  method: "POST",
+  headers: {
+    cookie: `sessionid=${dashboardSession}; csrftoken=${dashboardCsrf}`,
+    "x-csrftoken": dashboardCsrf,
+    "content-type": "application/json",
+  },
+  body: JSON.stringify({
+    name: projectName,
+    description: "Created by the functional check",
+  }),
+});
+record(
+  "backend creates a project for the dashboard",
+  created.status === 201,
+  `status ${created.status}`,
+);
+const project = await created.json();
+
+await page.reload();
+await settle();
+const dashboardText = await page.locator("main").innerText();
+record("dashboard shows the persisted project", dashboardText.includes(projectName));
+record(
+  "dashboard drops the demo navigation and activity",
+  !dashboardText.includes("Access keys") &&
+    !dashboardText.includes("Recent activity"),
+);
+record(
+  "dashboard drops the demo project content and buttons",
+  !dashboardText.includes("Secured") && !dashboardText.includes("New project"),
+);
+
+const removed = await fetch(`${BACKEND}/api/projects/${project.id}`, {
+  method: "DELETE",
+  headers: {
+    cookie: `sessionid=${dashboardSession}; csrftoken=${dashboardCsrf}`,
+    "x-csrftoken": dashboardCsrf,
+    "content-type": "application/json",
+  },
+  body: JSON.stringify({ confirm_name: projectName }),
+});
+record(
+  "functional check removes its project",
+  removed.status === 204,
+  `status ${removed.status}`,
+);
+
 await browser.close();
 
 console.table(results);
