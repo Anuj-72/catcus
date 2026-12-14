@@ -24,4 +24,39 @@ urlpatterns = [
         views.CheckpointDetailView.as_view(),
         name="checkpoint-detail",
     ),
+    path(
+        "projects/<int:pk>/task-requests",
+        views.ProjectTaskRequestListCreateView.as_view(),
+        name="project-task-request-list",
+    ),
+    path(
+        "task-requests/<int:pk>",
+        views.TaskRequestDetailView.as_view(),
+        name="task-request-detail",
+    ),
+    path(
+        "task-requests/<int:pk>/resubmit",
+        views.TaskRequestResubmitView.as_view(),
+        name="task-request-resubmit",
+    ),
+    path(
+        "task-requests/<int:pk>/request-changes",
+        views.TaskRequestRequestChangesView.as_view(),
+        name="task-request-request-changes",
+    ),
+    path(
+        "task-requests/<int:pk>/reject",
+        views.TaskRequestRejectView.as_view(),
+        name="task-request-reject",
+    ),
+    path(
+        "task-requests/<int:pk>/accept",
+        views.TaskRequestAcceptView.as_view(),
+        name="task-request-accept",
+    ),
+    path(
+        "task-requests/<int:pk>/comments",
+        views.TaskRequestCommentListCreateView.as_view(),
+        name="task-request-comments",
+    ),
 ]

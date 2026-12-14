@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from accounts.serializers import UserSerializer
 
-from .models import Checkpoint, Task, TaskComment
+from .models import Checkpoint, Task, TaskComment, TaskRequest, TaskRequestComment
 
 
 class TaskSerializer(serializers.ModelSerializer):
@@ -31,7 +31,7 @@ class TaskSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
     def get_source_tr_id(self, task):
-        return None
+        return task.source_tr_id
 
     def get_checkpoints_total(self, task):
         return len(task.checkpoints.all())
@@ -86,3 +86,64 @@ class CheckpointCreateSerializer(serializers.Serializer):
 class CheckpointUpdateSerializer(serializers.Serializer):
     title = serializers.CharField(max_length=200, trim_whitespace=True, required=False)
     is_complete = serializers.BooleanField(required=False)
+
+
+class TaskRequestSerializer(serializers.ModelSerializer):
+    requester = UserSerializer(read_only=True)
+
+    class Meta:
+        model = TaskRequest
+        fields = (
+            "id",
+            "project_id",
+            "requester",
+            "title",
+            "description",
+            "status",
+            "created_at",
+            "updated_at",
+        )
+        read_only_fields = fields
+
+
+class TaskRequestCreateSerializer(serializers.Serializer):
+    title = serializers.CharField(max_length=200, trim_whitespace=True)
+    description = serializers.CharField(trim_whitespace=True)
+    comment = serializers.CharField(
+        required=False, allow_blank=False, trim_whitespace=True, default=""
+    )
+
+
+class TaskRequestUpdateSerializer(serializers.Serializer):
+    title = serializers.CharField(max_length=200, trim_whitespace=True, required=False)
+    description = serializers.CharField(trim_whitespace=True, required=False)
+
+
+class TaskRequestFilterSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(choices=TaskRequest.Status.choices, required=False)
+    requester_id = serializers.UUIDField(required=False)
+
+
+class TaskRequestCommentSerializer(serializers.ModelSerializer):
+    author = UserSerializer(read_only=True)
+    parent_id = serializers.IntegerField(read_only=True, allow_null=True)
+
+    class Meta:
+        model = TaskRequestComment
+        fields = ("id", "task_request_id", "author", "parent_id", "body", "created_at")
+        read_only_fields = fields
+
+
+class TaskRequestCommentWriteSerializer(serializers.Serializer):
+    body = serializers.CharField(trim_whitespace=True)
+    parent_id = serializers.IntegerField(required=False, allow_null=True, default=None)
+
+
+class RequestChangesSerializer(serializers.Serializer):
+    comment = serializers.CharField(trim_whitespace=True)
+
+
+class RejectSerializer(serializers.Serializer):
+    comment = serializers.CharField(
+        trim_whitespace=True, allow_blank=True, default=""
+    )
