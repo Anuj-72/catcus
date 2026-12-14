@@ -226,41 +226,75 @@ await page.click('button[type="submit"]');
 await page.locator("#form-error").waitFor({ state: "visible" });
 record("empty signup shows a validation message", page.url().endsWith("/signup"));
 
-/* 11. The dashboard renders persisted data, not the frame's demo content. */
-await page.goto(`${BASE}/login`);
-await settle();
-await page.fill("#email", "andrewmartin@catcus.com");
-await page.fill("#password", "Password@12");
-await page.click('button[type="submit"]');
-await page.waitForURL("**/dashboard");
-await settle();
+/* 11. The projects UI journey: create, edit, members and delete, with the
+   Admin-only controls hidden from a Team Member. */
+const login = async (email, password) => {
+  await page.goto(`${BASE}/login`);
+  await settle();
+  await page.fill("#email", email);
+  await page.fill("#password", password);
+  await page.click('button[type="submit"]');
+  await page.waitForURL("**/dashboard");
+  await settle();
+};
 
-const dashboardSession = (await cookie("sessionid")).value;
-const dashboardCsrf = (await cookie("csrftoken")).value;
+const logout = async () => {
+  await page.goto(`${BASE}/dashboard`);
+  await settle();
+  await page.click('form button[type="submit"]');
+  await page.waitForURL("**/login");
+};
+
+await login("andrewmartin@catcus.com", "Password@12");
+
 const projectName = `Functional check ${Date.now()}`;
-const created = await fetch(`${BACKEND}/api/projects`, {
-  method: "POST",
-  headers: {
-    cookie: `sessionid=${dashboardSession}; csrftoken=${dashboardCsrf}`,
-    "x-csrftoken": dashboardCsrf,
-    "content-type": "application/json",
-  },
-  body: JSON.stringify({
-    name: projectName,
-    description: "Created by the functional check",
-  }),
-});
-record(
-  "backend creates a project for the dashboard",
-  created.status === 201,
-  `status ${created.status}`,
-);
-const project = await created.json();
+const editedName = `${projectName} edited`;
 
-await page.reload();
+await page.click('main nav a[href="/projects"]');
+await page.waitForURL("**/projects");
+await settle();
+record("sidebar links to /projects", page.url().endsWith("/projects"));
+
+await page.fill("#project-name", projectName);
+await page.fill("#project-description", "Created by the functional check");
+await page.click('button:has-text("Create project")');
+await page.waitForURL(/\/projects\/\d+$/);
+await settle();
+const projectUrl = page.url();
+const projectId = projectUrl.split("/").pop();
+record(
+  "creating a project opens its detail page",
+  (await page.locator("main").innerText()).includes(projectName),
+);
+
+await page.fill("#project-name-edit", editedName);
+await page.click('button:has-text("Save changes")');
+await page.getByRole("heading", { name: editedName }).waitFor();
+record(
+  "editing a project updates its detail",
+  (await page.locator("main").innerText()).includes(editedName),
+);
+
+await page.fill("#member-email", newEmail);
+await page.click('button:has-text("Add member")');
+await page.waitForFunction(
+  (email) => document.body.innerText.includes(email),
+  newEmail,
+);
+record(
+  "Admin adds a member by email",
+  (await page.locator("main").innerText()).includes(newEmail),
+);
+
+await page.goto(`${BASE}/dashboard`);
 await settle();
 const dashboardText = await page.locator("main").innerText();
-record("dashboard shows the persisted project", dashboardText.includes(projectName));
+const projectLink = page.locator(`a[href="/projects/${projectId}"]`).first();
+record(
+  "dashboard lists the created project",
+  dashboardText.includes(editedName),
+);
+record("dashboard project row links to its detail", (await projectLink.count()) > 0);
 record(
   "dashboard drops the demo navigation and activity",
   !dashboardText.includes("Access keys") &&
@@ -270,20 +304,46 @@ record(
   "dashboard drops the demo project content and buttons",
   !dashboardText.includes("Secured") && !dashboardText.includes("New project"),
 );
+await projectLink.click();
+await page.waitForURL(projectUrl);
+await settle();
 
-const removed = await fetch(`${BACKEND}/api/projects/${project.id}`, {
-  method: "DELETE",
-  headers: {
-    cookie: `sessionid=${dashboardSession}; csrftoken=${dashboardCsrf}`,
-    "x-csrftoken": dashboardCsrf,
-    "content-type": "application/json",
-  },
-  body: JSON.stringify({ confirm_name: projectName }),
-});
+await logout();
+await login(newEmail, "Passw0rd!23");
+await page.goto(projectUrl);
+await settle();
+const memberView = await page.locator("main").innerText();
 record(
-  "functional check removes its project",
-  removed.status === 204,
-  `status ${removed.status}`,
+  "Team Member sees the project but no Admin controls",
+  memberView.includes(editedName) &&
+    !memberView.includes("Add member") &&
+    !memberView.includes("Delete project") &&
+    (await page.locator("#project-name-edit").count()) === 0,
+);
+
+await logout();
+await login("andrewmartin@catcus.com", "Password@12");
+await page.goto(projectUrl);
+await settle();
+await page
+  .locator(`button[aria-label="Remove Rosa Vega from the project"]`)
+  .click();
+await page.waitForFunction(
+  (email) => !document.body.innerText.includes(email),
+  newEmail,
+);
+record(
+  "Admin removes the member",
+  !(await page.locator("main").innerText()).includes(newEmail),
+);
+
+await page.fill("#confirm-name", editedName);
+await page.click('button:has-text("Delete project")');
+await page.waitForURL("**/projects");
+await settle();
+record(
+  "deleting with the typed name removes the project",
+  !(await page.locator("main").innerText()).includes(editedName),
 );
 
 await browser.close();

@@ -95,6 +95,7 @@ await page.click('button[type="submit"]');
 await page.waitForURL("**/dashboard");
 for (const viewport of VIEWPORTS) {
   await audit("dashboard", viewport, "/dashboard");
+  await audit("projects", viewport, "/projects");
 }
 
 await browser.close();

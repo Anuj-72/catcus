@@ -219,12 +219,17 @@ check("dashboard: wordmark width", wordmark.width, 250);
 check("dashboard: wordmark height", wordmark.height, 72);
 
 const navItems = page.locator("main nav > *");
-check("dashboard: nav item count", await navItems.count(), 1);
+check("dashboard: nav item count", await navItems.count(), 2);
 const navFirst = await box(navItems.nth(0));
 check("dashboard: first nav item x", navFirst.x, 35);
 check("dashboard: first nav item y", navFirst.y, 160);
 check("dashboard: nav item width", navFirst.width, 250);
 check("dashboard: nav item height", navFirst.height, 48);
+const navSecond = await box(navItems.nth(1));
+check("dashboard: second nav item x", navSecond.x, 35);
+check("dashboard: second nav item y", navSecond.y, 216);
+check("dashboard: second nav item width", navSecond.width, 250);
+check("dashboard: second nav item height", navSecond.height, 48);
 
 const identity = await box(page.locator("main aside > div"));
 check("dashboard: identity x", identity.x, 35);
