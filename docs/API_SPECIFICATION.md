@@ -1,6 +1,6 @@
 # API Specification
 
-**Status:** The authentication API in §2 and the project/membership API in §4.1 are implemented. The Task Request and task API in §4.2–§4.4 is the target contract. The FastAPI/JWT contract is removed and not recorded here.
+**Status:** The authentication API in §2 and the project, member, Task Request, task and checkpoint API in §4.1–§4.4 are implemented. The FastAPI/JWT contract is removed and not recorded here.
 
 **Boundary:** the browser never calls Django. Next.js server code calls the private Django/DRF service, and the browser only talks to Next.js Server Actions and Route Handlers. Django owns identity and authorization.
 
@@ -114,7 +114,7 @@ There is no refresh endpoint and no refresh token.
 
 ## 4. Project and task API
 
-All endpoints below require a session. Roles are project-scoped: `admin` is the project's Admin; `team_member` is an eligible Team Member. "Member" means either role. §4.1 and §4.3–§4.4 are implemented; §4.2 is target and not implemented.
+All endpoints below require a session. Roles are project-scoped: `admin` is the project's Admin; `team_member` is an eligible Team Member. "Member" means either role. §4.1–§4.4 are implemented.
 
 ### 4.1 Projects
 
@@ -140,12 +140,12 @@ All endpoints below require a session. Roles are project-scoped: `admin` is the 
 | POST | `/api/projects/{id}/task-requests` | Team Member | Body `{title, description, comment?}`. Creates an `open` TR; `comment` becomes the first thread row. `201 TR`. |
 | GET | `/api/task-requests/{id}` | Member | `200 TR`. |
 | PATCH | `/api/task-requests/{id}` | Requester | Body `{title?, description?}`. Allowed only while `status` is `changes requested`; otherwise `400 {"detail":"not_editable"}`. `200 TR`. |
-| POST | `/api/task-requests/{id}/resubmit` | Requester | Requires `changes requested`. Sets `status = open`, preserves comments. `200 TR`. |
-| POST | `/api/task-requests/{id}/request-changes` | Admin | Requires `open`. Body `{comment}`; appends the comment and sets `status = changes requested`. `200 TR`. |
-| POST | `/api/task-requests/{id}/reject` | Admin | Requires `open`. Body `{comment?}`; if present it becomes the latest comment. Sets `status = rejected`. `200 TR`. |
-| POST | `/api/task-requests/{id}/accept` | Admin | Requires `open`. Creates the task and sets `status = accepted` in one transaction. `201 Task`. |
+| POST | `/api/task-requests/{id}/resubmit` | Requester | Requires `changes requested`, else `400 {"detail":"not_editable"}`. Sets `status = open`, preserves comments. `200 TR`. |
+| POST | `/api/task-requests/{id}/request-changes` | Admin | Requires `open`, else `400 {"detail":"invalid_transition"}`. Body `{comment}`; appends the comment and sets `status = changes requested`. `200 TR`. |
+| POST | `/api/task-requests/{id}/reject` | Admin | Requires `open`, else `400 {"detail":"invalid_transition"}`. Body `{comment?}`; if present it becomes the latest comment. Sets `status = rejected`. `200 TR`. |
+| POST | `/api/task-requests/{id}/accept` | Admin | Requires `open`, else `400 {"detail":"invalid_transition"}`. Creates the task and sets `status = accepted` in one transaction. `201 Task`. |
 | GET | `/api/task-requests/{id}/comments` | Member | Paginated, oldest-first thread. |
-| POST | `/api/task-requests/{id}/comments` | Member | Body `{body, parent?}`. Append-only. `201 Comment`. |
+| POST | `/api/task-requests/{id}/comments` | Member | Body `{body, parent?}`. Append-only. `parent` must be a comment on the same TR, else `400 {"detail":"invalid_parent"}`. `201 Comment`. |
 
 `TR` object: `{id, project_id, requester: User, title, description, status, created_at, updated_at}`.
 `Comment` object: `{id, task_request_id, author: User, parent_id, body, created_at}`.
@@ -171,7 +171,7 @@ Status values are exactly `open`, `changes requested`, `accepted`, `rejected`. O
 `TaskComment` object: `{id, task_id, author: User, body, created_at}`.
 `Checkpoint` object: `{id, task_id, title, is_complete, position}`.
 
-Task status values are exactly `To-Do`, `In-Progress`, `In-Review`, `Done`. New tasks start `To-Do`. A task with no assignee cannot leave `To-Do`. `source_tr_id` is always `null` until Task Requests arrive in Feature 3.
+Task status values are exactly `To-Do`, `In-Progress`, `In-Review`, `Done`. New tasks start `To-Do`. A task with no assignee cannot leave `To-Do`. `source_tr_id` is set only for a task created by accepting a TR.
 
 ### 4.4 Field-level permissions and transitions
 

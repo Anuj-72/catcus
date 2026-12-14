@@ -1,6 +1,6 @@
 # UML Models
 
-**Status:** Authentication and project/membership models are implemented with Django; their diagrams below match the code. Task Request and task diagrams describe the agreed v1 target and are not implemented. Roles are project-scoped: the same user can be Admin in one project and Team Member in another.
+**Status:** Authentication and the project, membership, Task Request and task models are implemented with Django; their diagrams below match the code. Roles are project-scoped: the same user can be Admin in one project and Team Member in another.
 
 ## 1. Use case diagram
 
@@ -64,7 +64,7 @@ classDiagram
 
 `Session` is Django's `django_session` table. Password is a Django hash (Argon2id first). No token tables exist.
 
-## 3. Class diagram — target project/task domain
+## 3. Class diagram — project/task domain
 
 ```mermaid
 classDiagram
@@ -173,7 +173,7 @@ There is no local JWT verification and no fallback identity. If `/api/auth/me` f
 
 Login follows the same flow with `POST /api/auth/login`; `remember` selects 7-day or 30-day fixed session expiry, set from login.
 
-## 5. Sequence — target Task Request acceptance
+## 5. Sequence — Task Request acceptance
 
 ```plantuml
 @startuml
@@ -197,7 +197,7 @@ BFF --> Admin: Show created task
 
 Any failure rolls back both writes. The TR stays `accepted`; later task progress does not change it.
 
-## 6. Target Task Request state machine
+## 6. Task Request state machine
 
 ```mermaid
 stateDiagram-v2
@@ -212,7 +212,7 @@ stateDiagram-v2
 
 Comments are appended in every state and never rewritten. A rejection reason, when given, is the latest comment.
 
-## 7. Target Task state machine
+## 7. Task state machine
 
 ```mermaid
 stateDiagram-v2
