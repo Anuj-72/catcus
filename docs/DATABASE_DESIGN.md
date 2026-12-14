@@ -67,9 +67,9 @@ Constraints and rules:
 - Exactly one Admin must exist; application logic creates the Admin membership with the project and does not allow removing or demoting it. Role transfer is not in v1.
 - Roles are project-scoped. A user may be Admin in one project and Team Member in another.
 
-## 3. Target: tasks and task requests
+## 3. Tasks and task requests
 
-### 3.1 `tasks` — target
+### 3.1 `tasks` — implemented (Feature 2; `source_tr_id` arrives in Feature 3)
 
 | Column | Type / behaviour |
 |---|---|
@@ -80,7 +80,7 @@ Constraints and rules:
 | `status` | `varchar(20)`, one of `To-Do`, `In-Progress`, `In-Review`, `Done`; default `To-Do` |
 | `assignee_id` | FK `users.id`, nullable, `ON DELETE SET NULL` |
 | `created_by_id` | FK `users.id`, not null, `ON DELETE PROTECT`; the checkpoint issuer |
-| `source_tr_id` | FK `task_requests.id`, nullable, unique, `ON DELETE SET NULL` |
+| `source_tr_id` | FK `task_requests.id`, nullable, unique, `ON DELETE SET NULL`; not migrated yet |
 | `created_at` | timestamptz, auto |
 | `updated_at` | timestamptz, auto |
 
@@ -90,7 +90,7 @@ Rules:
 - A task belongs to exactly one project. Zero or one assignee.
 - The assignee must be a Team Member of the task's project. This crosses tables, so it is enforced in the service layer inside the same transaction that writes the task, not by a database constraint.
 - `created_by_id` is the Admin for an Admin-created task, or the Team Member whose accepted Task Request created the task. That user defines the task's checkpoints.
-- `source_tr_id` links a task to the accepted TR that produced it. Unique so one TR creates at most one task.
+- `source_tr_id` links a task to the accepted TR that produced it. Unique so one TR creates at most one task. Feature 3 adds the column.
 - Removing an assignee sets `assignee_id = NULL` and `status = 'To-Do'`.
 - Removing a user from the project unassigns all their tasks and sets them to `To-Do`. Task rows are otherwise retained.
 - Indexes: `(project_id, status)` and `assignee_id`.
@@ -130,7 +130,7 @@ Rules:
 
 Append-only history: comments are never edited in place. Authorship and timestamp are stored per row. A nullable `parent_id` supports replies; a flat chronological read is also valid. The initial TR submission may carry a comment, stored as the first row. A rejection reason, when supplied, is the latest comment. Index `(task_request_id, created_at)`.
 
-### 3.4 `task_comments` — target
+### 3.4 `task_comments` — implemented (Feature 2)
 
 | Column | Type / behaviour |
 |---|---|
@@ -142,7 +142,7 @@ Append-only history: comments are never edited in place. Authorship and timestam
 
 Append-only task thread, flat rather than threaded. It is how any project member comments on a task, including a Team Member asking to be assigned an unassigned task; only the Admin changes the assignee. Index `(task_id, created_at)`.
 
-### 3.5 `checkpoints` — target
+### 3.5 `checkpoints` — implemented (Feature 2)
 
 | Column | Type / behaviour |
 |---|---|
@@ -156,7 +156,7 @@ Append-only task thread, flat rather than threaded. It is how any project member
 Rules:
 
 - Unique `(task_id, position)`, check `position BETWEEN 1 AND 5`.
-- Zero to five checkpoints per task. The limit is cross-row, so the serializer and service layer enforce it; the database enforces only the position range and uniqueness.
+- Zero to five checkpoints per task. The limit is cross-row, so the service layer enforces it; the database enforces only the position range and uniqueness.
 - Only the assigned Team Member marks completion. A task cannot become `Done` until every checkpoint is complete and the Admin approves; both conditions are service-layer rules.
 
 ## 4. Deletion and integrity summary

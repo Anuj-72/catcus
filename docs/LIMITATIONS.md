@@ -40,7 +40,7 @@ CATCUS currently implements the Figma homepage and the authentication surface: s
 
 ## Product scope
 
-- Projects, project membership, task requests, tasks, checkpoints and progress tracking are not implemented. Their target behaviour is in [`SRS.md`](SRS.md).
+- Projects, project membership, tasks, task comments and checkpoints are implemented in the backend. Task requests and the dashboard's real data are not; their target behaviour is in [`SRS.md`](SRS.md).
 - No account settings, profile editing or account deletion.
 - No admin or user-management UI.
 - The Terms & Conditions link is `href="#"`; there is no destination.
@@ -52,7 +52,7 @@ CATCUS currently implements the Figma homepage and the authentication surface: s
 
 - Backend coverage is the Django test suite. There are no frontend unit or component tests; frontend confidence comes from ESLint, TypeScript, `next build` and the Playwright scripts.
 - Geometry, responsive and visual checks depend on their reference assets and viewport setup; they are regression checks, not a guarantee across browsers.
-- The 31-check functional script exercises the deployed authentication flow; a passing run does not cover project/task behaviour that does not exist yet.
+- The 31-check functional script exercises the deployed authentication flow; a passing run does not cover project or task behaviour, which the frontend does not surface yet.
 
 ## Before exposing this to real users
 

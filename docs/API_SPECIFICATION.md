@@ -114,7 +114,7 @@ There is no refresh endpoint and no refresh token.
 
 ## 4. Project and task API
 
-All endpoints below require a session. Roles are project-scoped: `admin` is the project's Admin; `team_member` is an eligible Team Member. "Member" means either role. §4.1 is implemented; §4.2–§4.4 are target and not implemented.
+All endpoints below require a session. Roles are project-scoped: `admin` is the project's Admin; `team_member` is an eligible Team Member. "Member" means either role. §4.1 and §4.3–§4.4 are implemented; §4.2 is target and not implemented.
 
 ### 4.1 Projects
 
@@ -171,7 +171,7 @@ Status values are exactly `open`, `changes requested`, `accepted`, `rejected`. O
 `TaskComment` object: `{id, task_id, author: User, body, created_at}`.
 `Checkpoint` object: `{id, task_id, title, is_complete, position}`.
 
-Task status values are exactly `To-Do`, `In-Progress`, `In-Review`, `Done`. New tasks start `To-Do`. A task with no assignee cannot leave `To-Do`.
+Task status values are exactly `To-Do`, `In-Progress`, `In-Review`, `Done`. New tasks start `To-Do`. A task with no assignee cannot leave `To-Do`. `source_tr_id` is always `null` until Task Requests arrive in Feature 3.
 
 ### 4.4 Field-level permissions and transitions
 
