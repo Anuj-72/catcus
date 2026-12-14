@@ -48,10 +48,11 @@ async function fetchPage<T>(path: string, sessionId: string): Promise<Page<T>> {
   return { count: body.count, results: body.results as T[] };
 }
 
-async function fetchAll<T>(path: string, sessionId: string): Promise<T[]> {
+export async function fetchAll<T>(path: string, sessionId: string): Promise<T[]> {
   const rows: T[] = [];
+  const separator = path.includes("?") ? "&" : "?";
   for (let page = 1; ; page += 1) {
-    const result = await fetchPage<T>(`${path}?page=${page}`, sessionId);
+    const result = await fetchPage<T>(`${path}${separator}page=${page}`, sessionId);
     rows.push(...result.results);
     if (result.results.length === 0 || rows.length >= result.count) {
       return rows;
