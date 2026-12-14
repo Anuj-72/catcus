@@ -1,6 +1,6 @@
 # Database Design
 
-**Status:** Target schema for the Django/PostgreSQL v1 application. The `accounts` app and Django session table are implemented; the `projects` and `tasks` apps are specified here but not yet created. Alembic/SQLAlchemy and the prototype token tables are historical and excluded.
+**Status:** Target schema for the Django/PostgreSQL v1 application. The `accounts` and `projects` apps and the Django session table are implemented; the `tasks` app is specified here but not yet created. Alembic/SQLAlchemy and the prototype token tables are historical and excluded.
 
 **Primary keys:** `accounts.User` uses a UUID primary key. All new application entities use Django's default `bigint` auto primary key. Foreign keys to `users.id` are therefore UUID.
 
@@ -37,7 +37,7 @@ Session lifetime is fixed at login: 7 days by default, 30 days with Remember Me.
 
 ## 2. Target: projects and membership
 
-### 2.1 `projects` — target
+### 2.1 `projects` — implemented
 
 | Column | Type / behaviour |
 |---|---|
@@ -49,7 +49,7 @@ Session lifetime is fixed at login: 7 days by default, 30 days with Remember Me.
 
 No separate owner column. The creator is recorded solely as the project's `admin` membership row, so there is one source of truth for authorization.
 
-### 2.2 `project_memberships` — target
+### 2.2 `project_memberships` — implemented
 
 | Column | Type / behaviour |
 |---|---|

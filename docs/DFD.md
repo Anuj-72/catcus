@@ -1,6 +1,6 @@
 # Data Flow Diagrams (DFD)
 
-**Status:** Authentication flows are implemented with Django session auth. Project, TR and task flows are the agreed v1 target. The browser never reaches Django or PostgreSQL directly.
+**Status:** Authentication and project/membership flows are implemented with Django. Task Request and task flows are the agreed v1 target. The browser never reaches Django or PostgreSQL directly.
 
 ## 1. System context (Level 0)
 
