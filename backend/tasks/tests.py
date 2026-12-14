@@ -1,10 +1,12 @@
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from rest_framework.test import APIClient
 
 from projects.models import Project, ProjectMembership
 
-from .models import Checkpoint, Task, TaskComment
+from .models import Checkpoint, Task, TaskComment, TaskRequest, TaskRequestComment
 
 User = get_user_model()
 
@@ -432,6 +434,348 @@ class TaskApiTests(TestCase):
         )
 
 
+class TaskRequestApiTests(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.admin = User.objects.create_user(
+            email="admin@example.com",
+            full_name="Admin User",
+            password="Password@12",
+        )
+        self.member = User.objects.create_user(
+            email="member@example.com",
+            full_name="Member User",
+            password="Password@12",
+        )
+        self.other = User.objects.create_user(
+            email="other@example.com",
+            full_name="Other User",
+            password="Password@12",
+        )
+        self.outsider = User.objects.create_user(
+            email="outsider@example.com",
+            full_name="Outsider User",
+            password="Password@12",
+        )
+        self.client.force_login(self.admin)
+        response = self.client.post(
+            "/api/projects", {"name": "Alpha"}, format="json"
+        )
+        assert response.status_code == 201
+        self.project = Project.objects.get(pk=response.json()["id"])
+        for user in (self.member, self.other):
+            ProjectMembership.objects.create(
+                project=self.project,
+                user=user,
+                role=ProjectMembership.Role.TEAM_MEMBER,
+            )
+
+    def submit(self, title="Need access", **overrides):
+        self.client.force_login(self.member)
+        response = self.client.post(
+            f"/api/projects/{self.project.id}/task-requests",
+            {
+                "title": title,
+                "description": "Please add SSO",
+                **overrides,
+            },
+            format="json",
+        )
+        assert response.status_code == 201, response.content
+        return TaskRequest.objects.get(pk=response.json()["id"])
+
+    def test_submission_stores_first_comment_and_list_is_member_scoped(self):
+        task_request = self.submit(comment="Urgent")
+
+        assert task_request.status == "open"
+        assert task_request.requester_id == self.member.id
+        comment = TaskRequestComment.objects.get(task_request=task_request)
+        assert comment.body == "Urgent"
+        assert comment.author_id == self.member.id
+
+        self.client.force_login(self.other)
+        listing = self.client.get(
+            f"/api/projects/{self.project.id}/task-requests"
+        )
+        by_status = self.client.get(
+            f"/api/projects/{self.project.id}/task-requests",
+            {"status": "rejected"},
+        )
+        by_requester = self.client.get(
+            f"/api/projects/{self.project.id}/task-requests",
+            {"requester_id": str(self.member.id)},
+        )
+        assert listing.json()["count"] == 1
+        assert by_status.json()["count"] == 0
+        assert by_requester.json()["results"][0]["id"] == task_request.id
+
+        self.client.force_login(self.admin)
+        forbidden = self.client.post(
+            f"/api/projects/{self.project.id}/task-requests",
+            {"title": "Nope", "description": "Nope"},
+            format="json",
+        )
+        assert forbidden.status_code == 403
+
+        self.client.force_login(self.outsider)
+        assert (
+            self.client.get(
+                f"/api/projects/{self.project.id}/task-requests"
+            ).status_code
+            == 404
+        )
+
+    def test_edit_and_resubmit_follow_changes_requested(self):
+        task_request = self.submit(comment="Initial")
+        self.client.force_login(self.member)
+
+        too_early = self.client.patch(
+            f"/api/task-requests/{task_request.id}",
+            {"title": "Rename"},
+            format="json",
+        )
+        assert too_early.status_code == 400
+        assert too_early.json() == {"detail": "not_editable"}
+
+        self.client.force_login(self.admin)
+        requested = self.client.post(
+            f"/api/task-requests/{task_request.id}/request-changes",
+            {"comment": "Add steps"},
+            format="json",
+        )
+        assert requested.status_code == 200
+        assert requested.json()["status"] == "changes requested"
+
+        self.client.force_login(self.other)
+        forbidden_edit = self.client.patch(
+            f"/api/task-requests/{task_request.id}",
+            {"title": "Hijack"},
+            format="json",
+        )
+        forbidden_resubmit = self.client.post(
+            f"/api/task-requests/{task_request.id}/resubmit"
+        )
+        assert forbidden_edit.status_code == 403
+        assert forbidden_resubmit.status_code == 403
+
+        self.client.force_login(self.member)
+        edited = self.client.patch(
+            f"/api/task-requests/{task_request.id}",
+            {"title": "Need SSO", "description": "With steps"},
+            format="json",
+        )
+        resubmitted = self.client.post(
+            f"/api/task-requests/{task_request.id}/resubmit"
+        )
+        twice = self.client.post(
+            f"/api/task-requests/{task_request.id}/resubmit"
+        )
+
+        assert edited.status_code == 200
+        assert edited.json()["title"] == "Need SSO"
+        assert resubmitted.status_code == 200
+        assert resubmitted.json()["status"] == "open"
+        assert twice.status_code == 400
+        assert twice.json() == {"detail": "not_editable"}
+        assert [
+            row.body for row in task_request.comments.all()
+        ] == ["Initial", "Add steps"]
+
+    def test_only_admin_reviews_and_only_open_requests(self):
+        task_request = self.submit()
+
+        self.client.force_login(self.member)
+        for action, body in (
+            ("request-changes", {"comment": "x"}),
+            ("reject", {}),
+            ("accept", {}),
+        ):
+            response = self.client.post(
+                f"/api/task-requests/{task_request.id}/{action}",
+                body,
+                format="json",
+            )
+            assert response.status_code == 403
+
+        self.client.force_login(self.admin)
+        blank = self.client.post(
+            f"/api/task-requests/{task_request.id}/request-changes",
+            {"comment": "  "},
+            format="json",
+        )
+        assert blank.status_code == 400
+
+        rejected = self.client.post(
+            f"/api/task-requests/{task_request.id}/reject", {}, format="json"
+        )
+        again = self.client.post(
+            f"/api/task-requests/{task_request.id}/accept"
+        )
+        assert rejected.status_code == 200
+        assert rejected.json()["status"] == "rejected"
+        assert again.status_code == 400
+        assert again.json() == {"detail": "invalid_transition"}
+
+        self.client.force_login(self.outsider)
+        assert (
+            self.client.post(
+                f"/api/task-requests/{task_request.id}/accept"
+            ).status_code
+            == 404
+        )
+
+    def test_rejection_reason_is_the_latest_comment(self):
+        with_reason = self.submit()
+        self.client.force_login(self.admin)
+        rejected = self.client.post(
+            f"/api/task-requests/{with_reason.id}/reject",
+            {"comment": "Out of scope"},
+            format="json",
+        )
+
+        without_reason = self.submit()
+        self.client.force_login(self.admin)
+        plain = self.client.post(
+            f"/api/task-requests/{without_reason.id}/reject", {}, format="json"
+        )
+
+        assert rejected.status_code == 200
+        assert [
+            row.body for row in with_reason.comments.all()
+        ] == ["Out of scope"]
+        assert plain.status_code == 200
+        assert not without_reason.comments.exists()
+
+    def test_accept_creates_one_task_assigned_to_the_requester(self):
+        task_request = self.submit(description="Details")
+        self.client.force_login(self.admin)
+
+        response = self.client.post(f"/api/task-requests/{task_request.id}/accept")
+        task = Task.objects.get()
+
+        assert response.status_code == 201
+        assert response.json()["status"] == "To-Do"
+        assert response.json()["assignee"]["id"] == str(self.member.id)
+        assert response.json()["issuer"]["id"] == str(self.member.id)
+        assert response.json()["source_tr_id"] == task_request.id
+        assert task.source_tr_id == task_request.id
+
+        task_request.refresh_from_db()
+        assert task_request.status == "accepted"
+
+        twice = self.client.post(f"/api/task-requests/{task_request.id}/accept")
+        assert twice.status_code == 400
+        assert twice.json() == {"detail": "invalid_transition"}
+        assert Task.objects.count() == 1
+
+        self.client.force_login(self.member)
+        detail = self.client.get(f"/api/tasks/{task.id}")
+        assert detail.json()["source_tr_id"] == task_request.id
+
+    def test_acceptance_rolls_back_when_task_creation_fails(self):
+        task_request = self.submit()
+        self.client.force_login(self.admin)
+        self.client.raise_request_exception = False
+
+        with patch(
+            "tasks.services.Task.objects.create",
+            side_effect=RuntimeError,
+        ):
+            response = self.client.post(
+                f"/api/task-requests/{task_request.id}/accept"
+            )
+
+        task_request.refresh_from_db()
+        assert response.status_code == 500
+        assert task_request.status == "open"
+        assert not Task.objects.exists()
+
+    def test_replies_are_threaded_and_scoped_to_the_request(self):
+        task_request = self.submit()
+        other_request = self.submit(title="Other")
+        self.client.force_login(self.other)
+
+        root = self.client.post(
+            f"/api/task-requests/{task_request.id}/comments",
+            {"body": "Root"},
+            format="json",
+        )
+        reply = self.client.post(
+            f"/api/task-requests/{task_request.id}/comments",
+            {"body": "Reply", "parent_id": root.json()["id"]},
+            format="json",
+        )
+        invalid = self.client.post(
+            f"/api/task-requests/{other_request.id}/comments",
+            {"body": "Bad", "parent_id": root.json()["id"]},
+            format="json",
+        )
+        listing = self.client.get(
+            f"/api/task-requests/{task_request.id}/comments"
+        )
+
+        assert root.status_code == 201
+        assert reply.status_code == 201
+        assert reply.json()["parent_id"] == root.json()["id"]
+        assert invalid.status_code == 400
+        assert invalid.json() == {"detail": "invalid_parent"}
+        assert [row["body"] for row in listing.json()["results"]] == [
+            "Root",
+            "Reply",
+        ]
+
+        self.client.force_login(self.outsider)
+        assert (
+            self.client.get(
+                f"/api/task-requests/{task_request.id}/comments"
+            ).status_code
+            == 404
+        )
+
+    def test_member_removal_keeps_request_history(self):
+        task_request = self.submit(comment="History")
+        self.client.force_login(self.admin)
+
+        response = self.client.delete(
+            f"/api/projects/{self.project.id}/members/{self.member.id}"
+        )
+
+        task_request.refresh_from_db()
+        assert response.status_code == 204
+        assert task_request.status == "open"
+        assert task_request.requester_id == self.member.id
+        assert task_request.comments.count() == 1
+
+    def test_project_deletion_cascades_requests_and_comments(self):
+        self.submit(comment="History")
+        self.client.force_login(self.admin)
+
+        response = self.client.delete(
+            f"/api/projects/{self.project.id}",
+            {"confirm_name": "Alpha"},
+            format="json",
+        )
+
+        assert response.status_code == 204
+        assert not TaskRequest.objects.exists()
+        assert not TaskRequestComment.objects.exists()
+
+    def test_unauthenticated_requests_are_rejected(self):
+        task_request = self.submit()
+        anonymous = APIClient()
+
+        assert (
+            anonymous.get(f"/api/task-requests/{task_request.id}").status_code
+            == 401
+        )
+        assert (
+            anonymous.get(
+                f"/api/projects/{self.project.id}/task-requests"
+            ).status_code
+            == 401
+        )
+
+
 class TaskCsrfTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(
@@ -460,6 +804,37 @@ class TaskCsrfTests(TestCase):
         response = self.client.post(
             f"/api/projects/{self.project.id}/tasks",
             {"title": "Work"},
+            format="json",
+            HTTP_X_CSRFTOKEN=token,
+        )
+
+        assert response.status_code == 201
+
+    def test_task_request_mutations_require_csrf(self):
+        member = User.objects.create_user(
+            email="tr-csrf@example.com",
+            full_name="TR CSRF User",
+            password="Password@12",
+        )
+        ProjectMembership.objects.create(
+            project=self.project,
+            user=member,
+            role=ProjectMembership.Role.TEAM_MEMBER,
+        )
+        self.client.force_login(member)
+        payload = {"title": "Work", "description": "Details"}
+
+        response = self.client.post(
+            f"/api/projects/{self.project.id}/task-requests",
+            payload,
+            format="json",
+        )
+        assert response.status_code == 403
+
+        token = self.client.get("/api/auth/csrf").json()["csrf_token"]
+        response = self.client.post(
+            f"/api/projects/{self.project.id}/task-requests",
+            payload,
             format="json",
             HTTP_X_CSRFTOKEN=token,
         )
