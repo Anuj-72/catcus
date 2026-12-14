@@ -105,6 +105,13 @@ These are Next.js Server Actions or Route Handlers, not Django endpoints.
 | `/signup` | Renders the signup form; submits through `signupAction`. |
 | `/login` | Renders the login form; submits through `loginAction`. |
 | `/dashboard` | Protected page; loads the current user and dashboard data. |
+| `/projects` | Protected page; lists the user's projects and creates one. |
+| `/projects/[id]` | Protected page; project detail, members and Admin-only edit/delete controls. |
+| `createProjectAction` | Creates a project through Django and redirects to its detail page. |
+| `updateProjectAction` | Edits name and description, then reloads the detail page. |
+| `deleteProjectAction` | Sends the typed project name as `confirm_name`, then returns to `/projects`. |
+| `addMemberAction` | Adds an existing account by email as a Team Member. |
+| `removeMemberAction` | Removes a Team Member; Django unassigns their tasks in the same transaction. |
 | `signupAction` | Fetches CSRF, registers, stores session cookies. |
 | `loginAction` | Fetches CSRF, logs in, stores session cookies. |
 | `logoutAction` | Calls Django logout as possible, clears cookies, redirects. |
@@ -120,16 +127,16 @@ All endpoints below require a session. Roles are project-scoped: `admin` is the 
 
 | Method | Path | Permission | Notes |
 |---|---|---|---|
-| GET | `/api/projects` | Authenticated | Projects where the caller has a membership. Paginated. |
+| GET | `/api/projects` | Authenticated | Projects where the caller has a membership. Paginated; each row includes the caller's `role`. |
 | POST | `/api/projects` | Authenticated | Body `{name, description?}`. Creates the project and the caller's `admin` membership atomically. `201 Project`. |
-| GET | `/api/projects/{id}` | Member | `200 Project`. |
+| GET | `/api/projects/{id}` | Member | `200 Project`, with the caller's `role`. |
 | PATCH | `/api/projects/{id}` | Admin | Body `{name?, description?}`. `200 Project`. |
 | DELETE | `/api/projects/{id}` | Admin | Body `{confirm_name}` must equal `name`, else `400 {"detail":"name_mismatch"}`. Hard-deletes the project and its memberships, tasks, TRs, comments and checkpoints. `204`. |
 | GET | `/api/projects/{id}/members` | Member | Paginated memberships. |
 | POST | `/api/projects/{id}/members` | Admin | Body `{email}`. Adds an existing account as `team_member`. `201 Membership`; `404 {"detail":"account_not_found"}`; `409 {"detail":"already_member"}`. |
 | DELETE | `/api/projects/{id}/members/{user_id}` | Admin | Deletes the membership, unassigns that user's tasks in the project and sets them to `To-Do`. `204`. Removing the Admin's own membership returns `400 {"detail":"cannot_remove_admin"}`. |
 
-`Project` object: `{id, name, description, created_at, updated_at}`.
+`Project` object: `{id, name, description, role, created_at, updated_at}`. `role` is the caller's own membership role (`admin` or `team_member`) in that project, so a client can show or hide Admin controls without inferring it from the member list.
 `Membership` object: `{id, project_id, user: User, role, joined_at}`.
 
 ### 4.2 Task Requests

@@ -1,6 +1,6 @@
 # Current limitations
 
-CATCUS currently implements the Figma homepage, the authentication surface and a read-only dashboard: signup, login, session-backed dashboard entry and logout work end to end against PostgreSQL and are deployed on Vercel Services + Neon. The dashboard shows the signed-in user's persisted projects, tasks and task requests. Project, membership, Task Request, task and checkpoint mutations are implemented in the backend but are not yet surfaced in the frontend. This document records what the system does not do yet.
+CATCUS currently implements the Figma homepage, the authentication surface, the dashboard and the projects screens: signup, login, session-backed dashboard entry and logout work end to end against PostgreSQL and are deployed on Vercel Services + Neon. The dashboard shows the signed-in user's persisted projects, tasks and task requests; `/projects` and `/projects/[id]` create, edit and delete projects and manage membership. Task Request, task, checkpoint and comment mutations are implemented in the backend but are not yet surfaced in the frontend. This document records what the system does not do yet.
 
 ## Authentication and security
 
@@ -40,11 +40,12 @@ CATCUS currently implements the Figma homepage, the authentication surface and a
 
 ## Product scope
 
-- Projects, project membership, Task Requests, tasks, comments and checkpoints are implemented in the backend. The dashboard reads them for the signed-in user; project, task and Task Request workflows are not yet available in the frontend. The target behaviour is in [`SRS.md`](SRS.md).
+- Projects and project membership are implemented in the backend and surfaced at `/projects` and `/projects/[id]`. Task Requests, tasks, comments and checkpoints are implemented in the backend; the dashboard reads them, but task and Task Request workflows are not yet available in the frontend. The target behaviour is in [`SRS.md`](SRS.md).
 - No account settings, profile editing or account deletion.
 - No admin or user-management UI.
 - The Terms & Conditions link is `href="#"`; there is no destination.
-- **The dashboard is read-only.** It shows the user's project, task and task request counts, up to three projects with task counts, and up to three recent task requests; there is no create, edit or detail view yet, so the former "New project", "Review access" and placeholder navigation were removed instead of left inert. Only Overview remains in the sidebar; there are no `/projects`, `/activity` or `/settings` routes.
+- **The dashboard is read-only.** It shows the user's project, task and task request counts, up to three projects with task counts, and up to three recent task requests. Project management happens on `/projects`: project rows link there, and the sidebar has Overview and Projects. There are no `/activity` or `/settings` routes.
+- The projects screens have no Figma frame; they reuse the dashboard's measured frame and visual language. Long project lists and member lists scroll inside the content column, and the list reads every project without pagination controls.
 - The dashboard loads every project the user belongs to and reads one page of tasks and task requests per project. A user with many projects costs proportionally more API calls; an aggregate endpoint is needed before that becomes large.
 - Access keys, activity feed, real-time collaboration, chat, attachments, billing, notifications, invitations, due dates and priorities are out of v1 scope.
 
@@ -52,7 +53,7 @@ CATCUS currently implements the Figma homepage, the authentication surface and a
 
 - Backend coverage is the Django test suite. There are no frontend unit or component tests; frontend confidence comes from ESLint, TypeScript, `next build` and the Playwright scripts.
 - Geometry, responsive and visual checks depend on their reference assets and viewport setup; they are regression checks, not a guarantee across browsers.
-- The 31-check functional script exercises the deployed authentication flow; a passing run does not cover project or task behaviour, which the frontend does not surface yet.
+- The 42-check functional script exercises the authentication flow and the project journey (create, edit, members, role gating, delete). A passing run does not cover task or Task Request behaviour, which the frontend does not surface yet.
 
 ## Before exposing this to real users
 
