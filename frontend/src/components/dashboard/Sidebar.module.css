@@ -32,7 +32,7 @@
   height: calc(72 * var(--u));
 }
 
-/* `199:130`: 250 wide, five 48px rows 8 apart. */
+/* `199:130`: 250 wide. Only Overview remains, so the row count is now one. */
 .nav {
   display: flex;
   flex: none;

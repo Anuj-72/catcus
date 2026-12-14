@@ -71,7 +71,7 @@
 
 /* Each column carries a 41px heading and its list, 16 apart. */
 .projects,
-.activity {
+.requests {
   display: flex;
   flex-direction: column;
   gap: calc(16 * var(--u));
@@ -81,6 +81,6 @@
   width: calc(681 * var(--u));
 }
 
-.activity {
+.requests {
   width: calc(330 * var(--u));
 }

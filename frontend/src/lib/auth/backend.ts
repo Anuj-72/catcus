@@ -232,6 +232,15 @@ export async function authenticateUser(input: {
   };
 }
 
+/** Authenticated read on behalf of a Server Component; the session is the authority. */
+export async function getJson<T>(path: string, sessionId: string): Promise<T> {
+  const response = await request(path, {
+    cookie: `sessionid=${sessionId}`,
+    unauthorized: "invalid_token",
+  });
+  return (await readJson(response)) as T;
+}
+
 export async function getCurrentUser(
   sessionId: string,
 ): Promise<BackendUser> {
