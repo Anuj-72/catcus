@@ -1,7 +1,8 @@
 # CATCUS frontend
 
 Next.js (App Router, TypeScript strict) reproduction of four Figma frames with
-backend-backed auth. Server Actions call FastAPI, which stores accounts in PostgreSQL.
+backend-backed auth. Server Actions call the private Django/DRF service, which
+stores accounts in PostgreSQL and owns the session and authorization.
 
 | View | Figma frame | Route |
 |---|---|---|
@@ -20,16 +21,15 @@ There is no error-state frame in the current design; the red border and message 
 ```bash
 cd frontend
 npm install
-cp .env.example .env.local      # then put the same 32+ char JWT_SECRET as backend/.env
-npm run up                      # PostgreSQL + FastAPI + Next.js
+cp .env.example .env.local      # BACKEND_URL, nothing else
+npm run up                      # PostgreSQL + Django + Next.js
 ```
 
-`BACKEND_URL` points at the FastAPI service (`http://127.0.0.1:8000` by default)
-and is read only on the server. FastAPI issues the session JWT (HS256) and Next.js
-verifies it with `JWT_SECRET`, `JWT_ISSUER` and `JWT_AUDIENCE`. The secret is
-required: the app throws if it is missing or shorter than 32 characters, and it
-must be identical in `frontend/.env.local` and `backend/.env`. Generate one with
-`openssl rand -base64 32`.
+`BACKEND_URL` points at the private Django service (`http://127.0.0.1:8000` by
+default) and is read only on the server. Django issues `sessionid` and
+`csrftoken`; the BFF stores both as `HttpOnly` cookies on the Next.js origin and
+forwards them on API calls. The session is opaque to Next.js — there is no local
+JWT verification and no frontend secret.
 
 **Seeded account:** `andrewmartin@catcus.com` / `Password@12` (the same strings
 that appear as placeholder copy in the design), inserted by `npm run up`. New
@@ -55,10 +55,10 @@ src/
     ui/                     TextField, Checkbox, PrimaryButton, SocialButton
     dashboard/              Sidebar, AccountBar, WelcomeHeader, StatCard, ProjectTable,
                             ActivityList, SecurityReminder, ActionButton, SectionHeading, LogoutButton
-  lib/auth/                 jwt.ts, session.ts, backend.ts, actions.ts, validation.ts, user.ts
+  lib/auth/                 session.ts, backend.ts, actions.ts, validation.ts, user.ts
   lib/dashboard/data.ts     the dashboard frame's prototype content (see LIMITATIONS.md)
-  app/api/auth/refresh/     refresh-token Route Handler
-  proxy.ts                  route protection (Next 16 proxy, verifies the JWT)
+  app/api/auth/clear-session/  clears the local cookies and redirects
+  proxy.ts                  route protection (Next 16 proxy, checks that a session cookie exists)
 scripts/                    visual / geometry / functional / responsive checks
 public/assets/              homepage/, auth/ and dashboard/ assets, copied from Figma
 ```
@@ -260,12 +260,11 @@ box, type size, weight, tracking and colour, plus the one calibrated tracking va
 ## Auth flow
 
 - `lib/auth/actions.ts` — `loginAction`, `signupAction`, `logoutAction` (`"use server"`), used through `useActionState`. Failure returns `{ error, ...values }` so the typed email survives; a wrong password and an unknown email return the same message.
-- `lib/auth/backend.ts` — server-only FastAPI client. It calls `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/me` and `/auth/logout` with a 15-second timeout and maps `409`/`401`/unreachable responses to form messages. The browser never sees the backend URL.
-- `lib/auth/jwt.ts` — verifies the backend token with `jose`: HS256 signature, issuer, audience and expiry. There is no frontend signing.
-- `lib/auth/session.ts` — stores the access JWT in `catcus_session` and the opaque refresh token in `catcus_refresh`; both are `httpOnly`, `sameSite: lax`, and `secure` in production. Access tokens last 1 hour; refresh tokens last 7 days by default or 30 days with "Remember Me".
-- `src/proxy.ts` — redirects unauthenticated `/dashboard/*` to `/login`, sends signed-in users away from `/login` and `/signup`, and routes expired sessions to the refresh handler without doing backend I/O in Proxy.
-- `app/api/auth/refresh/route.ts` — rotates refresh tokens through FastAPI, writes replacement HttpOnly cookies, and redirects back to the requested dashboard path. Refresh credentials never enter browser JavaScript or `sessionStorage`.
-- The dashboard redirects to `/api/auth/clear-session`, which deletes the cookie and returns to `/login`, when the backend rejects the token. If the backend is unreachable, the dashboard keeps the locally verified session instead of signing everyone out; revocation cannot be checked until the API is back.
+- `lib/auth/backend.ts` — server-only Django client. It calls `GET /api/auth/csrf`, then `POST /api/auth/register` or `/login`, and later `/api/auth/me` and `/logout`, with a 15-second timeout. It sends `X-CSRFToken` and `Origin`, and maps `409`/`401`/unreachable responses to form messages. The browser never sees the backend URL.
+- `lib/auth/session.ts` — stores `sessionid` and `csrftoken` as `HttpOnly`, `SameSite=Lax` cookies, `Secure` in production. Session lifetime is fixed by Django at 7 days, or 30 days with Remember Me.
+- `src/proxy.ts` — redirects a request without a `sessionid` cookie from `/dashboard/*` to `/login`, and a request with a cookie away from `/login` and `/signup`. It does no backend I/O; Django remains the authority.
+- `app/api/auth/clear-session/route.ts` — deletes the local cookies and redirects to `/login`.
+- There is no refresh endpoint and no local token verification. When `/api/auth/me` rejects the session, the dashboard goes to `/api/auth/clear-session` and renders the login page; an unauthenticated request is never shown dashboard data.
 
 ## Checks
 
@@ -274,7 +273,7 @@ default to `BASE_URL=http://localhost:3100`; override it if your port differs.
 
 ```bash
 BASE_URL=http://localhost:3000 npm run check:geometry     # 211 box/style assertions, +-0.5 px
-BASE_URL=http://localhost:3000 npm run check:functional   # auth/route/cookie/token checks
+BASE_URL=http://localhost:3000 npm run check:functional   # auth/route/cookie checks
 BASE_URL=http://localhost:3000 npm run check:visual       # frame-size screenshots + pixelmatch
 BASE_URL=http://localhost:3000 npm run check:responsive   # no scrollbars at 6 viewport sizes
 ```

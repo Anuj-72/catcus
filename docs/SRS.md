@@ -12,25 +12,25 @@ This is also a full-stack learning project. The target implementation will use N
 
 ## 2. Existing CATCUS baseline
 
-The current repository contains a working prototype. Its implemented stack is **Next.js + FastAPI + SQLAlchemy/Alembic + PostgreSQL**. It is not yet a Django/DRF application.
+The repository now runs **Next.js + Django/DRF + PostgreSQL**. The authentication layer was ported from the original FastAPI/SQLAlchemy/Alembic backend, which was removed. Project, membership, TR, task and checkpoint features are not implemented yet.
 
-### 2.1 Implemented in the current prototype
+### 2.1 Implemented in the current application
 
 | Capability | Current implementation |
 |---|---|
 | Public homepage | Static Next.js page at `/`. |
 | Signup UI | Collects first name, last name, email, password, and a terms checkbox. |
-| Registration | Next.js Server Action calls FastAPI `POST /auth/register`; FastAPI hashes passwords with Argon2id and stores users in PostgreSQL. |
-| Login | Email/password login through FastAPI `POST /auth/login`; Remember Me changes refresh-token lifetime. |
-| Logout | Attempts backend token revocation and clears browser cookies even if revocation fails. |
-| Current-user lookup | FastAPI `GET /auth/me` validates the bearer token, checks revocation, and retrieves the active user. |
-| Session/token lifecycle | One-hour HS256 access JWT and opaque rotating refresh token; refresh-token hashes are persisted. Default refresh lifetime is seven days, or thirty days with Remember Me. |
-| Browser session handling | Next.js stores access and refresh credentials in separate HttpOnly cookies. |
-| Protected dashboard entry | Next.js route proxy checks the session cookie and handles sessions that need refresh. |
-| Dashboard identity | Dashboard loads the current user's name and email; it can fall back to locally verified claims during a backend outage. |
-| Backend health endpoint | FastAPI `GET /health` checks PostgreSQL connectivity. |
+| Registration | Next.js Server Action calls Django `POST /api/auth/register`; Django hashes passwords with Argon2id and stores users in PostgreSQL. |
+| Login | Email/password login through Django `POST /api/auth/login`; Remember Me changes the session lifetime. |
+| Logout | Django `POST /api/auth/logout` flushes the server-side session; Next.js clears its local cookies even if the call fails. |
+| Current-user lookup | Django `GET /api/auth/me` validates the session and returns the active user. |
+| Session lifecycle | Database-backed Django session and CSRF token; fixed 7-day expiry, or 30 days with Remember Me. |
+| Browser session handling | Next.js stores `sessionid` and `csrftoken` as HttpOnly cookies on its own origin. |
+| Protected dashboard entry | Next.js route proxy checks that a session cookie exists; Django remains the authority. |
+| Dashboard identity | Dashboard loads the current user's name and email from `/api/auth/me`; there is no local fallback identity. |
+| Backend health endpoint | Django `GET /api/health` checks PostgreSQL connectivity. |
 
-These are **current CATCUS prototype behaviors**, not completed Django features. Target authentication behavior must be re-implemented in Django/DRF; the existing FastAPI service will not remain as a second backend.
+These authentication behaviors are implemented in the current Django application. Project and task behavior remains target scope from FR-06 onward.
 
 ### 2.2 Presentational or placeholder content, not product functionality
 
@@ -44,9 +44,9 @@ The current dashboard is not a product-scope constraint. It will be redesigned a
 
 ### 2.3 Existing verification and deployment notes
 
-The repository includes backend tests and frontend scripts for authentication/route/cookie behavior, geometry, visual comparison, and responsive overflow. These verify aspects of the current prototype only and do not establish that the new Django-backed scope is implemented.
+The repository includes Django tests and frontend scripts for authentication/route/cookie behavior, geometry, visual comparison, and responsive overflow. These verify the current application only and do not establish that project/task scope is implemented.
 
-The repository's deployment documentation has described a Vercel/Neon target topology, but the project plan records it as unverified. Deployment status should be confirmed separately before treating the complete production topology as established.
+Production runs on Vercel Services (public Next.js `web`, private Django `api`) with Neon PostgreSQL, and the authentication port is verified end to end. Preview deployments cannot authenticate unless Preview-scoped database and secret variables are added.
 
 ## 3. Target users and project roles
 
@@ -83,15 +83,15 @@ A user may be Admin of one project and Team Member of another, and may belong to
 
 ## 5. Functional requirements
 
-Status: **Existing** means implemented only in the current FastAPI prototype; **Port** means behavior is to be re-implemented in the target Django/DRF stack; **Planned** means new target functionality, not yet implemented.
+Status: **Existing** means implemented in the current Django application; **Planned** means target functionality, not yet implemented.
 
 | ID | Requirement | Status | Acceptance condition |
 |---|---|---|---|
-| FR-01 | Register an account | Existing / Port | A visitor can register with name, email, and password; the target backend validates input, stores a password hash, and rejects a duplicate email consistently. |
-| FR-02 | Log in | Existing / Port | A registered user can authenticate and establish a target-app session; invalid credentials do not reveal whether an account exists. |
-| FR-03 | Log out | Existing / Port | A user can end their session; local credentials are cleared and server-side invalidation follows the selected Django authentication design. |
-| FR-04 | Retrieve current-user identity | Existing / Port | An authenticated user can retrieve their own profile; unauthenticated requests are rejected. |
-| FR-05 | Protect signed-in application pages | Existing / Port | Unauthenticated users cannot use protected application pages or APIs. |
+| FR-01 | Register an account | Existing | A visitor can register with name, email, and password; the target backend validates input, stores a password hash, and rejects a duplicate email consistently. |
+| FR-02 | Log in | Existing | A registered user can authenticate and establish a target-app session; invalid credentials do not reveal whether an account exists. |
+| FR-03 | Log out | Existing | A user can end their session; local credentials are cleared and server-side invalidation follows the selected Django authentication design. |
+| FR-04 | Retrieve current-user identity | Existing | An authenticated user can retrieve their own profile; unauthenticated requests are rejected. |
+| FR-05 | Protect signed-in application pages | Existing | Unauthenticated users cannot use protected application pages or APIs. |
 | FR-06 | Create and manage projects | Planned | An authenticated user can create a project with a name and description and becomes its Project Admin. The Admin can view, edit, and hard-delete that project. |
 | FR-07 | Manage project members | Planned | The Admin can view membership, add an existing account as a Team Member, and remove a Team Member. A user may belong to multiple projects. Membership is unique per project/user pair. |
 | FR-08 | Create and manage tasks | Planned | A Project Admin can create a task in the project. A task can be unassigned or have at most one assignee, who must be a Team Member of that project. |
@@ -120,7 +120,7 @@ Removing a Team Member from one task affects only that task. Removing a Team Mem
 
 ## 6. Non-functional requirements
 
-- **NFR-01 Security and privacy:** Require authentication for protected operations. Enforce project membership and role rules in the backend on every request; UI-only checks are insufficient. Users must not read or modify another project's data without membership and permission. Hash passwords using a suitable password-hashing mechanism. Never expose or log passwords, password hashes, access/refresh tokens, or secrets. The precise authentication mechanism and credential transport remain a design decision.
+- **NFR-01 Security and privacy:** Require authentication for protected operations. Enforce project membership and role rules in the backend on every request; UI-only checks are insufficient. Users must not read or modify another project's data without membership and permission. Hash passwords using a suitable password-hashing mechanism. Never expose or log passwords, password hashes, session identifiers, CSRF tokens, or secrets. Authentication uses Django database-backed sessions with CSRF protection; Next.js forwards the session server-to-server and the browser never calls Django.
 - **NFR-02 Data integrity:** Enforce unique project membership, no more than one assignee per task, assignee eligibility within the project, and a maximum of five checkpoints. Validate permitted task/TR status changes on the backend. Accepting a TR and creating its task must be atomic. Project deletion and its required dependent-record deletion must not leave partial records.
 - **NFR-03 Usability and accessibility:** Core project and task workflows must be understandable and usable on desktop and mobile-sized screens. Forms and controls must have meaningful accessible names, keyboard operation, and visible focus indicators. Target WCAG 2.2 AA for the implemented interface.
 - **NFR-04 Reliability:** Invalid input and expected failures must return clear, consistent responses and must not partially apply a workflow. Django migrations must initialize a fresh database reproducibly.
@@ -130,13 +130,13 @@ Removing a Team Member from one task affects only that task. Removing a Team Mem
 
 ## 7. Technology and migration constraints
 
-### 7.1 Current prototype
+### 7.1 Current application
 
 - Frontend: Next.js App Router, React, and TypeScript.
-- Backend: Python FastAPI.
-- ORM and migrations: SQLAlchemy 2.x and Alembic.
+- Backend and API: Python Django with Django REST Framework.
+- ORM and migrations: Django ORM and Django migrations.
 - Database: PostgreSQL.
-- Authentication: Backend-issued HS256 access JWT, opaque rotating refresh token, and HttpOnly cookies managed by Next.js.
+- Authentication: Django database-backed sessions with CSRF protection; HttpOnly session and CSRF cookies on the Next.js origin.
 
 ### 7.2 Agreed target stack
 
@@ -146,17 +146,17 @@ Removing a Team Member from one task affects only that task. Removing a Team Mem
 - Database: PostgreSQL.
 - Backend structure: one Django backend, organised initially as a modular monolith. Do not retain FastAPI as a parallel service.
 
-The existing authentication behavior is to be ported/re-implemented in Django rather than redesigned from scratch. The target database starts empty: existing CATCUS user rows, tokens, and other records are not migrated. The exact Django authentication mechanism, credential transport, and detailed API contract are deferred to architecture/API planning.
+The authentication port is complete: Django session authentication replaced the FastAPI JWT implementation, and the target database starts empty because existing CATCUS user rows and tokens were not migrated. The architecture is recorded in [`ARCHITECTURE.md`](ARCHITECTURE.md), the schema in [`DATABASE_DESIGN.md`](DATABASE_DESIGN.md), and the API contract in [`API_SPECIFICATION.md`](API_SPECIFICATION.md).
 
 ## 8. Deferred design decisions
 
 These do not change the agreed v1 scope, but must be settled during detailed design:
 
-1. Django authentication mechanism and credential transport, including how Next.js communicates with the API and how the existing auth behavior maps to Django.
-2. Django user-model details; this must be decided before the first Django migration.
-3. Exact API routes, request/response schemas, error format, pagination defaults, and filtering/ordering behavior.
-4. Exact task fields beyond the agreed workflow, and whether due dates or priorities are added in a later release.
-5. Operational deployment, backup, retention, and performance targets.
+Authentication, the user model, the schema and the API contract are settled in the linked design documents. Remaining deferred decisions:
+
+1. Exact task fields beyond the agreed workflow, and whether due dates or priorities are added in a later release.
+2. Operational backup, retention, logging and performance targets.
+3. Any change to the documented project/task API contract after implementation begins.
 
 ## 9. MVP completion criteria
 

@@ -1,8 +1,10 @@
 # System Architecture
 
-**Status:** The target architecture for the CATCUS v1 Django/DRF application is agreed and recorded in §2–§4. §1 is the historical baseline of the implemented Next.js + FastAPI prototype; it is not the target design.
+**Status:** The target architecture for the CATCUS v1 Django/DRF application is agreed and recorded in §2–§4. The Django session-authentication port is implemented and verified in production; §2.5, §2.7 and §2.8 record the deployed behaviour. §1 is the historical baseline of the removed Next.js + FastAPI prototype; it is not the target design.
 
 ## 1. Existing CATCUS prototype (historical baseline)
+
+The FastAPI backend and its JWT/token tables described in this section were removed in the Django port. The section is kept as history only.
 
 ### 1.1 Technology
 
@@ -125,7 +127,7 @@ The browser never connects to Django, the API port or PostgreSQL. Django is the 
 
 **Login and signup flow.**
 
-1. A Server Action obtains a CSRF token from Django through a server-only bootstrap request; Next.js stores the returned value.
+1. A Server Action obtains a CSRF token from Django through a server-only bootstrap request and sends it with the credential request. Only the rotated token Django returns is stored as a cookie.
 2. The action submits credentials and the CSRF token (`X-CSRFToken`) to Django.
 3. Django validates CSRF, authenticates the account, creates a server-side session, rotates the CSRF token and returns the session and CSRF cookies.
 4. Next.js stores those values as its own HttpOnly cookies on the Next.js origin. The browser never receives or holds Django's own cookies.
@@ -154,7 +156,7 @@ Registration creates a session through the same flow; it is not a separate authe
 **CSRF protection at both boundaries.**
 
 - **Browser to Next.js:** Server Actions rely on Next.js origin validation. Cookies remain `SameSite=Lax`. Any future cookie-authenticated Route Handler that performs mutations must add an explicit CSRF or origin check; Server Action protection does not cover it.
-- **Next.js to Django:** Django's CSRF middleware stays enabled. The BFF forwards the CSRF cookie and sends `X-CSRFToken` on unsafe requests. The BFF must update its stored CSRF value whenever Django rotates it and must not fabricate an `Origin`/`Referer` header that Django would reject.
+- **Next.js to Django:** Django's CSRF middleware stays enabled. The BFF forwards the CSRF cookie and sends `X-CSRFToken` on unsafe requests, and updates its stored CSRF value whenever Django rotates it. It sends `Origin` set to the API's own origin on every API request because Django requires `Origin` (or `Referer`) for CSRF on HTTPS, and Vercel terminates TLS; Django accepts it because the origin matches the request host. `SECURE_PROXY_SSL_HEADER` makes Django treat the forwarded request as HTTPS.
 
 **Identity and route gating.**
 
@@ -168,7 +170,7 @@ Registration creates a session through the same flow; it is not a separate authe
 - Login failures return the same generic message for unknown email and wrong password; account existence is not revealed.
 - Registration rejects duplicate emails consistently without exposing account details.
 
-**User model.** A custom Django user model is required so that email is the login identifier; Django's stock model logs in by username. The exact model fields and primary-key type are decided in `DATABASE_DESIGN.md` and must be settled before the first Django migration.
+**User model.** The custom `accounts.User` model is implemented so that email is the login identifier; Django's stock model logs in by username. It uses a UUID primary key, email as a lowercased, unique `USERNAME_FIELD`, and the fields `full_name`, `is_active`, `is_staff` and `created_at`.
 
 ### 2.6 Django project and app boundaries
 
@@ -185,10 +187,11 @@ Add another Django app only when a distinct responsibility genuinely requires on
 ### 2.7 Migration and schema lifecycle
 
 - Django ORM and Django migrations are the single schema authority. No application code creates or alters tables outside migrations.
-- The target database starts empty. Existing CATCUS users, tokens and other rows are not migrated.
-- The first migration includes the agreed custom user model; the model must be finalised before that migration is written.
+- The target database was created empty. Existing CATCUS users, tokens and other rows were not migrated.
+- The initial migration includes the custom user model.
 - Developers apply migrations locally with `manage.py migrate`.
 - Production applies migrations as a discrete deployment step **before** new application code serves traffic, through a single runner. Application processes must not run migrations on startup, where several instances could race.
+- In the current deployment the runner is `python -m scripts.deploy_setup`, invoked by the Vercel backend build hook. It applies migrations under a PostgreSQL advisory lock against the unpooled Neon endpoint and seeds the demo account only when `SEED_DEMO` is set.
 - Migrations should stay additive so a code rollback does not require a schema rollback.
 - Test databases are created through migrations, so the schema is reproducible from an empty database.
 
@@ -201,9 +204,25 @@ The agreed logical topology is:
 - a managed PostgreSQL database, reachable only from Django;
 - no public route, CORS policy or browser credential for Django.
 
-The hosting provider is not yet fixed. The repository's current Vercel Services + Neon configuration was built and documented for FastAPI and has never been verified with Django. It must not be treated as the target deployment until Django's runtime fit is checked. The logical boundary above holds regardless of provider.
+Production runs on Vercel Services with Neon PostgreSQL; this topology is verified end to end.
 
-Secrets are supplied through server-side environment variables. Database credentials and `SECRET_KEY` never enter browser bundles. Django admin is restricted or disabled in production unless deliberately needed for operations.
+- `web` is the public Next.js service and the only public route. A catch-all rewrite keeps `api` unroutable from the browser.
+- `api` is the private Django service with entrypoint `config.wsgi:application`. It is reached only through the service binding that injects `BACKEND_URL` into `web`; it has no public route and no CORS policy.
+- Neon supplies the pooled `DATABASE_URL` for runtime connections and the direct `DATABASE_URL_UNPOOLED` for the deploy migration step.
+
+Required production environment variables:
+
+- `DJANGO_SECRET_KEY` — required; the backend refuses to start without it.
+- `DATABASE_URL` — pooled Neon endpoint.
+- `DATABASE_URL_UNPOOLED` — direct Neon endpoint used by the deploy migration runner.
+- `DJANGO_DEBUG=0` — disables debug mode and makes session and CSRF cookies `Secure`.
+- No `SEED_DEMO` — the demo account must not be seeded in production.
+
+`ALLOWED_HOSTS` must include `*.services.vercel-infra.com`, the host of the internal service binding, which the backend appends automatically when `VERCEL` is set. `CSRF_TRUSTED_ORIGINS` is built from `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_URL` and `VERCEL_BRANCH_URL`; additional origins can be supplied through the `CSRF_TRUSTED_ORIGINS` variable.
+
+Secrets are supplied through server-side environment variables. Database credentials, `DJANGO_SECRET_KEY` and session keys never enter browser bundles. Django admin is served only on the private `api` service, not on a public route.
+
+Preview deployments build the UI with a SQLite fallback and cannot authenticate, because they receive no Production-scoped credentials. Preview authentication requires Preview-scoped `DATABASE_URL`, `DATABASE_URL_UNPOOLED` and `DJANGO_SECRET_KEY` pointing at a non-production database.
 
 No Redis, session cache service, queue or background worker is introduced for v1. The database-backed session engine and PostgreSQL are sufficient for the agreed scope and volumes.
 
@@ -251,7 +270,7 @@ No Redis, session cache service, queue or background worker is introduced for v1
 | Session lifetime | Fixed from login: 7 days default, 30 days with Remember Me; no sliding expiry. |
 | Not carried forward | Access/refresh JWTs, token rotation, revocation tables and local token verification. |
 | Migrations | Django migrations as sole schema authority; applied as a deployment step, not on process startup. |
-| Deployment | Logical topology fixed: public Next.js, private Django API, managed PostgreSQL. Provider deferred pending Django feasibility. |
+| Deployment | Vercel Services: public Next.js `web`, private Django `api` through a service binding, Neon PostgreSQL. Verified in production. |
 | Cache / sessions infrastructure | No Redis or cache service in v1; database-backed sessions. |
 | Identity and authorization | Always resolved by Django on the server; Next.js route checks are UX-only. |
 
@@ -259,8 +278,6 @@ No Redis, session cache service, queue or background worker is introduced for v1
 
 These do not reopen the agreed boundary or stack:
 
-1. **Django user model details** — fields, email normalization, primary-key type and manager. Must be settled before the first Django migration; planned in `DATABASE_DESIGN.md`.
-2. **API contract** — exact routes, request/response schemas, error envelope, pagination defaults and filtering/ordering; planned in `API_SPECIFICATION.md`.
-3. **Deployment provider** — chosen only after checking Django runtime and private-service support. The logical topology is fixed.
-4. **Operational details** — backups, retention, logging configuration and performance targets.
-5. **Task fields beyond the agreed workflow** — due dates and priorities remain deferred.
+1. **API contract implementation** — routes, schemas, error envelope, pagination and permissions are specified in `API_SPECIFICATION.md`; adjust only where implementation reveals a constraint.
+2. **Operational details** — backups, retention, logging configuration and performance targets.
+3. **Task fields beyond the agreed workflow** — due dates and priorities remain deferred.
