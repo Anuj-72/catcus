@@ -1,4 +1,3 @@
-import { ACCOUNT_BAR } from "@/lib/dashboard/data";
 import { LogoutButton } from "./LogoutButton";
 import styles from "./AccountBar.module.css";
 
@@ -6,10 +5,10 @@ import styles from "./AccountBar.module.css";
 export function AccountBar() {
   return (
     <header className={styles.bar}>
-      <p className={styles.workspace}>{ACCOUNT_BAR.workspace}</p>
+      <p className={styles.workspace}>Workspace / Overview</p>
 
       <div className={styles.actions}>
-        <p className={styles.account}>{ACCOUNT_BAR.account}</p>
+        <p className={styles.account}>Personal account</p>
         <LogoutButton />
       </div>
     </header>

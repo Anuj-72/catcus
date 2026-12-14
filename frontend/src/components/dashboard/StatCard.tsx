@@ -1,5 +1,10 @@
-import type { Metric } from "@/lib/dashboard/data";
 import styles from "./StatCard.module.css";
+
+export type Metric = {
+  label: string;
+  value: string;
+  caption: string;
+};
 
 /**
  * One of the three summary cards (`199:162`, `196:162`, `196:168`): 330x144 with

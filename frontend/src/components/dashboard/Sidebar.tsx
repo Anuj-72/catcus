@@ -1,5 +1,4 @@
 import { initialsFor } from "@/lib/auth/user";
-import { ACTIVE_NAV_ITEM, NAV_ITEMS } from "@/lib/dashboard/data";
 import styles from "./Sidebar.module.css";
 
 /**
@@ -18,20 +17,14 @@ export function Sidebar({ name, email }: { name: string; email: string }) {
         className={styles.wordmark}
       />
 
-      {/* The five destinations are drawn but have no routes — see
-          docs/LIMITATIONS.md — so they are inert labels, not links. */}
+      {/* Overview is the only v1 destination; the demo's other rows are gone. */}
       <nav className={styles.nav} aria-label="Workspace">
-        {NAV_ITEMS.map((item) => (
-          <span
-            key={item}
-            className={`${styles.navItem}${
-              item === ACTIVE_NAV_ITEM ? ` ${styles.navItemActive}` : ""
-            }`}
-            aria-current={item === ACTIVE_NAV_ITEM ? "page" : undefined}
-          >
-            {item}
-          </span>
-        ))}
+        <span
+          className={`${styles.navItem} ${styles.navItemActive}`}
+          aria-current="page"
+        >
+          Overview
+        </span>
       </nav>
 
       {/* `215:279`: pinned to the sidebar's bottom edge, the signed-in name and

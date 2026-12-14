@@ -1,4 +1,4 @@
-import { PROJECTS_NOTE, type Project } from "@/lib/dashboard/data";
+import type { ProjectSummary } from "@/lib/dashboard/data";
 import styles from "./ProjectTable.module.css";
 
 /**
@@ -8,7 +8,18 @@ import styles from "./ProjectTable.module.css";
  * The columns are tabular, so the rows carry explicit table roles rather than
  * being plain boxes (Figma gives no guidance; DEVIATIONS.md).
  */
-export function ProjectTable({ projects }: { projects: Project[] }) {
+export function ProjectTable({
+  projects,
+  total,
+}: {
+  projects: ProjectSummary[];
+  total: number;
+}) {
+  const note =
+    total > projects.length
+      ? `Showing ${projects.length} of ${total} projects.`
+      : `${total} project${total === 1 ? "" : "s"}.`;
+
   return (
     <div className={styles.list}>
       <div className={styles.table} role="table" aria-label="Projects">
@@ -17,32 +28,42 @@ export function ProjectTable({ projects }: { projects: Project[] }) {
             PROJECT
           </span>
           <span className={styles.colStatus} role="columnheader">
-            STATUS
+            TASKS
           </span>
           <span className={styles.colUpdated} role="columnheader">
             LAST UPDATED
           </span>
         </div>
 
-        {projects.map((project) => (
-          <div key={project.name} className={styles.row} role="row">
-            <div className={styles.details} role="cell">
-              <span className={styles.name}>{project.name}</span>
-              <span className={styles.url}>{project.url}</span>
-            </div>
-
-            <div className={styles.status} role="cell">
-              <span className={styles.badge}>{project.status}</span>
-            </div>
-
-            <div className={styles.updated} role="cell">
-              {project.updated}
-            </div>
+        {projects.length === 0 ? (
+          <div className={styles.empty} role="row">
+            <span role="cell" aria-colspan={3}>
+              You are not a member of any project yet.
+            </span>
           </div>
-        ))}
+        ) : (
+          projects.map((project) => (
+            <div key={project.id} className={styles.row} role="row">
+              <div className={styles.details} role="cell">
+                <span className={styles.name}>{project.name}</span>
+                <span className={styles.description}>
+                  {project.description}
+                </span>
+              </div>
+
+              <div className={styles.status} role="cell">
+                <span className={styles.badge}>{project.taskCount}</span>
+              </div>
+
+              <div className={styles.updated} role="cell">
+                {project.updatedLabel}
+              </div>
+            </div>
+          ))
+        )}
       </div>
 
-      <p className={styles.note}>{PROJECTS_NOTE}</p>
+      <p className={styles.note}>{note}</p>
     </div>
   );
 }

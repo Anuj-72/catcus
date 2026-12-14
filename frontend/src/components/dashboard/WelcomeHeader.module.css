@@ -1,7 +1,7 @@
 /*
- * Welcome header `199:153`: 1032 x 104. The message block is 93 tall and the
- * button 46, both centred, so the headline starts 5.5 below the header's top and
- * the button 29 — the offsets the frame draws.
+ * Welcome header `199:153`: 1032 x 104. The 93-tall message block is centred,
+ * so the headline starts 5.5 below the header's top, as the frame draws it. The
+ * inert "New project" button is gone, so the block now fills the row.
  */
 .header {
   display: flex;
