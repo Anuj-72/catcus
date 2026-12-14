@@ -108,6 +108,26 @@ class ProjectApiTests(TestCase):
         assert patch.status_code == 403
         assert delete.status_code == 403
 
+    def test_project_payload_includes_the_callers_role(self):
+        self.add_member()
+
+        admin_detail = self.client.get(
+            f"/api/projects/{self.project.id}"
+        ).json()
+        created = self.client.post(
+            "/api/projects", {"name": "Gamma"}, format="json"
+        ).json()
+        self.client.force_login(self.member)
+        member_detail = self.client.get(
+            f"/api/projects/{self.project.id}"
+        ).json()
+        member_list = self.client.get("/api/projects").json()["results"]
+
+        assert admin_detail["role"] == ProjectMembership.Role.ADMIN
+        assert created["role"] == ProjectMembership.Role.ADMIN
+        assert member_detail["role"] == ProjectMembership.Role.TEAM_MEMBER
+        assert member_list[0]["role"] == ProjectMembership.Role.TEAM_MEMBER
+
     def test_admin_can_edit_the_project(self):
         response = self.client.patch(
             f"/api/projects/{self.project.id}",
