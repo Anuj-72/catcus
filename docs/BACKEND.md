@@ -56,7 +56,7 @@ cd backend
 
 Registration accepts `full_name`, `email` and `password` (8–128 characters), stores the email lower-case and hashes the password with Argon2id. Login rejects inactive accounts with the same `invalid_credentials` response. The `User` response is `{id, email, full_name, created_at}`.
 
-Project and membership endpoints live under `/api/projects`, task endpoints under `/api/projects/{id}/tasks`, `/api/tasks` and `/api/checkpoints`; the full contract is in [`API_SPECIFICATION.md`](API_SPECIFICATION.md) §4.1, §4.3 and §4.4.
+Project and membership endpoints live under `/api/projects`, Task Request endpoints under `/api/projects/{id}/task-requests` and `/api/task-requests`, task endpoints under `/api/projects/{id}/tasks`, `/api/tasks` and `/api/checkpoints`; the full contract is in [`API_SPECIFICATION.md`](API_SPECIFICATION.md) §4.1–§4.4.
 
 ## Sessions and CSRF
 
@@ -73,9 +73,8 @@ Project and membership endpoints live under `/api/projects`, task endpoints unde
 - PostgreSQL 15 in Docker; the local database is `catcus_django`.
 - Django migrations are the only schema authority. The application never creates tables outside them.
 - `DATABASE_URL` points at the pooled Neon endpoint in production; `DATABASE_URL_UNPOOLED` is used for migrations.
-- Implemented tables: `users` (UUID primary key, lower-case unique email), `projects`, `project_memberships`, `tasks`, `task_comments`, `checkpoints`, `django_session`, and Django's auth/permission tables.
+- Implemented tables: `users` (UUID primary key, lower-case unique email), `projects`, `project_memberships`, `tasks` (with the unique `source_tr_id` link), `task_comments`, `task_requests`, `task_request_comments`, `checkpoints`, `django_session`, and Django's auth/permission tables.
 - The prototype `catcus` database and its token tables are untouched and unused.
-- Target tables for task requests and their comments are specified in [`DATABASE_DESIGN.md`](DATABASE_DESIGN.md).
 
 `DB_CONN_MAX_AGE` (default `0`) controls connection reuse. It stays at zero because serverless instances are short-lived; set it higher only for a long-running process.
 
@@ -115,7 +114,7 @@ cd backend
 .venv/bin/python manage.py test --noinput
 ```
 
-Tests create the schema from migrations and cover registration, email normalisation and duplicate rejection, password hashing, validation, inactive users, login success and failure, CSRF, `/api/auth/me`, logout, unauthenticated `401` behaviour, project and membership permissions, task transitions, checkpoint limits and permissions, task comments, member removal and cascade deletion.
+Tests create the schema from migrations and cover registration, email normalisation and duplicate rejection, password hashing, validation, inactive users, login success and failure, CSRF, `/api/auth/me`, logout, unauthenticated `401` behaviour, project and membership permissions, Task Request permissions and transitions, threaded TR comments, resubmission, atomic TR acceptance, task transitions, checkpoint limits and permissions, task comments, member removal and cascade deletion.
 
 ## Demo account
 

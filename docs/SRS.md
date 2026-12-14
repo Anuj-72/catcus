@@ -2,7 +2,7 @@
 
 **Project:** CATCUS — Project & Task Management Application  
 **Version:** 0.4  
-**Status:** Draft — target v1 scope and functional requirements agreed; detailed design and implementation remain pending.
+**Status:** Draft — target v1 scope and functional requirements agreed. Backend features through Task Requests are implemented; the dashboard's real data remains pending.
 
 ## 1. Purpose
 
@@ -12,7 +12,7 @@ This is also a full-stack learning project. The target implementation will use N
 
 ## 2. Existing CATCUS baseline
 
-The repository now runs **Next.js + Django/DRF + PostgreSQL**. The authentication layer was ported from the original FastAPI/SQLAlchemy/Alembic backend, which was removed. Project, membership, TR, task and checkpoint features are not implemented yet.
+The repository now runs **Next.js + Django/DRF + PostgreSQL**. The authentication layer was ported from the original FastAPI/SQLAlchemy/Alembic backend, which was removed. Project, membership, TR, task and checkpoint features are implemented in the backend.
 
 ### 2.1 Implemented in the current application
 
@@ -30,12 +30,12 @@ The repository now runs **Next.js + Django/DRF + PostgreSQL**. The authenticatio
 | Dashboard identity | Dashboard loads the current user's name and email from `/api/auth/me`; there is no local fallback identity. |
 | Backend health endpoint | Django `GET /api/health` checks PostgreSQL connectivity. |
 
-These authentication behaviors are implemented in the current Django application. Project and task behavior remains target scope from FR-06 onward.
+These authentication behaviors are implemented in the current Django application. Backend behavior for FR-06–FR-15, FR-17 and FR-18 is implemented; FR-16 (dashboard real data) remains target scope.
 
 ### 2.2 Presentational or placeholder content, not product functionality
 
 - Dashboard metrics, project rows, and activity entries are static demonstration content, not database-derived.
-- The current repository has no project, project-membership, task, Task Request, checkpoint, or activity persistence models or APIs.
+- Project, membership, Task Request, task and checkpoint persistence exists, but the dashboard does not read it; the activity feed has no persistence or API.
 - Dashboard navigation and action buttons are placeholders; access-key and activity features are not part of the agreed v1 scope.
 - Google/GitHub sign-in buttons are placeholders; OAuth is not implemented.
 - The signup terms checkbox is validated in the frontend, but there is no linked terms page or persisted consent record.
@@ -92,19 +92,19 @@ Status: **Existing** means implemented in the current Django application; **Plan
 | FR-03 | Log out | Existing | A user can end their session; local credentials are cleared and server-side invalidation follows the selected Django authentication design. |
 | FR-04 | Retrieve current-user identity | Existing | An authenticated user can retrieve their own profile; unauthenticated requests are rejected. |
 | FR-05 | Protect signed-in application pages | Existing | Unauthenticated users cannot use protected application pages or APIs. |
-| FR-06 | Create and manage projects | Planned | An authenticated user can create a project with a name and description and becomes its Project Admin. The Admin can view, edit, and hard-delete that project. |
-| FR-07 | Manage project members | Planned | The Admin can view membership, add an existing account as a Team Member, and remove a Team Member. A user may belong to multiple projects. Membership is unique per project/user pair. |
-| FR-08 | Create and manage tasks | Planned | A Project Admin can create a task in the project. A task can be unassigned or have at most one assignee, who must be a Team Member of that project. |
-| FR-09 | Submit and review Task Requests | Planned | A Team Member can submit a TR with a title and description and optionally comment. The Admin can review it, request changes, accept it, or reject it. |
-| FR-10 | Maintain TR status and discussion history | Planned | TR statuses are `open`, `changes requested`, `accepted`, and `rejected`. Comments are a persistent thread/history with author and time. A changes-requested TR can be edited by its requester and resubmitted as `open`; history is retained. Rejection reason is optional and, when provided, is added as the latest comment. |
-| FR-11 | Create a task from an accepted TR | Planned | Accepting a TR creates a task associated with that TR and assigns it to the requesting Team Member. The TR remains `accepted`; task progress is tracked independently. Acceptance and task creation must not leave partial state. |
-| FR-12 | Assign and reassign tasks | Planned | The Admin can assign an unassigned task or directly reassign it to another eligible Team Member. The Admin can also remove an assignee; the task becomes unassigned and returns to `To-Do`. A Team Member may request an unassigned task in its comments; only the Admin makes the assignment. |
-| FR-13 | Track task status and review | Planned | Task statuses are `To-Do`, `In-Progress`, `In-Review`, and `Done`. The assigned Team Member can move work through `In-Progress` and `In-Review`. The Admin can mark reviewed work `Done` or return it to `In-Progress`. A task can be marked `Done` only after all its checkpoints are complete and the Admin approves it. |
-| FR-14 | Track task checkpoints | Planned | The task creator/issuer defines between zero and five checkpoints: the Admin for an Admin-created task, or the Team Member who submitted an accepted TR. The assigned Team Member updates checkpoint completion. More than five checkpoints requires splitting the work into another TR/task. |
-| FR-15 | Remove a Team Member from a project | Planned | Tasks assigned to the removed member become unassigned and return to `To-Do`. Each affected task is handled independently. Related TRs retain their existing statuses and comment histories; project removal does not rewrite TR history. |
+| FR-06 | Create and manage projects | Existing | An authenticated user can create a project with a name and description and becomes its Project Admin. The Admin can view, edit, and hard-delete that project. |
+| FR-07 | Manage project members | Existing | The Admin can view membership, add an existing account as a Team Member, and remove a Team Member. A user may belong to multiple projects. Membership is unique per project/user pair. |
+| FR-08 | Create and manage tasks | Existing | A Project Admin can create a task in the project. A task can be unassigned or have at most one assignee, who must be a Team Member of that project. |
+| FR-09 | Submit and review Task Requests | Existing | A Team Member can submit a TR with a title and description and optionally comment. The Admin can review it, request changes, accept it, or reject it. |
+| FR-10 | Maintain TR status and discussion history | Existing | TR statuses are `open`, `changes requested`, `accepted`, and `rejected`. Comments are a persistent thread/history with author and time. A changes-requested TR can be edited by its requester and resubmitted as `open`; history is retained. Rejection reason is optional and, when provided, is added as the latest comment. |
+| FR-11 | Create a task from an accepted TR | Existing | Accepting a TR creates a task associated with that TR and assigns it to the requesting Team Member. The TR remains `accepted`; task progress is tracked independently. Acceptance and task creation must not leave partial state. |
+| FR-12 | Assign and reassign tasks | Existing | The Admin can assign an unassigned task or directly reassign it to another eligible Team Member. The Admin can also remove an assignee; the task becomes unassigned and returns to `To-Do`. A Team Member may request an unassigned task in its comments; only the Admin makes the assignment. |
+| FR-13 | Track task status and review | Existing | Task statuses are `To-Do`, `In-Progress`, `In-Review`, and `Done`. The assigned Team Member can move work through `In-Progress` and `In-Review`. The Admin can mark reviewed work `Done` or return it to `In-Progress`. A task can be marked `Done` only after all its checkpoints are complete and the Admin approves it. |
+| FR-14 | Track task checkpoints | Existing | The task creator/issuer defines between zero and five checkpoints: the Admin for an Admin-created task, or the Team Member who submitted an accepted TR. The assigned Team Member updates checkpoint completion. More than five checkpoints requires splitting the work into another TR/task. |
+| FR-15 | Remove a Team Member from a project | Existing | Tasks assigned to the removed member become unassigned and return to `To-Do`. Each affected task is handled independently. Related TRs retain their existing statuses and comment histories; project removal does not rewrite TR history. |
 | FR-16 | Display real dashboard data | Planned | The dashboard shows only persisted projects and relevant task information for the signed-in user; it does not use hard-coded demo metrics, projects, or activity. |
-| FR-17 | Delete a project and related records | Planned | Only the Project Admin can delete a project. After deliberate, repeated confirmation—including entering the project name—the project and its associated memberships, tasks, TRs, comments, and checkpoints are permanently removed. Team Member notifications are not required in v1. |
-| FR-18 | Enforce project-scoped permissions | Planned | Backend authorization prevents non-members from reading or changing project data and prevents Team Members from performing Admin-only actions, regardless of frontend behavior. |
+| FR-17 | Delete a project and related records | Existing | Only the Project Admin can delete a project. After deliberate, repeated confirmation—including entering the project name—the project and its associated memberships, tasks, TRs, comments, and checkpoints are permanently removed. Team Member notifications are not required in v1. |
+| FR-18 | Enforce project-scoped permissions | Existing | Backend authorization prevents non-members from reading or changing project data and prevents Team Members from performing Admin-only actions, regardless of frontend behavior. |
 
 ### 5.1 TR and task lifecycle summary
 

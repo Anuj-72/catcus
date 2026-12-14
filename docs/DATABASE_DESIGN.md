@@ -69,7 +69,7 @@ Constraints and rules:
 
 ## 3. Tasks and task requests
 
-### 3.1 `tasks` — implemented (Feature 2; `source_tr_id` arrives in Feature 3)
+### 3.1 `tasks` — implemented (Features 2–3)
 
 | Column | Type / behaviour |
 |---|---|
@@ -80,7 +80,7 @@ Constraints and rules:
 | `status` | `varchar(20)`, one of `To-Do`, `In-Progress`, `In-Review`, `Done`; default `To-Do` |
 | `assignee_id` | FK `users.id`, nullable, `ON DELETE SET NULL` |
 | `created_by_id` | FK `users.id`, not null, `ON DELETE PROTECT`; the checkpoint issuer |
-| `source_tr_id` | FK `task_requests.id`, nullable, unique, `ON DELETE SET NULL`; not migrated yet |
+| `source_tr_id` | FK `task_requests.id`, nullable, unique, `ON DELETE SET NULL` |
 | `created_at` | timestamptz, auto |
 | `updated_at` | timestamptz, auto |
 
@@ -90,12 +90,12 @@ Rules:
 - A task belongs to exactly one project. Zero or one assignee.
 - The assignee must be a Team Member of the task's project. This crosses tables, so it is enforced in the service layer inside the same transaction that writes the task, not by a database constraint.
 - `created_by_id` is the Admin for an Admin-created task, or the Team Member whose accepted Task Request created the task. That user defines the task's checkpoints.
-- `source_tr_id` links a task to the accepted TR that produced it. Unique so one TR creates at most one task. Feature 3 adds the column.
+- `source_tr_id` links a task to the accepted TR that produced it. Unique so one TR creates at most one task.
 - Removing an assignee sets `assignee_id = NULL` and `status = 'To-Do'`.
 - Removing a user from the project unassigns all their tasks and sets them to `To-Do`. Task rows are otherwise retained.
 - Indexes: `(project_id, status)` and `assignee_id`.
 
-### 3.2 `task_requests` — target
+### 3.2 `task_requests` — implemented (Feature 3)
 
 | Column | Type / behaviour |
 |---|---|
@@ -117,7 +117,7 @@ Rules:
 - Removing the requester from the project does not change TR status or delete its comments.
 - Index: `(project_id, status)`.
 
-### 3.3 `task_request_comments` — target
+### 3.3 `task_request_comments` — implemented (Feature 3)
 
 | Column | Type / behaviour |
 |---|---|

@@ -1,6 +1,6 @@
 # Current limitations
 
-CATCUS currently implements the Figma homepage and the authentication surface: signup, login, session-backed dashboard entry and logout work end to end against PostgreSQL and are deployed on Vercel Services + Neon. Project, task request, task and checkpoint features are specified but not implemented. This document records what the system does not do yet.
+CATCUS currently implements the Figma homepage and the authentication surface: signup, login, session-backed dashboard entry and logout work end to end against PostgreSQL and are deployed on Vercel Services + Neon. Project, membership, Task Request, task and checkpoint features are implemented in the backend but are not yet surfaced in the frontend. This document records what the system does not do yet.
 
 ## Authentication and security
 
@@ -40,7 +40,7 @@ CATCUS currently implements the Figma homepage and the authentication surface: s
 
 ## Product scope
 
-- Projects, project membership, tasks, task comments and checkpoints are implemented in the backend. Task requests and the dashboard's real data are not; their target behaviour is in [`SRS.md`](SRS.md).
+- Projects, project membership, Task Requests, tasks, comments and checkpoints are implemented in the backend. The frontend still renders the dashboard's demo data instead of this persisted data; its target behaviour is in [`SRS.md`](SRS.md).
 - No account settings, profile editing or account deletion.
 - No admin or user-management UI.
 - The Terms & Conditions link is `href="#"`; there is no destination.
