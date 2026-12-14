@@ -1,6 +1,6 @@
 # Current limitations
 
-CATCUS currently implements the Figma homepage and the authentication surface: signup, login, session-backed dashboard entry and logout work end to end against PostgreSQL and are deployed on Vercel Services + Neon. Project, membership, Task Request, task and checkpoint features are implemented in the backend but are not yet surfaced in the frontend. This document records what the system does not do yet.
+CATCUS currently implements the Figma homepage, the authentication surface and a read-only dashboard: signup, login, session-backed dashboard entry and logout work end to end against PostgreSQL and are deployed on Vercel Services + Neon. The dashboard shows the signed-in user's persisted projects, tasks and task requests. Project, membership, Task Request, task and checkpoint mutations are implemented in the backend but are not yet surfaced in the frontend. This document records what the system does not do yet.
 
 ## Authentication and security
 
@@ -40,12 +40,12 @@ CATCUS currently implements the Figma homepage and the authentication surface: s
 
 ## Product scope
 
-- Projects, project membership, Task Requests, tasks, comments and checkpoints are implemented in the backend. The frontend still renders the dashboard's demo data instead of this persisted data; its target behaviour is in [`SRS.md`](SRS.md).
+- Projects, project membership, Task Requests, tasks, comments and checkpoints are implemented in the backend. The dashboard reads them for the signed-in user; project, task and Task Request workflows are not yet available in the frontend. The target behaviour is in [`SRS.md`](SRS.md).
 - No account settings, profile editing or account deletion.
 - No admin or user-management UI.
 - The Terms & Conditions link is `href="#"`; there is no destination.
-- **Nothing on the dashboard has a destination, deliberately, so the demo can be clicked through without dead ends.** The five sidebar rows (Overview, Projects, Access keys, Activity, Settings), "New project", "Review access", "View all projects" and "View all activity" are drawn and styled but inert. There are no `/projects`, `/access-keys`, `/activity` or `/settings` routes behind them.
-- **Every figure on the dashboard is the frame's own demo content**, not data. The 06 / 12 / 00 metrics, the three projects, the three activity entries and their timestamps are constants in the frontend, because the backend has no project, access-key or activity endpoints. The only live values are the signed-in user's name, email and initials.
+- **The dashboard is read-only.** It shows the user's project, task and task request counts, up to three projects with task counts, and up to three recent task requests; there is no create, edit or detail view yet, so the former "New project", "Review access" and placeholder navigation were removed instead of left inert. Only Overview remains in the sidebar; there are no `/projects`, `/activity` or `/settings` routes.
+- The dashboard loads every project the user belongs to and reads one page of tasks and task requests per project. A user with many projects costs proportionally more API calls; an aggregate endpoint is needed before that becomes large.
 - Access keys, activity feed, real-time collaboration, chat, attachments, billing, notifications, invitations, due dates and priorities are out of v1 scope.
 
 ## Verification limits
