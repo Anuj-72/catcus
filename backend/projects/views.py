@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.pagination import PageNumberPagination
@@ -5,6 +6,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.models import User
+from tasks.services import unassign_member_tasks
 
 from .models import Project, ProjectMembership
 from .serializers import (
@@ -121,5 +123,8 @@ class MemberDetailView(APIView):
                 {"detail": "cannot_remove_admin"},
                 status=status.HTTP_400_BAD_REQUEST,
             )
-        membership.delete()
+        user_id = membership.user_id
+        with transaction.atomic():
+            membership.delete()
+            unassign_member_tasks(project, user_id)
         return Response(status=status.HTTP_204_NO_CONTENT)
