@@ -2,10 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { BackendError, sendJson } from "@/lib/auth/backend";
-import {
-  readCsrfToken,
-  readSessionToken,
-} from "@/lib/auth/session";
+import { actionCredentials } from "@/lib/auth/credentials";
 
 /**
  * Server Actions for the projects UI. The browser posts a form here; this runs
@@ -23,15 +20,6 @@ export type MemberFormState = { error?: string; email?: string };
 
 const GENERIC = "Something went wrong. Please try again.";
 const UNREACHABLE = "Could not reach the server. Please try again.";
-
-async function credentials() {
-  const [sessionId, csrfToken] = await Promise.all([
-    readSessionToken(),
-    readCsrfToken(),
-  ]);
-  if (!sessionId || !csrfToken) redirect("/login");
-  return { sessionId, csrfToken };
-}
 
 function failure(error: unknown, subject: "project" | "member"): string {
   if (!(error instanceof BackendError)) return GENERIC;
@@ -58,7 +46,7 @@ export async function createProjectAction(
   _prevState: ProjectFormState,
   formData: FormData,
 ): Promise<ProjectFormState> {
-  const { sessionId, csrfToken } = await credentials();
+  const { sessionId, csrfToken } = await actionCredentials();
   const name = String(formData.get("name") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
   const values = { name, description };
@@ -85,7 +73,7 @@ export async function updateProjectAction(
   _prevState: ProjectFormState,
   formData: FormData,
 ): Promise<ProjectFormState> {
-  const { sessionId, csrfToken } = await credentials();
+  const { sessionId, csrfToken } = await actionCredentials();
   const projectId = projectIdFrom(formData);
   const name = String(formData.get("name") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
@@ -113,7 +101,7 @@ export async function deleteProjectAction(
   _prevState: ProjectFormState,
   formData: FormData,
 ): Promise<ProjectFormState> {
-  const { sessionId, csrfToken } = await credentials();
+  const { sessionId, csrfToken } = await actionCredentials();
   const projectId = projectIdFrom(formData);
   const projectName = String(formData.get("projectName") ?? "");
   const confirmation = String(formData.get("confirm_name") ?? "");
@@ -142,7 +130,7 @@ export async function addMemberAction(
   _prevState: MemberFormState,
   formData: FormData,
 ): Promise<MemberFormState> {
-  const { sessionId, csrfToken } = await credentials();
+  const { sessionId, csrfToken } = await actionCredentials();
   const projectId = projectIdFrom(formData);
   const email = String(formData.get("email") ?? "").trim();
 
@@ -171,7 +159,7 @@ export async function removeMemberAction(
   _prevState: MemberFormState,
   formData: FormData,
 ): Promise<MemberFormState> {
-  const { sessionId, csrfToken } = await credentials();
+  const { sessionId, csrfToken } = await actionCredentials();
   const projectId = projectIdFrom(formData);
   const userId = String(formData.get("userId") ?? "");
 
