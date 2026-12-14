@@ -6,6 +6,7 @@
 import { chromium } from "@playwright/test";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3100";
+const BACKEND = process.env.BACKEND_URL ?? "http://127.0.0.1:8000";
 const VIEWPORTS = [
   { width: 1920, height: 1080 },
   { width: 1600, height: 900 },
@@ -93,9 +94,48 @@ await page.fill("#email", "andrewmartin@catcus.com");
 await page.fill("#password", "Password@12");
 await page.click('button[type="submit"]');
 await page.waitForURL("**/dashboard");
-for (const viewport of VIEWPORTS) {
-  await audit("dashboard", viewport, "/dashboard");
-  await audit("projects", viewport, "/projects");
+
+/* Task routes need a real project and task; seed both through the API so the
+   audit does not depend on data left by other checks, then remove the project. */
+const session = (await context.cookies()).find((c) => c.name === "sessionid");
+const csrf = (await context.cookies()).find((c) => c.name === "csrftoken");
+const headers = {
+  "content-type": "application/json",
+  cookie: `sessionid=${session.value}; csrftoken=${csrf.value}`,
+  "x-csrftoken": csrf.value,
+  origin: BACKEND,
+};
+
+const projectName = `Responsive check ${Date.now()}`;
+const project = await (
+  await fetch(`${BACKEND}/api/projects`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ name: projectName, description: "" }),
+  })
+).json();
+const task = await (
+  await fetch(`${BACKEND}/api/projects/${project.id}/tasks`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ title: "Responsive task" }),
+  })
+).json();
+const taskBase = `/projects/${project.id}/tasks`;
+
+try {
+  for (const viewport of VIEWPORTS) {
+    await audit("dashboard", viewport, "/dashboard");
+    await audit("projects", viewport, "/projects");
+    await audit("tasks", viewport, taskBase);
+    await audit("task", viewport, `${taskBase}/${task.id}`);
+  }
+} finally {
+  await fetch(`${BACKEND}/api/projects/${project.id}`, {
+    method: "DELETE",
+    headers,
+    body: JSON.stringify({ confirm_name: projectName }),
+  });
 }
 
 await browser.close();

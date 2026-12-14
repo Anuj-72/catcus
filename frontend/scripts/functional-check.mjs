@@ -308,6 +308,70 @@ await projectLink.click();
 await page.waitForURL(projectUrl);
 await settle();
 
+/* 12. Task journey: create, assignment, checkpoints, comments, review and the
+   member-removal effect. */
+await page.click(`a[href="/projects/${projectId}/tasks"]`);
+await page.waitForURL(`**/projects/${projectId}/tasks`);
+await settle();
+record(
+  "project detail links to its task list",
+  page.url().endsWith(`/projects/${projectId}/tasks`),
+);
+
+const taskTitle = `Functional task ${Date.now()}`;
+await page.fill("#task-title", taskTitle);
+await page.fill("#task-description", "Created by the functional check");
+await page.selectOption("#task-assignee", { label: "Rosa Vega" });
+await page.click('button:has-text("Create task")');
+await page.waitForURL(/\/projects\/\d+\/tasks\/\d+$/);
+await settle();
+const taskUrl = page.url();
+record(
+  "creating a task opens its detail with the assignee",
+  (await page.locator("main").innerText()).includes(taskTitle) &&
+    (await page.locator("main").innerText()).includes("Rosa Vega"),
+);
+
+await page.fill("#checkpoint-title", "Checkpoint 1");
+await page.click('button:has-text("Add checkpoint")');
+await page.waitForFunction(() =>
+  document.body.innerText.includes("1. Checkpoint 1"),
+);
+for (let i = 2; i <= 5; i += 1) {
+  await page.fill("#checkpoint-title", `Checkpoint ${i}`);
+  await page.click('button:has-text("Add checkpoint")');
+  await page.waitForFunction(
+    (n) => document.body.innerText.includes(`${n}. Checkpoint ${n}`),
+    i,
+  );
+}
+record(
+  "issuer adds five checkpoints and the limit hides the form",
+  (await page.locator("main").innerText()).includes(
+    "Five checkpoints is the limit for a task.",
+  ) && (await page.locator("#checkpoint-title").count()) === 0,
+);
+
+await page.fill("#comment-body", "Andrew: please pick this up.");
+await page.click('button:has-text("Post comment")');
+await page.waitForFunction(() =>
+  document.body.innerText.includes("Andrew: please pick this up."),
+);
+record("task comments append to the thread", true);
+
+const orphanTitle = `Orphan task ${Date.now()}`;
+await page.goto(`${projectUrl}/tasks`);
+await settle();
+await page.fill("#task-title", orphanTitle);
+await page.selectOption("#task-assignee", { label: "Rosa Vega" });
+await page.click('button:has-text("Create task")');
+await page.waitForURL(/\/projects\/\d+\/tasks\/\d+$/);
+await settle();
+record(
+  "a second task can be assigned to the same member",
+  (await page.locator("main").innerText()).includes(orphanTitle),
+);
+
 await logout();
 await login(newEmail, "Passw0rd!23");
 await page.goto(projectUrl);
@@ -321,8 +385,65 @@ record(
     (await page.locator("#project-name-edit").count()) === 0,
 );
 
+await page.goto(taskUrl);
+await settle();
+record(
+  "Team Member sees the task without Admin controls",
+  (await page.locator("main").innerText()).includes(taskTitle) &&
+    (await page.locator("#task-assignee-edit").count()) === 0 &&
+    (await page.getByRole("button", { name: "Approve and mark Done" }).count()) ===
+      0,
+);
+
+await page.fill("#comment-body", "Rosa: can I take this?");
+await page.click('button:has-text("Post comment")');
+await page.waitForFunction(() =>
+  document.body.innerText.includes("Rosa: can I take this?"),
+);
+record("a Team Member can comment on a task", true);
+
+for (let i = 1; i <= 5; i += 1) {
+  await page.click(`button[aria-label='Mark "Checkpoint ${i}" complete']`);
+  await page.waitForFunction(
+    (n) => document.body.innerText.includes(`${n} of 5 complete`),
+    i,
+  );
+}
+record(
+  "the assignee completes every checkpoint",
+  (await page.locator("main").innerText()).includes("5 of 5 complete"),
+);
+
+await page.getByRole("button", { name: "Start work" }).click();
+await page.getByRole("button", { name: "Submit for review" }).waitFor();
+record(
+  "the assignee starts the task",
+  (await page.locator("main header h1 + span").innerText()) === "In-Progress",
+);
+
+await page.getByRole("button", { name: "Submit for review" }).click();
+await page.waitForFunction(
+  () =>
+    document.querySelector("main header h1 + span")?.textContent === "In-Review",
+);
+record("the assignee submits it for review", true);
+
 await logout();
 await login("andrewmartin@catcus.com", "Password@12");
+await page.goto(taskUrl);
+await settle();
+record(
+  "the Admin sees the review controls",
+  (await page.getByRole("button", { name: "Approve and mark Done" }).count()) ===
+    1,
+);
+
+await page.getByRole("button", { name: "Approve and mark Done" }).click();
+await page.waitForFunction(
+  () => document.querySelector("main header h1 + span")?.textContent === "Done",
+);
+record("the Admin approves the task as Done", true);
+
 await page.goto(projectUrl);
 await settle();
 await page
@@ -336,6 +457,20 @@ record(
   "Admin removes the member",
   !(await page.locator("main").innerText()).includes(newEmail),
 );
+
+await page.goto(`${projectUrl}/tasks`);
+await settle();
+const orphanText = await page
+  .locator("main li")
+  .filter({ hasText: orphanTitle })
+  .innerText();
+record(
+  "removing a member unassigns their task and returns it to To-Do",
+  orphanText.includes("Unassigned") && orphanText.includes("To-Do"),
+);
+
+await page.goto(projectUrl);
+await settle();
 
 await page.fill("#confirm-name", editedName);
 await page.click('button:has-text("Delete project")');
