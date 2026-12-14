@@ -1,6 +1,6 @@
 # Current limitations
 
-CATCUS currently implements the Figma homepage, the authentication surface, the dashboard and the projects screens: signup, login, session-backed dashboard entry and logout work end to end against PostgreSQL and are deployed on Vercel Services + Neon. The dashboard shows the signed-in user's persisted projects, tasks and task requests; `/projects` and `/projects/[id]` create, edit and delete projects and manage membership. Task Request, task, checkpoint and comment mutations are implemented in the backend but are not yet surfaced in the frontend. This document records what the system does not do yet.
+CATCUS currently implements the Figma homepage, the authentication surface, the dashboard and the projects and tasks screens: signup, login, session-backed dashboard entry and logout work end to end against PostgreSQL and are deployed on Vercel Services + Neon. The dashboard shows the signed-in user's persisted projects, tasks and task requests; `/projects` and `/projects/[id]` create, edit and delete projects and manage membership, and `/projects/[id]/tasks` creates, assigns and works tasks with checkpoints and comments. Task Request submission, threaded history and review are implemented in the backend but not yet surfaced in the frontend. This document records what the system does not do yet.
 
 ## Authentication and security
 
@@ -40,12 +40,13 @@ CATCUS currently implements the Figma homepage, the authentication surface, the 
 
 ## Product scope
 
-- Projects and project membership are implemented in the backend and surfaced at `/projects` and `/projects/[id]`. Task Requests, tasks, comments and checkpoints are implemented in the backend; the dashboard reads them, but task and Task Request workflows are not yet available in the frontend. The target behaviour is in [`SRS.md`](SRS.md).
+- Projects and project membership are implemented in the backend and surfaced at `/projects` and `/projects/[id]`. Tasks, assignment, checkpoints and comments are surfaced at `/projects/[id]/tasks`. Task Request submission, threaded history and review are implemented in the backend but not yet available in the frontend. The target behaviour is in [`SRS.md`](SRS.md).
 - No account settings, profile editing or account deletion.
 - No admin or user-management UI.
 - The Terms & Conditions link is `href="#"`; there is no destination.
 - **The dashboard is read-only.** It shows the user's project, task and task request counts, up to three projects with task counts, and up to three recent task requests. Project management happens on `/projects`: project rows link there, and the sidebar has Overview and Projects. There are no `/activity` or `/settings` routes.
-- The projects screens have no Figma frame; they reuse the dashboard's measured frame and visual language. Long project lists and member lists scroll inside the content column, and the list reads every project without pagination controls.
+- The projects and tasks screens have no Figma frame; they reuse the dashboard's measured frame and visual language. Long lists, task threads and comment threads scroll inside the content column, and the reads fetch every page without pagination controls.
+- The task UI does not expose task deletion or editing the title and description after creation, although the API supports both. The task list loads every task for a project; a very large project needs filter-driven paging instead.
 - The dashboard loads every project the user belongs to and reads one page of tasks and task requests per project. A user with many projects costs proportionally more API calls; an aggregate endpoint is needed before that becomes large.
 - Access keys, activity feed, real-time collaboration, chat, attachments, billing, notifications, invitations, due dates and priorities are out of v1 scope.
 
@@ -53,7 +54,8 @@ CATCUS currently implements the Figma homepage, the authentication surface, the 
 
 - Backend coverage is the Django test suite. There are no frontend unit or component tests; frontend confidence comes from ESLint, TypeScript, `next build` and the Playwright scripts.
 - Geometry, responsive and visual checks depend on their reference assets and viewport setup; they are regression checks, not a guarantee across browsers.
-- The 42-check functional script exercises the authentication flow and the project journey (create, edit, members, role gating, delete). A passing run does not cover task or Task Request behaviour, which the frontend does not surface yet.
+- The 55-check functional script exercises the authentication flow, the project journey (create, edit, members, role gating, delete) and the task journey (create, assignment, five checkpoints, comments, transitions, approval, member-removal effect). A passing run does not cover Task Request behaviour, which the frontend does not surface yet.
+- The 42-check responsive audit covers the signup, login, dashboard, projects, task list and task detail views at six viewport sizes. Geometry and visual checks still cover only the framed auth and dashboard screens.
 
 ## Before exposing this to real users
 

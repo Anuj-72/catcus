@@ -12,6 +12,8 @@ stores accounts in PostgreSQL and owns the session and authorization.
 | Dashboard | `144:125` | `/dashboard` (session required) |
 | Projects | none; reuses the dashboard frame | `/projects` (session required) |
 | Project detail | none; reuses the dashboard frame | `/projects/[id]` (session required) |
+| Tasks | none; reuses the dashboard frame | `/projects/[id]/tasks` (session required) |
+| Task detail | none; reuses the dashboard frame | `/projects/[id]/tasks/[taskId]` (session required) |
 
 The login, create account and dashboard frames are all 1440×1024 at 1×, so their Figma px are
 CSS px as written. The homepage is a 1440-wide scrolling page at 1× with its own scale unit.
@@ -53,6 +55,8 @@ src/
     dashboard/page.tsx      protected dashboard
     projects/page.tsx       protected project list and create form
     projects/[id]/page.tsx  protected project detail and members
+    projects/[id]/tasks/page.tsx          protected task list, filters and create form
+    projects/[id]/tasks/[taskId]/page.tsx protected task detail, checkpoints and comments
   components/
     homepage/               SiteNav, Hero, TrustedBy, Benefits, Points, SiteFooter
     auth/                   AuthPanel, AuthHeader, DividerOr, SignupForm, LoginForm
@@ -61,9 +65,12 @@ src/
                             ProjectTable, TaskRequestList, SectionHeading, LogoutButton
     projects/               ProjectForm, AddMemberForm, RemoveMemberForm,
                             DeleteProjectForm
-  lib/auth/                 session.ts, backend.ts, actions.ts, validation.ts, user.ts
+    tasks/                  TaskCreateForm, TaskControls, CheckpointControls,
+                            CommentForm
+  lib/auth/                 session.ts, backend.ts, credentials.ts, actions.ts, validation.ts, user.ts
   lib/dashboard/data.ts     server-loaded projects, tasks and task requests
   lib/projects/             data.ts (project and member reads), actions.ts (Server Actions)
+  lib/tasks/                data.ts (task, checkpoint and comment reads), actions.ts
   app/api/auth/clear-session/  clears the local cookies and redirects
   proxy.ts                  route protection (Next 16 proxy, checks that a session cookie exists)
 scripts/                    visual / geometry / functional / responsive checks
@@ -305,6 +312,37 @@ mutation goes through Server Actions; the browser never calls Django.
 - An expired session clears through `/api/auth/clear-session`, as on the dashboard; a `404` from
   the project read renders a "not found or not a member" message.
 
+## Tasks
+
+There is no Figma frame for these routes; they reuse the projects pages' `Workspace` frame,
+1032-wide content column, panels and tokens. The browser never calls Django: reads are Server
+Components and every mutation is a Server Action.
+
+- `/projects/[id]/tasks` loads the project, its members and the task list server-side. Rows carry
+  the title, assignee or "Unassigned", checkpoint progress, creation date and status, and link to
+  the task detail. Filters are plain links or a GET form for `status`, `assignee` and
+  `unassigned`, so they work without client JavaScript.
+- The Admin sees the 330-wide "New task" panel: title, optional description and an assignee
+  select limited to Team Members; creating one redirects to its detail page. Team Members see
+  the list without that panel.
+- `/projects/[id]/tasks/[taskId]` shows the description, checkpoints and flat comment thread.
+  Controls follow the caller's role and Django's rules: only the Admin assigns, reassigns or
+  unassigns; only the assignee completes checkpoints and moves `To-Do → In-Progress →
+  In-Review`; only the Admin approves `In-Review → Done` or returns it to `In-Progress`. The
+  issuer (the Admin, or the requester for a task created from a TR) adds up to five checkpoints;
+  the form disappears at the limit. Every member can comment.
+- The approval button is disabled while a checkpoint is incomplete, and Django independently
+  rejects the transition. Assignment resets to `To-Do` when a task is unassigned.
+- `lib/tasks/data.ts` pages through `/api/projects/{id}/tasks` and `/api/tasks/{id}/comments`
+  and reads the task's checkpoints and detail payload. It validates the status and assignee
+  filter values before calling Django.
+- `lib/tasks/actions.ts` holds `createTaskAction`, `updateTaskAction` (assignment and status),
+  `addCheckpointAction`, `updateCheckpointAction` and `addCommentAction`. They reuse
+  `lib/auth/credentials.ts`, forward to Django with `sendJson`, and revalidate the list and
+  detail routes; errors return a message for `useActionState`.
+- The project detail header links to the task list, and the task list states the member-removal
+  effect: removing a member unassigns their tasks and returns them to `To-Do`.
+
 ## Auth flow
 
 - `lib/auth/actions.ts` — `loginAction`, `signupAction`, `logoutAction` (`"use server"`), used through `useActionState`. Failure returns `{ error, ...values }` so the typed email survives; a wrong password and an unknown email return the same message.
@@ -321,7 +359,7 @@ default to `BASE_URL=http://localhost:3100`; override it if your port differs.
 
 ```bash
 BASE_URL=http://localhost:3000 npm run check:geometry     # 197 box/style assertions, +-0.5 px
-BASE_URL=http://localhost:3000 npm run check:functional   # auth, projects and route checks
+BASE_URL=http://localhost:3000 npm run check:functional   # auth, projects and task journey
 BASE_URL=http://localhost:3000 npm run check:visual       # frame-size screenshots + pixelmatch
 BASE_URL=http://localhost:3000 npm run check:responsive   # no scrollbars at 6 viewport sizes
 ```
@@ -329,12 +367,16 @@ BASE_URL=http://localhost:3000 npm run check:responsive   # no scrollbars at 6 v
 `check:geometry` measures every framed screen at 1440×1024 (its frame size, where `--u` is
 exactly 1) and asserts its boxes and computed styles. The dashboard's data-dependent rows are
 asserted structurally (row height, empty state, one to three task request entries) rather than
-by a fixed row count. The projects screens have no reference frame, so they are covered by the
-functional journey and the responsive audit rather than box assertions.
+by a fixed row count. The projects and tasks screens have no reference frame, so they are
+covered by the functional journey and the responsive audit rather than box assertions.
 
-`check:functional` also drives the project journey through the UI: create, edit, add a member,
-see the dashboard row link, confirm a Team Member gets no Admin controls, remove the member and
-delete the project through the typed-name form. `check:visual` captures all three views at 1440×1024 with
+`check:functional` also drives the project and task journeys through the UI: create and edit a
+project, add a member, see the dashboard row link, create a task with an assignee, add five
+checkpoints and confirm the limit, comment as both roles, complete the checkpoints and move the
+task to review, approve it as the Admin, confirm a Team Member gets no Admin controls, remove
+the member to see their task unassigned and back in `To-Do`, and delete the project through the
+typed-name form. `check:responsive` seeds a project and task through the API, audits the task
+list and detail at all six viewports, and removes the project again. `check:visual` captures all three views at 1440×1024 with
 `deviceScaleFactor: 2`, so each screenshot is 2880×2048, and writes
 `frontend/visual-checks/mine/<view>.png`; each view also gets a diff at
 `frontend/visual-checks/diff/<view>.png` and a percentage of differing pixels. The dashboard's
