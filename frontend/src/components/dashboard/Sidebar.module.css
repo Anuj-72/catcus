@@ -56,7 +56,16 @@
   font-size: calc(16 * var(--u));
   font-weight: 400;
   line-height: calc(24 * var(--u));
+  text-decoration: none;
   white-space: nowrap;
+}
+
+.navItem:hover {
+  background: rgba(255, 244, 224, 0.12);
+}
+
+.navItemActive:hover {
+  background: var(--dash-cream);
 }
 
 /* `199:131`: cream fill, no border, DM Sans Medium 20px. */

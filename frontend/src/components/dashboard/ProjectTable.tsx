@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ProjectSummary } from "@/lib/dashboard/data";
 import styles from "./ProjectTable.module.css";
 
@@ -45,7 +46,12 @@ export function ProjectTable({
           projects.map((project) => (
             <div key={project.id} className={styles.row} role="row">
               <div className={styles.details} role="cell">
-                <span className={styles.name}>{project.name}</span>
+                <Link
+                  href={`/projects/${project.id}`}
+                  className={styles.name}
+                >
+                  {project.name}
+                </Link>
                 <span className={styles.description}>
                   {project.description}
                 </span>

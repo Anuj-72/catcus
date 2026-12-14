@@ -1,0 +1,96 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Workspace } from "@/components/dashboard/Workspace";
+import { ProjectForm } from "@/components/projects/ProjectForm";
+import styles from "@/components/projects/Projects.module.css";
+import { BackendError, getCurrentUser, type BackendUser } from "@/lib/auth/backend";
+import { readSessionToken } from "@/lib/auth/session";
+import {
+  listProjects,
+  roleLabel,
+  type Project,
+} from "@/lib/projects/data";
+
+export const metadata: Metadata = { title: "Projects" };
+
+export default async function ProjectsPage() {
+  const sessionId = await readSessionToken();
+  if (!sessionId) redirect("/login");
+
+  let user: BackendUser;
+  let projects: Project[];
+  try {
+    [user, projects] = await Promise.all([
+      getCurrentUser(sessionId),
+      listProjects(sessionId),
+    ]);
+  } catch (error) {
+    if (error instanceof BackendError && error.kind === "invalid_token") {
+      redirect("/api/auth/clear-session");
+    }
+
+    console.error("projects: data unavailable", error);
+    return (
+      <main style={{ padding: 40 }}>
+        Could not load your projects. Please try again.
+      </main>
+    );
+  }
+
+  return (
+    <Workspace
+      name={user.full_name}
+      email={user.email}
+      active="projects"
+      breadcrumb="Workspace / Projects"
+    >
+      <header className={styles.pageHead}>
+        <h1 className={styles.title}>Projects</h1>
+        <p className={styles.subtitle}>
+          Every project you belong to. Creating one makes you its Admin.
+        </p>
+      </header>
+
+      <div className={styles.layout}>
+        <section className={styles.projectsColumn} aria-label="Your projects">
+          {projects.length === 0 ? (
+            <p className={styles.empty}>
+              You are not a member of any project yet.
+            </p>
+          ) : (
+            <ul className={styles.projectList}>
+              {projects.map((project) => (
+                <li key={project.id}>
+                  <Link
+                    href={`/projects/${project.id}`}
+                    className={styles.projectRow}
+                  >
+                    <span className={styles.projectText}>
+                      <span className={styles.projectName}>
+                        {project.name}
+                      </span>
+                      <span className={styles.projectDescription}>
+                        {project.description || "No description"}
+                      </span>
+                    </span>
+                    <span className={styles.roleBadge}>
+                      {roleLabel(project.role)}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <aside className={styles.sideColumn}>
+          <section className={styles.panel} aria-label="New project">
+            <h2 className={styles.panelHeading}>New project</h2>
+            <ProjectForm />
+          </section>
+        </aside>
+      </div>
+    </Workspace>
+  );
+}

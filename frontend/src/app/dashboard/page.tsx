@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { AccountBar } from "@/components/dashboard/AccountBar";
 import { ProjectTable } from "@/components/dashboard/ProjectTable";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
-import { Sidebar } from "@/components/dashboard/Sidebar";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { TaskRequestList } from "@/components/dashboard/TaskRequestList";
 import { WelcomeHeader } from "@/components/dashboard/WelcomeHeader";
+import { Workspace } from "@/components/dashboard/Workspace";
 import { BackendError, getCurrentUser } from "@/lib/auth/backend";
 import { readSessionToken } from "@/lib/auth/session";
 import { loadDashboard } from "@/lib/dashboard/data";
@@ -39,68 +38,53 @@ export default async function DashboardPage() {
 
     console.error("dashboard: data unavailable", error);
     return (
-      <main className={styles.stage}>
-        <div className={styles.frame}>
-          <p style={{ padding: 40 }}>
-            Could not load your dashboard. Please try again.
-          </p>
-        </div>
+      <main style={{ padding: 40 }}>
+        Could not load your dashboard. Please try again.
       </main>
     );
   }
 
   return (
-    <main className={styles.stage}>
-      <div className={styles.frame}>
-        <Sidebar name={name} email={email} />
+    <Workspace
+      name={name}
+      email={email}
+      active="overview"
+      breadcrumb="Workspace / Overview"
+    >
+      <WelcomeHeader />
 
-        <div className={styles.main}>
-          <AccountBar />
+      <section className={styles.split} aria-label="Summary">
+        <StatCard
+          label="Projects"
+          value={String(data.projectCount)}
+          caption="Where you are a member"
+        />
+        <StatCard
+          label="Tasks"
+          value={String(data.taskCount)}
+          caption="Across your projects"
+        />
+        <StatCard
+          label="Task requests"
+          value={String(data.taskRequestCount)}
+          caption="Submitted in your projects"
+        />
+      </section>
 
-          <div className={styles.content}>
-            <WelcomeHeader />
-
-            <section className={styles.split} aria-label="Summary">
-              <StatCard
-                label="Projects"
-                value={String(data.projectCount)}
-                caption="Where you are a member"
-              />
-              <StatCard
-                label="Tasks"
-                value={String(data.taskCount)}
-                caption="Across your projects"
-              />
-              <StatCard
-                label="Task requests"
-                value={String(data.taskRequestCount)}
-                caption="Submitted in your projects"
-              />
-            </section>
-
-            <section
-              className={styles.split}
-              aria-label="Projects and task requests"
-            >
-              <div className={styles.projects}>
-                <SectionHeading>Your projects</SectionHeading>
-                <ProjectTable
-                  projects={data.projects}
-                  total={data.projectCount}
-                />
-              </div>
-
-              <div className={styles.requests}>
-                <SectionHeading>Task requests</SectionHeading>
-                <TaskRequestList
-                  requests={data.taskRequests}
-                  total={data.taskRequestCount}
-                />
-              </div>
-            </section>
-          </div>
+      <section className={styles.split} aria-label="Projects and task requests">
+        <div className={styles.projects}>
+          <SectionHeading>Your projects</SectionHeading>
+          <ProjectTable projects={data.projects} total={data.projectCount} />
         </div>
-      </div>
-    </main>
+
+        <div className={styles.requests}>
+          <SectionHeading>Task requests</SectionHeading>
+          <TaskRequestList
+            requests={data.taskRequests}
+            total={data.taskRequestCount}
+          />
+        </div>
+      </section>
+    </Workspace>
   );
 }
