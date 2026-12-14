@@ -48,6 +48,28 @@
   text-decoration: underline;
 }
 
+.taskLink {
+  display: inline-flex;
+  align-items: center;
+  height: calc(34 * var(--u));
+  margin-left: auto;
+  padding: 0 calc(14 * var(--u));
+  border: calc(1 * var(--u)) solid var(--auth-ink);
+  border-radius: calc(4 * var(--u));
+  background: transparent;
+  color: var(--auth-ink);
+  font-size: calc(14 * var(--u));
+  font-weight: 400;
+  line-height: calc(18 * var(--u));
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.taskLink:hover {
+  background: var(--auth-ink);
+  color: var(--auth-bg);
+}
+
 .layout {
   display: flex;
   align-items: flex-start;
