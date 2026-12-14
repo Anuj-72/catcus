@@ -23,7 +23,7 @@ def paginated_response(request, queryset, serializer_class):
     paginator = PageNumberPagination()
     page = paginator.paginate_queryset(queryset, request)
     return paginator.get_paginated_response(
-        serializer_class(page, many=True).data
+        serializer_class(page, many=True, context={"request": request}).data
     )
 
 
@@ -39,7 +39,8 @@ class ProjectListCreateView(APIView):
         serializer.is_valid(raise_exception=True)
         project = create_project(request.user, **serializer.validated_data)
         return Response(
-            ProjectSerializer(project).data, status=status.HTTP_201_CREATED
+            ProjectSerializer(project, context={"request": request}).data,
+            status=status.HTTP_201_CREATED,
         )
 
 
@@ -47,7 +48,9 @@ class ProjectDetailView(APIView):
     def get(self, request, pk):
         project = get_object_or_404(Project, pk=pk)
         get_membership(request.user, project)
-        return Response(ProjectSerializer(project).data)
+        return Response(
+            ProjectSerializer(project, context={"request": request}).data
+        )
 
     def patch(self, request, pk):
         project = get_object_or_404(Project, pk=pk)
@@ -57,7 +60,9 @@ class ProjectDetailView(APIView):
         for field, value in serializer.validated_data.items():
             setattr(project, field, value)
         project.save()
-        return Response(ProjectSerializer(project).data)
+        return Response(
+            ProjectSerializer(project, context={"request": request}).data
+        )
 
     def delete(self, request, pk):
         project = get_object_or_404(Project, pk=pk)

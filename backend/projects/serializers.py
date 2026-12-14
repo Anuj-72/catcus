@@ -6,10 +6,18 @@ from .models import Project, ProjectMembership
 
 
 class ProjectSerializer(serializers.ModelSerializer):
+    """The caller's own role is included so the UI can gate Admin controls."""
+
+    role = serializers.SerializerMethodField()
+
     class Meta:
         model = Project
-        fields = ("id", "name", "description", "created_at", "updated_at")
+        fields = ("id", "name", "description", "role", "created_at", "updated_at")
         read_only_fields = fields
+
+    def get_role(self, obj) -> str:
+        # shortcut: one membership query per row; annotate if lists grow.
+        return obj.memberships.get(user=self.context["request"].user).role
 
 
 class ProjectWriteSerializer(serializers.Serializer):
