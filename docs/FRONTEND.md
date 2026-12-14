@@ -10,6 +10,8 @@ stores accounts in PostgreSQL and owns the session and authorization.
 | Create Account | `82:673` | `/signup` |
 | Login | `45:234` | `/login` |
 | Dashboard | `144:125` | `/dashboard` (session required) |
+| Projects | none; reuses the dashboard frame | `/projects` (session required) |
+| Project detail | none; reuses the dashboard frame | `/projects/[id]` (session required) |
 
 The login, create account and dashboard frames are all 1440×1024 at 1×, so their Figma px are
 CSS px as written. The homepage is a 1440-wide scrolling page at 1× with its own scale unit.
@@ -49,14 +51,19 @@ src/
     (auth)/login/page.tsx   Login (reads ?state=error in dev)
     (auth)/signup/page.tsx  Create Account
     dashboard/page.tsx      protected dashboard
+    projects/page.tsx       protected project list and create form
+    projects/[id]/page.tsx  protected project detail and members
   components/
     homepage/               SiteNav, Hero, TrustedBy, Benefits, Points, SiteFooter
     auth/                   AuthPanel, AuthHeader, DividerOr, SignupForm, LoginForm
     ui/                     TextField, Checkbox, PrimaryButton, SocialButton
-    dashboard/              Sidebar, AccountBar, WelcomeHeader, StatCard, ProjectTable,
-                            TaskRequestList, SectionHeading, LogoutButton
+    dashboard/              Workspace, Sidebar, AccountBar, WelcomeHeader, StatCard,
+                            ProjectTable, TaskRequestList, SectionHeading, LogoutButton
+    projects/               ProjectForm, AddMemberForm, RemoveMemberForm,
+                            DeleteProjectForm
   lib/auth/                 session.ts, backend.ts, actions.ts, validation.ts, user.ts
   lib/dashboard/data.ts     server-loaded projects, tasks and task requests
+  lib/projects/             data.ts (project and member reads), actions.ts (Server Actions)
   app/api/auth/clear-session/  clears the local cookies and redirects
   proxy.ts                  route protection (Next 16 proxy, checks that a session cookie exists)
 scripts/                    visual / geometry / functional / responsive checks
@@ -146,7 +153,7 @@ A width-only unit (`100vw / 1440`) overflowed vertically as soon as the window
 was shorter than the frame, and that vertical scrollbar then made `100vw` wider
 than the client area, adding a horizontal one too. Nothing overflows now, so no
 scrollbars appear at any size; `npm run check:responsive` asserts that on the
-three auth views and the dashboard across six viewports.
+three auth views, the dashboard and `/projects` across six viewports.
 
 Every 1× frame draws its 1px strokes as one CSS px, so borders are
 `calc(1 * var(--u))` throughout. The homepage is a scrolling page and is the one
@@ -239,17 +246,23 @@ rendering only the signed-in user's persisted data. `Dashboard.module.css` holds
 stage, the 1440×1024 frame, the 1114×1004 main box and the 1032-wide content column at x 357;
 each section is its own component under `components/dashboard/`:
 
-- `Sidebar.tsx` — the 300×1004 textured panel: the 250×72 wordmark, a `<nav>` whose one
-  250×48 row is Overview (filled cream and current), and the signed-in identity block pinned
-  to the bottom edge — the user's name and address, with their initials in a 50×50 disc.
-- `AccountBar.tsx` — the 60px top bar: the "Workspace / Overview" breadcrumb, "Personal account"
-  and the 102×40 Log out button, which is the real `logoutAction` form.
+- `Workspace.tsx` — the shared signed-in frame: the fixed 1440×1024 stage, sidebar, 60px
+  account bar and the scrolling 1032-wide content column. The dashboard and both projects
+  screens render inside it, so the measured boxes live in `Workspace.module.css` once.
+- `Sidebar.tsx` — the 300×1004 textured panel: the 250×72 wordmark, a `<nav>` with two
+  250×48 rows, Overview and Projects (the current one filled cream), and the signed-in identity
+  block pinned to the bottom edge — the user's name and address, with their initials in a 50×50
+  disc.
+- `AccountBar.tsx` — the 60px top bar: the breadcrumb passed by the page ("Workspace / Overview"
+  on the dashboard), "Personal account" and the 102×40 Log out button, which is the real
+  `logoutAction` form.
 - `WelcomeHeader.tsx` — the 50px ExtraLight headline and its subline.
 - `StatCard.tsx` — one of three 330×144 summary cards: the user's project, task and task
   request counts.
 - `ProjectTable.tsx` — the 681×352 bordered list: a `#E9EBED` header row, up to three 85px
-  project rows (name, description, task count, last updated) and the 45px footnote. Rows carry
-  table roles. With no projects it renders one empty-state row in the same 85px slot.
+  project rows (name, description, task count, last updated) and the 45px footnote. Each name
+  links to `/projects/[id]`. Rows carry table roles. With no projects it renders one
+  empty-state row in the same 85px slot.
 - `TaskRequestList.tsx` — the 330×352 bordered list of up to three recent 102px task request
   entries (title, project, status and date) and a 44px footer.
 - `SectionHeading.tsx` — the two 41px column headings.
@@ -261,11 +274,36 @@ so the components hold no copy or figures of their own. A Django rejection or an
 renders the dashboard's error panel; a rejected session goes through
 `/api/auth/clear-session`, exactly as the identity call does.
 
-The inert demo controls are gone: the sidebar's Projects, Access keys, Activity and Settings
-rows, the "New project" and "Review access" buttons, the activity feed and the security reminder
-panel are removed rather than left dead. `frontend/design/dashboard/README.md` remains the
-measured spec for the boxes, type and colour the build keeps, plus the one calibrated tracking
-value.
+The inert demo controls are gone: Access keys, Activity and Settings, the "Review access" button,
+the activity feed and the security reminder panel are removed rather than left dead. The
+sidebar's Projects row is restored as a real link to `/projects`. `frontend/design/dashboard/README.md`
+remains the measured spec for the boxes, type and colour the build keeps, plus the one calibrated
+tracking value.
+
+## Projects
+
+There is no Figma frame for these routes. Both pages render inside `Workspace`, so they keep the
+dashboard's frame, sidebar, account bar, 1032-wide content column, type scale and tokens. All
+mutation goes through Server Actions; the browser never calls Django.
+
+- `/projects` lists every project the signed-in user belongs to, each row linking to its detail
+  page and carrying the caller's role badge. A 330-wide "New project" panel renders
+  `ProjectForm`; creating one redirects to its detail page.
+- `/projects/[id]` loads the project and its members server-side. Admin controls are shown only
+  when the project payload's `role` is `admin`: an edit form, the members' Remove buttons, the
+  add-by-email form and the typed-name delete panel. A Team Member sees the project, its details
+  and the member list read-only. Django still rejects any mutation the role does not permit.
+- The delete button stays disabled until the typed name matches the project name; the action
+  sends it as `confirm_name`, and Django validates it again.
+- `lib/projects/actions.ts` holds `createProjectAction`, `updateProjectAction`,
+  `deleteProjectAction`, `addMemberAction` and `removeMemberAction`. Each reads the stored session
+  and CSRF token, calls the private API with `sendJson`, and redirects to a fresh server render on
+  success; failures return a message for `useActionState`.
+- `lib/projects/data.ts` pages through `/api/projects` and `/api/projects/{id}/members` and reads
+  the project payload. The member-removal copy states the backend effect: the removed member's
+  tasks are unassigned and return to `To-Do` in the same transaction.
+- An expired session clears through `/api/auth/clear-session`, as on the dashboard; a `404` from
+  the project read renders a "not found or not a member" message.
 
 ## Auth flow
 
@@ -282,8 +320,8 @@ Start the full stack first (`cd frontend && npm run up`, default port 3000). The
 default to `BASE_URL=http://localhost:3100`; override it if your port differs.
 
 ```bash
-BASE_URL=http://localhost:3000 npm run check:geometry     # 211 box/style assertions, +-0.5 px
-BASE_URL=http://localhost:3000 npm run check:functional   # auth/route/cookie checks
+BASE_URL=http://localhost:3000 npm run check:geometry     # 197 box/style assertions, +-0.5 px
+BASE_URL=http://localhost:3000 npm run check:functional   # auth, projects and route checks
 BASE_URL=http://localhost:3000 npm run check:visual       # frame-size screenshots + pixelmatch
 BASE_URL=http://localhost:3000 npm run check:responsive   # no scrollbars at 6 viewport sizes
 ```
@@ -291,7 +329,12 @@ BASE_URL=http://localhost:3000 npm run check:responsive   # no scrollbars at 6 v
 `check:geometry` measures every framed screen at 1440×1024 (its frame size, where `--u` is
 exactly 1) and asserts its boxes and computed styles. The dashboard's data-dependent rows are
 asserted structurally (row height, empty state, one to three task request entries) rather than
-by a fixed row count. `check:visual` captures all three views at 1440×1024 with
+by a fixed row count. The projects screens have no reference frame, so they are covered by the
+functional journey and the responsive audit rather than box assertions.
+
+`check:functional` also drives the project journey through the UI: create, edit, add a member,
+see the dashboard row link, confirm a Team Member gets no Admin controls, remove the member and
+delete the project through the typed-name form. `check:visual` captures all three views at 1440×1024 with
 `deviceScaleFactor: 2`, so each screenshot is 2880×2048, and writes
 `frontend/visual-checks/mine/<view>.png`; each view also gets a diff at
 `frontend/visual-checks/diff/<view>.png` and a percentage of differing pixels. The dashboard's
