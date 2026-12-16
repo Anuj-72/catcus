@@ -1,9 +1,28 @@
 # Verification results
 
-Last run: 2026-12-06, Next.js 16.4.6 production build (`next start`), Chromium
-(Playwright). All three framed screens are captured at their frame size,
-1440×1024, with `deviceScaleFactor: 2`, so every screenshot is 2880×2048 — the
-same size as its Figma export.
+Last run: 2026-12-16, Next.js 16.4.6 dev server, Chromium (Playwright). All three
+framed screens are captured at their frame size, 1440×1024, with
+`deviceScaleFactor: 2`, so every screenshot is 2880×2048 — the same size as its
+Figma export.
+
+## Current totals
+
+| Suite | Result |
+|---|---|
+| Django tests | 74/74 pass |
+| V1 verification (`check:v1`, two users, two projects) | 36/36 pass |
+| Functional (`check:functional`) | 70/70 pass |
+| Geometry (`check:geometry`) | 197/197 assertions pass |
+| Responsive (`check:responsive`) | 54/54 viewport checks pass |
+| Visual (`check:visual`) | signup 5.58 %, login 5.80 %, dashboard 9.05 % differing pixels |
+| Lint / `tsc` / `next build` | 0 errors; 13 `no-img-element` warnings; build pass |
+
+The dashboard figure is larger than the 1.35 % baseline below because the Figma
+reference still shows the pre-live-data dashboard (demo metrics, activity feed,
+reminder and the removed buttons), while the build now renders only the signed-in
+user's persisted data. The detailed sections below are the 2026-12-06 baseline
+analysis of the framed screens; the 2026-12-16 run reproduces the two auth
+figures exactly.
 
 ## 1. Visual diff vs Figma
 

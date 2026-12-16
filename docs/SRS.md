@@ -2,7 +2,7 @@
 
 **Project:** CATCUS — Project & Task Management Application  
 **Version:** 0.4  
-**Status:** Draft — target v1 scope and functional requirements agreed. Authentication, projects and membership, tasks and Task Requests are implemented, including their screens; v1 verification is next.
+**Status:** Draft — target v1 scope and functional requirements agreed. Authentication, projects and membership, tasks and Task Requests are implemented, including their screens, and v1 is verified end to end.
 
 ## 1. Purpose
 
@@ -41,7 +41,7 @@ The dashboard now reads persisted project, task and task request data. The earli
 
 ### 2.3 Existing verification and deployment notes
 
-The repository includes Django tests and frontend scripts for authentication and route/cookie behavior, geometry, visual comparison, responsive overflow and the signed-in project, task and Task Request journeys. They verify the current implementation; the final end-to-end v1 verification is still pending.
+The repository includes Django tests and frontend scripts for authentication and route/cookie behavior, geometry, visual comparison, responsive overflow and the signed-in project, task and Task Request journeys. V1 verification is complete: 74 Django tests, 36 two-user checks across two projects (`check:v1`), 70 functional checks, 197 geometry assertions and 54 responsive viewport checks pass, and the visual diffs are recorded in `frontend/visual-checks/RESULTS.md`.
 
 Production runs on Vercel Services (public Next.js `web`, private Django `api`) with Neon PostgreSQL, and the authentication port is verified end to end. Preview deployments cannot authenticate unless Preview-scoped database and secret variables are added.
 
