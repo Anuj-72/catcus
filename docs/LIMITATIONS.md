@@ -1,6 +1,6 @@
 # Current limitations
 
-CATCUS currently implements the Figma homepage, the authentication surface, the dashboard and the projects and tasks screens: signup, login, session-backed dashboard entry and logout work end to end against PostgreSQL and are deployed on Vercel Services + Neon. The dashboard shows the signed-in user's persisted projects, tasks and task requests; `/projects` and `/projects/[id]` create, edit and delete projects and manage membership, and `/projects/[id]/tasks` creates, assigns and works tasks with checkpoints and comments. Task Requests are surfaced at `/projects/[id]/requests`: Team Members submit and reply in a threaded history, and the Admin requests changes, accepts or rejects. This document records what the system does not do yet.
+CATCUS currently implements the Figma homepage, the authentication surface, the dashboard and the projects, tasks and task request screens: signup, login, session-backed dashboard entry and logout work end to end against PostgreSQL and are deployed on Vercel Services + Neon. The dashboard shows the signed-in user's persisted projects, tasks and task requests; `/projects` and `/projects/[id]` create, edit and delete projects and manage membership, and `/projects/[id]/tasks` creates, assigns and works tasks with checkpoints and comments. Task Requests are surfaced at `/projects/[id]/requests`: Team Members submit and reply in a threaded history, and the Admin requests changes, accepts or rejects. This document records what the system does not do yet.
 
 ## Authentication and security
 
