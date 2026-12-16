@@ -1,0 +1,14 @@
+/*
+ * Task Request screens reuse the task rows, badges, thread and form styles;
+ * this adds only the reply indentation.
+ */
+
+.replies {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: calc(8 * var(--u)) 0 0;
+  padding: 0 0 0 calc(16 * var(--u));
+  list-style: none;
+  border-left: calc(1 * var(--u)) solid var(--auth-line);
+}
