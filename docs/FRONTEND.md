@@ -393,6 +393,7 @@ BASE_URL=http://localhost:3000 npm run check:geometry     # 197 box/style assert
 BASE_URL=http://localhost:3000 npm run check:functional   # auth, projects and task journey
 BASE_URL=http://localhost:3000 npm run check:visual       # frame-size screenshots + pixelmatch
 BASE_URL=http://localhost:3000 npm run check:responsive   # no scrollbars at 6 viewport sizes
+BASE_URL=http://localhost:3000 npm run check:v1           # two users, two projects, API matrix and UI journeys
 ```
 
 `check:geometry` measures every framed screen at 1440×1024 (its frame size, where `--u` is
@@ -410,7 +411,12 @@ it into an assigned task, reject another with a reason, remove the member to see
 unassigned and their request history retained, and delete the project through the typed-name
 form. `check:responsive` seeds a project, task and request through the API (registering a
 throwaway Team Member for the request), audits the project, task and request routes at all six
-viewports, and removes the project again. `check:visual` captures all three framed views at 1440×1024 with
+viewports, and removes the project again. `check:v1` signs up two fresh users, gives each a project of
+their own, joins one to the other's project, and asserts the permission matrix and project isolation
+through the API (`401` without a session, `404` for non-members, `403` for Admin-only actions) and
+through the interface. It then drives the full Task Request lifecycle and task review flow through
+the UI as both users, removes the member to verify unassignment and retained history, and deletes
+the project to verify the cascade while the other project stays intact. `check:visual` captures all three framed views at 1440×1024 with
 `deviceScaleFactor: 2`, so each screenshot is 2880×2048, and writes
 `frontend/visual-checks/mine/<view>.png`; each view also gets a diff at
 `frontend/visual-checks/diff/<view>.png` and a percentage of differing pixels. The dashboard's

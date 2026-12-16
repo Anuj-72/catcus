@@ -290,7 +290,21 @@ long-running process.
 | Sessions drop immediately after login | `DJANGO_SECRET_KEY` changed, or the cookie is not being forwarded by the BFF. Rotating the key invalidates every session. |
 | Database connection errors under load | Neon pooler limits or a cold compute. Check the Neon console and `DB_CONN_MAX_AGE`. |
 
-## 10. Optional: run the services locally through Vercel
+## 10. Post-deploy verification
+
+Previews cannot authenticate, so verify on the production deployment with two real accounts:
+
+1. Confirm `/api/health` on the private service reports `{"status": "ok"}`.
+2. Sign up two users, create a project with each, and add the second user to the first user's project.
+3. Submit a Task Request as the Team Member, request changes as the Admin, edit and resubmit, then
+   accept it; the created task is assigned to the requester.
+4. Complete the checkpoint and move the task to review as the assignee; approve it as the Admin.
+5. Remove the member and confirm their task is unassigned and back in `To-Do`, with the request
+   history retained; delete the project and confirm the other project is untouched.
+
+The same journeys run locally as `BASE_URL=http://localhost:3000 npm run check:v1`.
+
+## 11. Optional: run the services locally through Vercel
 
 `vercel dev --local` runs both services the way the platform does, including the
 generated binding variables. It is optional; `cd frontend && npm run up` remains the normal
