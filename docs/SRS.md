@@ -2,7 +2,7 @@
 
 **Project:** CATCUS — Project & Task Management Application  
 **Version:** 0.4  
-**Status:** Draft — target v1 scope and functional requirements agreed. Backend features through Task Requests are implemented; the dashboard's real data remains pending.
+**Status:** Draft — target v1 scope and functional requirements agreed. Authentication, projects and membership, tasks and Task Requests are implemented, including their screens; v1 verification is next.
 
 ## 1. Purpose
 
@@ -30,21 +30,18 @@ The repository now runs **Next.js + Django/DRF + PostgreSQL**. The authenticatio
 | Dashboard identity | Dashboard loads the current user's name and email from `/api/auth/me`; there is no local fallback identity. |
 | Backend health endpoint | Django `GET /api/health` checks PostgreSQL connectivity. |
 
-These authentication behaviors are implemented in the current Django application. Backend behavior for FR-06–FR-15, FR-17 and FR-18 is implemented; FR-16 (dashboard real data) remains target scope.
+These authentication behaviors are implemented in the current Django application. The product behavior for FR-06–FR-18 is implemented, including dashboard real data and the project, task and Task Request screens.
 
 ### 2.2 Presentational or placeholder content, not product functionality
 
-- Dashboard metrics, project rows, and activity entries are static demonstration content, not database-derived.
-- Project, membership, Task Request, task and checkpoint persistence exists, but the dashboard does not read it; the activity feed has no persistence or API.
-- Dashboard navigation and action buttons are placeholders; access-key and activity features are not part of the agreed v1 scope.
 - Google/GitHub sign-in buttons are placeholders; OAuth is not implemented.
 - The signup terms checkbox is validated in the frontend, but there is no linked terms page or persisted consent record.
 
-The current dashboard is not a product-scope constraint. It will be redesigned around real project and task data; it does not need to follow the current Figma dashboard.
+The dashboard now reads persisted project, task and task request data. The earlier demo metrics, activity feed and placeholder destinations were removed when real data landed.
 
 ### 2.3 Existing verification and deployment notes
 
-The repository includes Django tests and frontend scripts for authentication/route/cookie behavior, geometry, visual comparison, and responsive overflow. These verify the current application only and do not establish that project/task scope is implemented.
+The repository includes Django tests and frontend scripts for authentication and route/cookie behavior, geometry, visual comparison, responsive overflow and the signed-in project, task and Task Request journeys. They verify the current implementation; the final end-to-end v1 verification is still pending.
 
 Production runs on Vercel Services (public Next.js `web`, private Django `api`) with Neon PostgreSQL, and the authentication port is verified end to end. Preview deployments cannot authenticate unless Preview-scoped database and secret variables are added.
 
