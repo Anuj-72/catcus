@@ -32,3 +32,14 @@
   cursor: not-allowed;
   filter: none;
 }
+
+/* Compact CTA for the signed-in management screens: the same fill and logo
+   green, sized to sit beside the 40px secondary buttons. */
+.compact {
+  width: fit-content;
+  height: calc(40 * var(--u));
+  padding: 0 calc(20 * var(--u));
+  border-radius: calc(4 * var(--u));
+  font-size: calc(15 * var(--u));
+  line-height: 1;
+}

@@ -69,7 +69,7 @@ export function RequestCommentForm({
         </p>
       ) : null}
 
-      <PrimaryButton disabled={pending} aria-busy={pending}>
+      <PrimaryButton compact disabled={pending} aria-busy={pending}>
         Post comment
       </PrimaryButton>
     </form>

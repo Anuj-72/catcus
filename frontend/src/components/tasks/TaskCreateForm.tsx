@@ -43,7 +43,7 @@ export function TaskCreateForm({
         id="task-assignee"
         name="assignee_id"
         aria-label="Assignee"
-        className={styles.select}
+        className={`${styles.select} ${styles.fieldSelect}`}
         defaultValue=""
       >
         <option value="">Unassigned</option>
@@ -60,7 +60,7 @@ export function TaskCreateForm({
         </p>
       ) : null}
 
-      <PrimaryButton disabled={pending} aria-busy={pending}>
+      <PrimaryButton compact disabled={pending} aria-busy={pending}>
         Create task
       </PrimaryButton>
     </form>
