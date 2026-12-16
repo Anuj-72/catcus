@@ -14,6 +14,8 @@ stores accounts in PostgreSQL and owns the session and authorization.
 | Project detail | none; reuses the dashboard frame | `/projects/[id]` (session required) |
 | Tasks | none; reuses the dashboard frame | `/projects/[id]/tasks` (session required) |
 | Task detail | none; reuses the dashboard frame | `/projects/[id]/tasks/[taskId]` (session required) |
+| Task Requests | none; reuses the dashboard frame | `/projects/[id]/requests` (session required) |
+| Task Request detail | none; reuses the dashboard frame | `/projects/[id]/requests/[requestId]` (session required) |
 
 The login, create account and dashboard frames are all 1440×1024 at 1×, so their Figma px are
 CSS px as written. The homepage is a 1440-wide scrolling page at 1× with its own scale unit.
@@ -57,6 +59,8 @@ src/
     projects/[id]/page.tsx  protected project detail and members
     projects/[id]/tasks/page.tsx          protected task list, filters and create form
     projects/[id]/tasks/[taskId]/page.tsx protected task detail, checkpoints and comments
+    projects/[id]/requests/page.tsx          protected request list, filters and submit form
+    projects/[id]/requests/[requestId]/page.tsx protected request thread, edit/resubmit and review
   components/
     homepage/               SiteNav, Hero, TrustedBy, Benefits, Points, SiteFooter
     auth/                   AuthPanel, AuthHeader, DividerOr, SignupForm, LoginForm
@@ -67,10 +71,12 @@ src/
                             DeleteProjectForm
     tasks/                  TaskCreateForm, TaskControls, CheckpointControls,
                             CommentForm
+    requests/               RequestCreateForm, RequestControls, RequestCommentForm
   lib/auth/                 session.ts, backend.ts, credentials.ts, actions.ts, validation.ts, user.ts
   lib/dashboard/data.ts     server-loaded projects, tasks and task requests
   lib/projects/             data.ts (project and member reads), actions.ts (Server Actions)
   lib/tasks/                data.ts (task, checkpoint and comment reads), actions.ts
+  lib/requests/             data.ts (request and threaded comment reads), actions.ts
   app/api/auth/clear-session/  clears the local cookies and redirects
   proxy.ts                  route protection (Next 16 proxy, checks that a session cookie exists)
 scripts/                    visual / geometry / functional / responsive checks
@@ -343,6 +349,31 @@ Components and every mutation is a Server Action.
 - The project detail header links to the task list, and the task list states the member-removal
   effect: removing a member unassigns their tasks and returns them to `To-Do`.
 
+## Task Requests
+
+These routes reuse the same `Workspace` frame and task rows, badges and thread styles. Reads are
+Server Components; every mutation is a Server Action.
+
+- `/projects/[id]/requests` lists the project's task requests with plain-link status filters
+  (`open`, `changes requested`, `accepted`, `rejected`). Rows show the requester, date and status.
+  Team Members get the 330-wide "New request" panel with a title, description and optional first
+  comment; the Admin sees the list with a note that requests come from Team Members.
+- `/projects/[id]/requests/[requestId]` shows the description and the threaded comment history.
+  Replies are indented under their parent; every comment carries its author and date, and the
+  Admin's request-changes and rejection reasons append to the same thread.
+- A Team Member can comment and reply on any request; only the requester can edit (title and
+  description) and resubmit, and only while the status is `changes requested`. The Admin's review
+  panel appears while the request is `open`: request changes (comment required), reject (optional
+  reason) or accept, which creates the task and redirects to it. Django re-checks both roles and
+  the current status on every action.
+- `lib/requests/data.ts` pages through the request list and its comments, validates the status
+  filter, and assembles the comment tree. `lib/requests/actions.ts` holds
+  `submitRequestAction`, `updateRequestAction`, `resubmitRequestAction`, `reviewRequestAction`
+  and `addRequestCommentAction`; they reuse `lib/auth/credentials.ts` and revalidate the list and
+  detail routes. The optional first comment is omitted from the payload when blank because Django
+  rejects an explicitly blank value.
+- The project detail header links to the request list beside the task list.
+
 ## Auth flow
 
 - `lib/auth/actions.ts` — `loginAction`, `signupAction`, `logoutAction` (`"use server"`), used through `useActionState`. Failure returns `{ error, ...values }` so the typed email survives; a wrong password and an unknown email return the same message.
@@ -367,16 +398,19 @@ BASE_URL=http://localhost:3000 npm run check:responsive   # no scrollbars at 6 v
 `check:geometry` measures every framed screen at 1440×1024 (its frame size, where `--u` is
 exactly 1) and asserts its boxes and computed styles. The dashboard's data-dependent rows are
 asserted structurally (row height, empty state, one to three task request entries) rather than
-by a fixed row count. The projects and tasks screens have no reference frame, so they are
-covered by the functional journey and the responsive audit rather than box assertions.
+by a fixed row count. The projects, tasks and task request screens have no reference frame, so
+they are covered by the functional journey and the responsive audit rather than box assertions.
 
-`check:functional` also drives the project and task journeys through the UI: create and edit a
-project, add a member, see the dashboard row link, create a task with an assignee, add five
-checkpoints and confirm the limit, comment as both roles, complete the checkpoints and move the
-task to review, approve it as the Admin, confirm a Team Member gets no Admin controls, remove
-the member to see their task unassigned and back in `To-Do`, and delete the project through the
-typed-name form. `check:responsive` seeds a project and task through the API, audits the task
-list and detail at all six viewports, and removes the project again. `check:visual` captures all three views at 1440×1024 with
+`check:functional` also drives the project, task and task request journeys through the UI: create
+and edit a project, add a member, see the dashboard row link, create a task with an assignee, add
+five checkpoints and confirm the limit, comment as both roles, complete the checkpoints and move
+the task to review, approve it as the Admin, confirm a Team Member gets no Admin controls, submit
+a request with a first comment, reply in the thread, request changes, edit and resubmit, accept
+it into an assigned task, reject another with a reason, remove the member to see their tasks
+unassigned and their request history retained, and delete the project through the typed-name
+form. `check:responsive` seeds a project, task and request through the API (registering a
+throwaway Team Member for the request), audits the project, task and request routes at all six
+viewports, and removes the project again. `check:visual` captures all three framed views at 1440×1024 with
 `deviceScaleFactor: 2`, so each screenshot is 2880×2048, and writes
 `frontend/visual-checks/mine/<view>.png`; each view also gets a diff at
 `frontend/visual-checks/diff/<view>.png` and a percentage of differing pixels. The dashboard's
