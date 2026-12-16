@@ -444,6 +444,159 @@ await page.waitForFunction(
 );
 record("the Admin approves the task as Done", true);
 
+/* 13. Task Request journey: submit with a first comment, reply in the thread,
+   request changes, edit and resubmit, accept (creating an assigned task) and
+   reject with a reason. */
+await page.goto(projectUrl);
+await settle();
+await page.click(`a[href="/projects/${projectId}/requests"]`);
+await page.waitForURL(`**/projects/${projectId}/requests`);
+await settle();
+record(
+  "project detail links to its task requests",
+  page.url().endsWith(`/projects/${projectId}/requests`),
+);
+record(
+  "the Admin gets the request list but no submit form",
+  (await page.locator("#request-title").count()) === 0 &&
+    (await page.locator("main").innerText()).includes("Task Requests"),
+);
+
+const requestTitle = `Functional request ${Date.now()}`;
+
+await logout();
+await login(newEmail, "Passw0rd!23");
+await page.goto(`${projectUrl}/requests`);
+await settle();
+record(
+  "a Team Member gets the request form",
+  (await page.locator("#request-title").count()) === 1,
+);
+await page.fill("#request-title", requestTitle);
+await page.fill("#request-description", "Created by the functional check");
+await page.fill("#request-comment", "Rosa: this unblocks my work.");
+await page.click('button:has-text("Submit request")');
+await page.waitForURL(/\/projects\/\d+\/requests\/\d+$/);
+await settle();
+const requestUrl = page.url();
+record(
+  "submitting a request opens its thread with the first comment",
+  (await page.locator("main").innerText()).includes(requestTitle) &&
+    (await page.locator("main").innerText()).includes(
+      "Rosa: this unblocks my work.",
+    ),
+);
+record(
+  "the requester cannot review their own request",
+  (await page.getByRole("button", { name: "Accept and create task" }).count()) ===
+    0,
+);
+
+await page.fill("#request-comment-body", "Adding context in a reply.");
+await page.selectOption("#request-reply-to", { index: 1 });
+await page.click('button:has-text("Post comment")');
+await page.waitForFunction(() =>
+  document.body.innerText.includes("Adding context in a reply."),
+);
+record(
+  "replies nest under their parent comment",
+  (await page.locator("main li li").filter({ hasText: "Adding context in a reply." }).count()) >
+    0,
+);
+
+await logout();
+await login("andrewmartin@catcus.com", "Password@12");
+await page.goto(requestUrl);
+await settle();
+record(
+  "the Admin sees the review controls",
+  (await page.getByRole("button", { name: "Accept and create task" }).count()) ===
+    1,
+);
+
+await page.fill("#review-comment", "Please add acceptance criteria.");
+await page.click('button:has-text("Request changes")');
+await page.waitForFunction(
+  () =>
+    document.querySelector("main header h1 + span")?.textContent ===
+    "Changes requested",
+);
+record("the Admin requests changes with a reason", true);
+
+await logout();
+await login(newEmail, "Passw0rd!23");
+await page.goto(requestUrl);
+await settle();
+record(
+  "the requester can edit a changes-requested request",
+  (await page.locator("#request-title-edit").count()) === 1,
+);
+const revisedTitle = `${requestTitle} revised`;
+await page.fill("#request-title-edit", revisedTitle);
+await page.click('button:has-text("Save changes")');
+await page.getByRole("heading", { name: revisedTitle }).waitFor();
+record(
+  "editing keeps the request in changes requested",
+  (await page.locator("main header h1 + span").innerText()) ===
+    "Changes requested",
+);
+await page.click('button:has-text("Resubmit request")');
+await page.waitForFunction(
+  () => document.querySelector("main header h1 + span")?.textContent === "Open",
+);
+record("resubmitting returns the request to open", true);
+
+await logout();
+await login("andrewmartin@catcus.com", "Password@12");
+await page.goto(requestUrl);
+await settle();
+await page.getByRole("button", { name: "Accept and create task" }).click();
+await page.waitForURL(/\/projects\/\d+\/tasks\/\d+$/);
+await settle();
+const acceptedTask = await page.locator("main").innerText();
+record(
+  "accepting creates a task for the requester",
+  acceptedTask.includes(revisedTitle) && acceptedTask.includes("Rosa Vega"),
+);
+
+await page.goto(requestUrl);
+await settle();
+record(
+  "the accepted request keeps its full history",
+  (await page.locator("main header h1 + span").innerText()) === "Accepted" &&
+    (await page.locator("main").innerText()).includes(
+      "Please add acceptance criteria.",
+    ),
+);
+
+await logout();
+await login(newEmail, "Passw0rd!23");
+await page.goto(`${projectUrl}/requests`);
+await settle();
+await page.fill("#request-title", `${requestTitle} rejected`);
+await page.fill("#request-description", "This one will be rejected");
+await page.click('button:has-text("Submit request")');
+await page.waitForURL(/\/projects\/\d+\/requests\/\d+$/);
+await settle();
+const rejectedUrl = page.url();
+
+await logout();
+await login("andrewmartin@catcus.com", "Password@12");
+await page.goto(rejectedUrl);
+await settle();
+await page.fill("#review-comment", "Out of scope for this project.");
+await page.click('button:has-text("Reject")');
+await page.waitForFunction(
+  () =>
+    document.querySelector("main header h1 + span")?.textContent === "Rejected",
+);
+record(
+  "rejecting records the reason in the thread",
+  (await page.locator("main").innerText()).includes(
+    "Out of scope for this project.",
+  ),
+);
+
 await page.goto(projectUrl);
 await settle();
 await page
@@ -467,6 +620,16 @@ const orphanText = await page
 record(
   "removing a member unassigns their task and returns it to To-Do",
   orphanText.includes("Unassigned") && orphanText.includes("To-Do"),
+);
+
+await page.goto(requestUrl);
+await settle();
+record(
+  "removing a member keeps the request history",
+  (await page.locator("main").innerText()).includes(revisedTitle) &&
+    (await page.locator("main").innerText()).includes(
+      "Please add acceptance criteria.",
+    ),
 );
 
 await page.goto(projectUrl);

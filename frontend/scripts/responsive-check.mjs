@@ -123,12 +123,64 @@ const task = await (
 ).json();
 const taskBase = `/projects/${project.id}/tasks`;
 
+/* A Task Request needs a Team Member, so register a throwaway member, add
+   them by email, and submit through their session. */
+const memberEmail = `responsive.member.${Date.now()}@catcus.com`;
+const registerCsrf = await (await fetch(`${BACKEND}/api/auth/csrf`)).json();
+const registered = await fetch(`${BACKEND}/api/auth/register`, {
+  method: "POST",
+  headers: {
+    "content-type": "application/json",
+    cookie: `csrftoken=${registerCsrf.csrf_token}`,
+    "x-csrftoken": registerCsrf.csrf_token,
+  },
+  body: JSON.stringify({
+    full_name: "Responsive Member",
+    email: memberEmail,
+    password: "Passw0rd!23",
+  }),
+});
+const memberCookies = registered.headers
+  .getSetCookie()
+  .map((line) => line.split(";")[0])
+  .join("; ");
+const memberCsrf = memberCookies
+  .split("; ")
+  .find((pair) => pair.startsWith("csrftoken="))
+  ?.split("=")[1];
+const memberHeaders = {
+  "content-type": "application/json",
+  cookie: memberCookies,
+  "x-csrftoken": memberCsrf,
+  origin: BACKEND,
+};
+await fetch(`${BACKEND}/api/projects/${project.id}/members`, {
+  method: "POST",
+  headers,
+  body: JSON.stringify({ email: memberEmail }),
+});
+const request = await (
+  await fetch(`${BACKEND}/api/projects/${project.id}/task-requests`, {
+    method: "POST",
+    headers: memberHeaders,
+    body: JSON.stringify({
+      title: "Responsive request",
+      description: "Responsive check",
+      comment: "First comment in the thread",
+    }),
+  })
+).json();
+if (!request.id) throw new Error("seeding the responsive task request failed");
+const requestBase = `/projects/${project.id}/requests`;
+
 try {
   for (const viewport of VIEWPORTS) {
     await audit("dashboard", viewport, "/dashboard");
     await audit("projects", viewport, "/projects");
     await audit("tasks", viewport, taskBase);
     await audit("task", viewport, `${taskBase}/${task.id}`);
+    await audit("requests", viewport, requestBase);
+    await audit("request", viewport, `${requestBase}/${request.id}`);
   }
 } finally {
   await fetch(`${BACKEND}/api/projects/${project.id}`, {
