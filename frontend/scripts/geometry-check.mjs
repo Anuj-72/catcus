@@ -350,6 +350,52 @@ const entry = await box(entries.nth(0));
 check("dashboard: task request entry x", entry.x, 1060);
 check("dashboard: task request entry height", entry.height, 102);
 
+/* ---------- Management screens ----------
+ * No Figma frame: these reuse the dashboard frame and tokens, so only the
+ * shared control sizes and the form's floating-label clearance are asserted. */
+await page.goto(`${BASE}/projects`);
+await settle();
+
+const projectsTitle = await box(page.locator("main h1"));
+check("projects: title height", projectsTitle.height, 48);
+
+const projectField = await box(page.locator("#project-name"));
+check("projects: form field height", projectField.height, 60);
+
+const projectFormPad = await page
+  .locator('section[aria-label="New project"] form')
+  .evaluate((el) => getComputedStyle(el).paddingTop);
+results.push({
+  assertion: "projects: form floating-label clearance",
+  expected: "8px",
+  actual: projectFormPad,
+  result: projectFormPad === "8px" ? "PASS" : "FAIL",
+});
+if (projectFormPad !== "8px") failures += 1;
+
+const createProject = await box(
+  page.locator('section[aria-label="New project"] button[type="submit"]'),
+);
+check("projects: create CTA height", createProject.height, 40);
+
+const firstProject = await page
+  .locator('a[href^="/projects/"]')
+  .first()
+  .getAttribute("href");
+await page.goto(`${BASE}${firstProject}/tasks`);
+await settle();
+
+const allFilter = await box(page.getByRole("link", { name: "All", exact: true }));
+check("tasks: filter pill height", allFilter.height, 30);
+
+const taskField = await box(page.locator("#task-assignee"));
+check("tasks: form select height", taskField.height, 60);
+
+const createTask = await box(
+  page.locator('section[aria-label="New task"] button[type="submit"]'),
+);
+check("tasks: create CTA height", createTask.height, 40);
+
 /* ---------- Computed styles ---------- */
 await context.clearCookies();
 await page.setViewportSize({ width: 1440, height: 1024 });
