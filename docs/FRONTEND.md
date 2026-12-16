@@ -318,6 +318,15 @@ mutation goes through Server Actions; the browser never calls Django.
 - An expired session clears through `/api/auth/clear-session`, as on the dashboard; a `404` from
   the project read renders a "not found or not a member" message.
 
+The projects, tasks and task request screens share one control scale. Primary CTAs use
+`PrimaryButton compact` (40 px, fit-content) beside 40 px secondary buttons and action-row
+selects; filter pills are 30 px; form fields and the creation forms' assignee select are 60 px.
+The forms reserve 8 px above the first field so its floating label never covers the copy above
+it. Rows, pills and buttons share hover, active, disabled and pending (`aria-busy`) states with
+a 120 ms colour transition, and focus comes from the global `:focus-visible` outline. Titles and
+list rows wrap anywhere and clamp to two lines instead of truncating at one. A failed screen
+read renders the shared full-page `message` block rather than an unstyled `<main>`.
+
 ## Tasks
 
 There is no Figma frame for these routes; they reuse the projects pages' `Workspace` frame,
@@ -389,7 +398,7 @@ Start the full stack first (`cd frontend && npm run up`, default port 3000). The
 default to `BASE_URL=http://localhost:3100`; override it if your port differs.
 
 ```bash
-BASE_URL=http://localhost:3000 npm run check:geometry     # 197 box/style assertions, +-0.5 px
+BASE_URL=http://localhost:3000 npm run check:geometry     # 204 box/style assertions, +-0.5 px
 BASE_URL=http://localhost:3000 npm run check:functional   # auth, projects and task journey
 BASE_URL=http://localhost:3000 npm run check:visual       # frame-size screenshots + pixelmatch
 BASE_URL=http://localhost:3000 npm run check:responsive   # no scrollbars at 6 viewport sizes
@@ -400,7 +409,9 @@ BASE_URL=http://localhost:3000 npm run check:v1           # two users, two proje
 exactly 1) and asserts its boxes and computed styles. The dashboard's data-dependent rows are
 asserted structurally (row height, empty state, one to three task request entries) rather than
 by a fixed row count. The projects, tasks and task request screens have no reference frame, so
-they are covered by the functional journey and the responsive audit rather than box assertions.
+they have no frame-coordinate assertions; the geometry script checks only their shared control
+heights (compact CTA, filter pill, form field and select) and the form's floating-label
+clearance, and the functional journey and responsive audit cover the rest.
 
 `check:functional` also drives the project, task and task request journeys through the UI: create
 and edit a project, add a member, see the dashboard row link, create a task with an assignee, add
