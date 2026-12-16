@@ -48,11 +48,17 @@
   text-decoration: underline;
 }
 
+.headerLinks {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  margin-left: auto;
+}
+
 .taskLink {
   display: inline-flex;
   align-items: center;
   height: calc(34 * var(--u));
-  margin-left: auto;
   padding: 0 calc(14 * var(--u));
   border: calc(1 * var(--u)) solid var(--auth-ink);
   border-radius: calc(4 * var(--u));

@@ -85,12 +85,20 @@ export default async function ProjectPage({
         <div className={styles.titleRow}>
           <h1 className={styles.title}>{project.name}</h1>
           <span className={styles.roleBadge}>{roleLabel(project.role)}</span>
-          <Link
-            href={`/projects/${project.id}/tasks`}
-            className={styles.taskLink}
-          >
-            Tasks →
-          </Link>
+          <span className={styles.headerLinks}>
+            <Link
+              href={`/projects/${project.id}/requests`}
+              className={styles.taskLink}
+            >
+              Requests →
+            </Link>
+            <Link
+              href={`/projects/${project.id}/tasks`}
+              className={styles.taskLink}
+            >
+              Tasks →
+            </Link>
+          </span>
         </div>
         <p className={styles.subtitle}>
           {project.description || "No description yet."}
