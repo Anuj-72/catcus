@@ -32,7 +32,7 @@ export const metadata: Metadata = { title: "Tasks" };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function Message({ children }: { children: React.ReactNode }) {
-  return <main style={{ padding: 40 }}>{children}</main>;
+  return <main className={projectStyles.message}>{children}</main>;
 }
 
 function single(value: string | string[] | undefined): string | undefined {

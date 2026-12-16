@@ -29,7 +29,7 @@ import {
 export const metadata: Metadata = { title: "Task Requests" };
 
 function Message({ children }: { children: React.ReactNode }) {
-  return <main style={{ padding: 40 }}>{children}</main>;
+  return <main className={projectStyles.message}>{children}</main>;
 }
 
 function single(value: string | string[] | undefined): string | undefined {

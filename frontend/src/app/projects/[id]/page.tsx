@@ -21,7 +21,7 @@ import {
 export const metadata: Metadata = { title: "Project" };
 
 function Message({ children }: { children: React.ReactNode }) {
-  return <main style={{ padding: 40 }}>{children}</main>;
+  return <main className={styles.message}>{children}</main>;
 }
 
 export default async function ProjectPage({
