@@ -18,7 +18,8 @@
     "check:geometry": "node scripts/geometry-check.mjs",
     "check:functional": "node scripts/functional-check.mjs",
     "check:visual": "node scripts/visual-check.mjs",
-    "check:responsive": "node scripts/responsive-check.mjs"
+    "check:responsive": "node scripts/responsive-check.mjs",
+    "check:v1": "node scripts/verify-v1.mjs"
   },
   "dependencies": {
     "next": "16.4.6",
