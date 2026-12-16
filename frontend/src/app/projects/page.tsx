@@ -32,7 +32,7 @@ export default async function ProjectsPage() {
 
     console.error("projects: data unavailable", error);
     return (
-      <main style={{ padding: 40 }}>
+      <main className={styles.message}>
         Could not load your projects. Please try again.
       </main>
     );

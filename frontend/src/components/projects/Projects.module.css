@@ -12,19 +12,24 @@
   width: 100%;
 }
 
+/* Badges and header links sit on the title's first line, however many lines a
+   long title wraps to. */
 .titleRow {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: calc(16 * var(--u));
 }
 
 .title {
+  flex: 0 1 auto;
+  min-width: 0;
   margin: 0;
   font-size: calc(40 * var(--u));
   font-weight: 200;
   line-height: calc(48 * var(--u));
   letter-spacing: calc(-1.6 * var(--u));
   color: var(--auth-ink);
+  overflow-wrap: anywhere;
 }
 
 .subtitle {
@@ -74,6 +79,17 @@
 .taskLink:hover {
   background: var(--auth-ink);
   color: var(--auth-bg);
+}
+
+.taskLink,
+.projectRow,
+.removeButton,
+.dangerButton,
+.confirmInput {
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease,
+    color 120ms ease;
 }
 
 .layout {
@@ -132,11 +148,14 @@
   color: var(--dash-muted);
 }
 
+/* The 8px top padding leaves room for the first floating label (which rises
+   16px above its field) so it never covers a hint or heading above the form. */
 .form {
   display: flex;
   flex-direction: column;
   gap: calc(18 * var(--u));
   width: 100%;
+  padding-top: calc(8 * var(--u));
 }
 
 .error {
@@ -162,6 +181,13 @@
   line-height: calc(16 * var(--u));
   letter-spacing: calc(-0.26 * var(--u));
   white-space: nowrap;
+}
+
+/* In a title row and a project list row the badge sits beside the title's
+   first line, not centred against a wrapped title. */
+.titleRow .roleBadge,
+.projectRow .roleBadge {
+  align-self: flex-start;
 }
 
 /* ---------- Projects list ---------- */
@@ -190,6 +216,7 @@
 
 .projectRow:hover {
   border-color: var(--auth-ink);
+  background: var(--field);
 }
 
 .projectText {
@@ -199,26 +226,32 @@
   min-width: 0;
 }
 
+/* Titles and descriptions clamp to two lines instead of truncating a long
+   project name at the first line. */
 .projectName {
+  display: -webkit-box;
   overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   font-size: calc(22 * var(--u));
   font-weight: 300;
   line-height: calc(26 * var(--u));
   letter-spacing: calc(-0.44 * var(--u));
   color: var(--auth-ink);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .projectDescription {
+  display: -webkit-box;
   overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   font-size: calc(14 * var(--u));
   font-weight: 400;
   line-height: calc(18 * var(--u));
   letter-spacing: calc(-0.28 * var(--u));
   color: var(--dash-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .empty {
@@ -311,8 +344,12 @@
   background: rgba(171, 0, 0, 0.06);
 }
 
+.removeButton:active {
+  background: rgba(171, 0, 0, 0.12);
+}
+
 .removeButton:disabled {
-  opacity: 0.5;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
@@ -342,9 +379,18 @@
   cursor: pointer;
 }
 
+.dangerButton:hover {
+  filter: brightness(1.08);
+}
+
+.dangerButton:active {
+  filter: brightness(0.94);
+}
+
 .dangerButton:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+  filter: none;
 }
 
 .confirmInput {
@@ -363,7 +409,36 @@
   outline: none;
 }
 
+.confirmInput::placeholder {
+  color: var(--auth-placeholder);
+  opacity: 1;
+}
+
 .confirmInput:focus {
   border-color: var(--auth-ink);
   box-shadow: inset 0 0 0 calc(1 * var(--u)) var(--auth-ink);
+}
+
+/* Full-page error / not-found message for a failed management screen read. */
+.message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  margin: 0;
+  padding: calc(40 * var(--u));
+  background: var(--auth-bg);
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
+  font-variation-settings: "opsz" 14;
+  font-size: calc(18 * var(--u));
+  font-weight: 300;
+  line-height: calc(26 * var(--u));
+  letter-spacing: calc(-0.36 * var(--u));
+  color: var(--auth-ink);
+  text-align: center;
+}
+
+.message a {
+  color: var(--auth-ink);
+  text-decoration: underline;
 }
