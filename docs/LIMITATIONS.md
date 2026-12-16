@@ -58,7 +58,7 @@ CATCUS currently implements the Figma homepage, the authentication surface, the 
 - Geometry, responsive and visual checks depend on their reference assets and viewport setup; they are regression checks, not a guarantee across browsers.
 - The 70-check functional script exercises the authentication flow, the project journey (create, edit, members, role gating, delete), the task journey (create, assignment, five checkpoints, comments, transitions, approval, member-removal effect) and the task request journey (submit, reply, request changes, edit/resubmit, accept into a task, reject with a reason, history retention after member removal).
 - The 36-check v1 verification script (`check:v1`) runs two users across two projects: the API permission matrix (`401` unauthenticated, `404` non-member, `403` Team Member on Admin-only actions), project isolation in both directions, the full Task Request lifecycle and task review flow through the UI, the member-removal effects and the project deletion cascade.
-- The 54-check responsive audit covers the signup, login, dashboard, projects, task list, task detail, request list and request detail views at six viewport sizes. Geometry and visual checks still cover only the framed auth and dashboard screens.
+- The 54-check responsive audit covers the signup, login, dashboard, projects, task list, task detail, request list and request detail views at six viewport sizes. Geometry and visual checks cover the framed auth and dashboard screens in full; for the unframed management screens geometry asserts only their shared control heights and form spacing.
 
 ## Before exposing this to real users
 

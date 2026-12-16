@@ -12,7 +12,7 @@ Figma export.
 | Django tests | 74/74 pass |
 | V1 verification (`check:v1`, two users, two projects) | 36/36 pass |
 | Functional (`check:functional`) | 70/70 pass |
-| Geometry (`check:geometry`) | 197/197 assertions pass |
+| Geometry (`check:geometry`) | 204/204 assertions pass |
 | Responsive (`check:responsive`) | 54/54 viewport checks pass |
 | Visual (`check:visual`) | signup 5.58 %, login 5.80 %, dashboard 9.05 % differing pixels |
 | Lint / `tsc` / `next build` | 0 errors; 13 `no-img-element` warnings; build pass |
