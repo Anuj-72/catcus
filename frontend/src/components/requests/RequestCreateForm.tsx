@@ -51,7 +51,7 @@ export function RequestCreateForm({ projectId }: { projectId: number }) {
         </p>
       ) : null}
 
-      <PrimaryButton disabled={pending} aria-busy={pending}>
+      <PrimaryButton compact disabled={pending} aria-busy={pending}>
         Submit request
       </PrimaryButton>
     </form>

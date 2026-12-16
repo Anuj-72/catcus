@@ -52,7 +52,7 @@ export function ProjectForm({
         </p>
       ) : null}
 
-      <PrimaryButton disabled={pending} aria-busy={pending}>
+      <PrimaryButton compact disabled={pending} aria-busy={pending}>
         {project ? "Save changes" : "Create project"}
       </PrimaryButton>
     </form>

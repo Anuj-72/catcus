@@ -38,7 +38,7 @@ export function AddMemberForm({ projectId }: { projectId: number }) {
         </p>
       ) : null}
 
-      <PrimaryButton disabled={pending} aria-busy={pending}>
+      <PrimaryButton compact disabled={pending} aria-busy={pending}>
         Add member
       </PrimaryButton>
     </form>

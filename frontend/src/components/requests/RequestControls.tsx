@@ -58,7 +58,7 @@ export function RequestEditForm({
         </p>
       ) : null}
 
-      <PrimaryButton disabled={pending} aria-busy={pending}>
+      <PrimaryButton compact disabled={pending} aria-busy={pending}>
         Save changes
       </PrimaryButton>
     </form>
@@ -152,7 +152,7 @@ export function ReviewForm({
         >
           Reject
         </button>
-        <PrimaryButton name="intent" value="accept" disabled={pending} aria-busy={pending}>
+        <PrimaryButton compact name="intent" value="accept" disabled={pending} aria-busy={pending}>
           Accept and create task
         </PrimaryButton>
       </div>

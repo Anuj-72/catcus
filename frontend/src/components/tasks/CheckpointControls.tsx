@@ -49,7 +49,7 @@ export function CheckpointForm({
         required
         className={styles.grow}
       />
-      <PrimaryButton disabled={pending} aria-busy={pending}>
+      <PrimaryButton compact disabled={pending} aria-busy={pending}>
         Add checkpoint
       </PrimaryButton>
 
