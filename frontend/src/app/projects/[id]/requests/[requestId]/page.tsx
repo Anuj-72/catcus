@@ -9,6 +9,8 @@ import {
   ReviewForm,
 } from "@/components/requests/RequestControls";
 import requestStyles from "@/components/requests/Requests.module.css";
+import { BackLink } from "@/components/ui/BackLink";
+import { Badge } from "@/components/ui/Badge";
 import projectStyles from "@/components/projects/Projects.module.css";
 import styles from "@/components/tasks/Tasks.module.css";
 import {
@@ -125,14 +127,10 @@ export default async function RequestPage({
       breadcrumb="Workspace / Projects / Task Requests"
     >
       <header className={projectStyles.pageHead}>
-        <Link href={base} className={projectStyles.back}>
-          ← Task Requests
-        </Link>
+        <BackLink href={base}>← Task Requests</BackLink>
         <div className={projectStyles.titleRow}>
           <h1 className={projectStyles.title}>{request.title}</h1>
-          <span className={styles.statusBadge}>
-            {statusLabel(request.status)}
-          </span>
+          <Badge align="start">{statusLabel(request.status)}</Badge>
         </div>
         <p className={styles.detailMeta}>
           Requested by {request.requester.full_name} ·{" "}

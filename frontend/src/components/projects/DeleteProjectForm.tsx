@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { FormError } from "@/components/ui/FormError";
 import {
   deleteProjectAction,
   type ProjectFormState,
@@ -41,11 +42,7 @@ export function DeleteProjectForm({
         required
       />
 
-      {state.error ? (
-        <p role="alert" className={styles.error}>
-          {state.error}
-        </p>
-      ) : null}
+      {state.error ? <FormError>{state.error}</FormError> : null}
 
       <button
         type="submit"

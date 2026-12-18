@@ -1,9 +1,10 @@
 "use client";
 
 import { useActionState } from "react";
+import { FormError } from "@/components/ui/FormError";
+import { SecondaryButton } from "@/components/ui/SecondaryButton";
 import { updateTaskAction, type TaskFormState } from "@/lib/tasks/actions";
 import type { TaskStatus, TaskUser } from "@/lib/tasks/data";
-import projectStyles from "@/components/projects/Projects.module.css";
 import styles from "./Tasks.module.css";
 
 const INITIAL: TaskFormState = {};
@@ -42,19 +43,10 @@ export function AssignmentForm({
           </option>
         ))}
       </select>
-      <button
-        type="submit"
-        className={styles.secondaryButton}
-        disabled={pending}
-        aria-busy={pending}
-      >
+      <SecondaryButton disabled={pending} aria-busy={pending}>
         Save assignment
-      </button>
-      {state.error ? (
-        <p role="alert" className={projectStyles.error}>
-          {state.error}
-        </p>
-      ) : null}
+      </SecondaryButton>
+      {state.error ? <FormError>{state.error}</FormError> : null}
     </form>
   );
 }
@@ -78,23 +70,17 @@ export function StatusForm({
       <input type="hidden" name="projectId" value={projectId} />
       <input type="hidden" name="taskId" value={taskId} />
       {actions.map((action) => (
-        <button
+        <SecondaryButton
           key={action.status}
-          type="submit"
           name="status"
           value={action.status}
-          className={styles.secondaryButton}
           disabled={pending || action.disabled}
           aria-busy={pending}
         >
           {action.label}
-        </button>
+        </SecondaryButton>
       ))}
-      {state.error ? (
-        <p role="alert" className={projectStyles.error}>
-          {state.error}
-        </p>
-      ) : null}
+      {state.error ? <FormError>{state.error}</FormError> : null}
     </form>
   );
 }

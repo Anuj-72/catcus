@@ -3,6 +3,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Workspace } from "@/components/dashboard/Workspace";
 import { TaskCreateForm } from "@/components/tasks/TaskCreateForm";
+import { BackLink } from "@/components/ui/BackLink";
+import { Badge } from "@/components/ui/Badge";
+import { SecondaryButton } from "@/components/ui/SecondaryButton";
 import projectStyles from "@/components/projects/Projects.module.css";
 import styles from "@/components/tasks/Tasks.module.css";
 import {
@@ -117,14 +120,10 @@ export default async function TasksPage({
       breadcrumb="Workspace / Projects / Tasks"
     >
       <header className={projectStyles.pageHead}>
-        <Link href={`/projects/${projectId}`} className={projectStyles.back}>
-          ← {project.name}
-        </Link>
+        <BackLink href={`/projects/${projectId}`}>← {project.name}</BackLink>
         <div className={projectStyles.titleRow}>
           <h1 className={projectStyles.title}>Tasks</h1>
-          <span className={projectStyles.roleBadge}>
-            {roleLabel(project.role)}
-          </span>
+          <Badge align="start">{roleLabel(project.role)}</Badge>
         </div>
         <p className={projectStyles.subtitle}>
           Assignees move work to review; the Admin approves Done. Removing a
@@ -184,9 +183,7 @@ export default async function TasksPage({
                     </option>
                   ))}
                 </select>
-                <button type="submit" className={styles.secondaryButton}>
-                  Filter
-                </button>
+                <SecondaryButton>Filter</SecondaryButton>
               </form>
             ) : null}
 
@@ -212,7 +209,7 @@ export default async function TasksPage({
                           <span>{formatDate(task.created_at)}</span>
                         </span>
                       </span>
-                      <span className={styles.statusBadge}>{task.status}</span>
+                      <Badge align="start">{task.status}</Badge>
                     </Link>
                   </li>
                 ))}

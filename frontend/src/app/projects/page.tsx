@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Workspace } from "@/components/dashboard/Workspace";
 import { ProjectForm } from "@/components/projects/ProjectForm";
+import { Badge } from "@/components/ui/Badge";
 import styles from "@/components/projects/Projects.module.css";
 import { BackendError, getCurrentUser, type BackendUser } from "@/lib/auth/backend";
 import { readSessionToken } from "@/lib/auth/session";
@@ -74,9 +75,7 @@ export default async function ProjectsPage() {
                         {project.description || "No description"}
                       </span>
                     </span>
-                    <span className={styles.roleBadge}>
-                      {roleLabel(project.role)}
-                    </span>
+                    <Badge align="start">{roleLabel(project.role)}</Badge>
                   </Link>
                 </li>
               ))}

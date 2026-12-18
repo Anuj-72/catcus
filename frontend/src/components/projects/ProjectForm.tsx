@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { FormError } from "@/components/ui/FormError";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { TextField } from "@/components/ui/TextField";
 import {
@@ -46,11 +47,7 @@ export function ProjectForm({
         error={Boolean(state.error)}
       />
 
-      {state.error ? (
-        <p role="alert" className={styles.error}>
-          {state.error}
-        </p>
-      ) : null}
+      {state.error ? <FormError>{state.error}</FormError> : null}
 
       <PrimaryButton compact disabled={pending} aria-busy={pending}>
         {project ? "Save changes" : "Create project"}

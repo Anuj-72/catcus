@@ -1,7 +1,9 @@
 "use client";
 
 import { useActionState } from "react";
+import { FormError } from "@/components/ui/FormError";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
+import { SecondaryButton } from "@/components/ui/SecondaryButton";
 import { TextField } from "@/components/ui/TextField";
 import {
   resubmitRequestAction,
@@ -52,11 +54,7 @@ export function RequestEditForm({
         required
       />
 
-      {state.error ? (
-        <p role="alert" className={projectStyles.error}>
-          {state.error}
-        </p>
-      ) : null}
+      {state.error ? <FormError>{state.error}</FormError> : null}
 
       <PrimaryButton compact disabled={pending} aria-busy={pending}>
         Save changes
@@ -82,20 +80,11 @@ export function RequestResubmitForm({
       <input type="hidden" name="projectId" value={projectId} />
       <input type="hidden" name="requestId" value={requestId} />
 
-      {state.error ? (
-        <p role="alert" className={projectStyles.error}>
-          {state.error}
-        </p>
-      ) : null}
+      {state.error ? <FormError>{state.error}</FormError> : null}
 
-      <button
-        type="submit"
-        className={styles.secondaryButton}
-        disabled={pending}
-        aria-busy={pending}
-      >
+      <SecondaryButton disabled={pending} aria-busy={pending}>
         Resubmit request
-      </button>
+      </SecondaryButton>
     </form>
   );
 }
@@ -125,33 +114,25 @@ export function ReviewForm({
         className={styles.textarea}
       />
 
-      {state.error ? (
-        <p role="alert" className={projectStyles.error}>
-          {state.error}
-        </p>
-      ) : null}
+      {state.error ? <FormError>{state.error}</FormError> : null}
 
       <div className={styles.actions}>
-        <button
-          type="submit"
+        <SecondaryButton
           name="intent"
           value="request-changes"
-          className={styles.secondaryButton}
           disabled={pending}
           aria-busy={pending}
         >
           Request changes
-        </button>
-        <button
-          type="submit"
+        </SecondaryButton>
+        <SecondaryButton
           name="intent"
           value="reject"
-          className={styles.secondaryButton}
           disabled={pending}
           aria-busy={pending}
         >
           Reject
-        </button>
+        </SecondaryButton>
         <PrimaryButton compact name="intent" value="accept" disabled={pending} aria-busy={pending}>
           Accept and create task
         </PrimaryButton>

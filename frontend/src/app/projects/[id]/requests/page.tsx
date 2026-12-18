@@ -3,6 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Workspace } from "@/components/dashboard/Workspace";
 import { RequestCreateForm } from "@/components/requests/RequestCreateForm";
+import { BackLink } from "@/components/ui/BackLink";
+import { Badge } from "@/components/ui/Badge";
 import projectStyles from "@/components/projects/Projects.module.css";
 import styles from "@/components/tasks/Tasks.module.css";
 import {
@@ -99,14 +101,10 @@ export default async function RequestsPage({
       breadcrumb="Workspace / Projects / Task Requests"
     >
       <header className={projectStyles.pageHead}>
-        <Link href={`/projects/${projectId}`} className={projectStyles.back}>
-          ← {project.name}
-        </Link>
+        <BackLink href={`/projects/${projectId}`}>← {project.name}</BackLink>
         <div className={projectStyles.titleRow}>
           <h1 className={projectStyles.title}>Task Requests</h1>
-          <span className={projectStyles.roleBadge}>
-            {roleLabel(project.role)}
-          </span>
+          <Badge align="start">{roleLabel(project.role)}</Badge>
         </div>
         <p className={projectStyles.subtitle}>
           Team Members submit requests; the Admin requests changes, accepts or
@@ -163,9 +161,9 @@ export default async function RequestsPage({
                           <span>{formatDate(request.created_at)}</span>
                         </span>
                       </span>
-                      <span className={styles.statusBadge}>
+                      <Badge align="start">
                         {statusLabel(request.status)}
-                      </span>
+                      </Badge>
                     </Link>
                   </li>
                 ))}

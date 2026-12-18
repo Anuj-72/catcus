@@ -1,0 +1,8 @@
+.error {
+  margin: 0;
+  font-size: calc(14 * var(--u));
+  font-weight: 400;
+  line-height: calc(18 * var(--u));
+  letter-spacing: calc(-0.28 * var(--u));
+  color: var(--error);
+}

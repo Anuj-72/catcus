@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { FormError } from "@/components/ui/FormError";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { TextField } from "@/components/ui/TextField";
 import {
@@ -45,11 +46,7 @@ export function RequestCreateForm({ projectId }: { projectId: number }) {
         className={styles.textarea}
       />
 
-      {state.error ? (
-        <p role="alert" className={projectStyles.error}>
-          {state.error}
-        </p>
-      ) : null}
+      {state.error ? <FormError>{state.error}</FormError> : null}
 
       <PrimaryButton compact disabled={pending} aria-busy={pending}>
         Submit request

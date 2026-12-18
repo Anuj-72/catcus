@@ -6,6 +6,8 @@ import { AddMemberForm } from "@/components/projects/AddMemberForm";
 import { DeleteProjectForm } from "@/components/projects/DeleteProjectForm";
 import { ProjectForm } from "@/components/projects/ProjectForm";
 import { RemoveMemberForm } from "@/components/projects/RemoveMemberForm";
+import { BackLink } from "@/components/ui/BackLink";
+import { Badge } from "@/components/ui/Badge";
 import styles from "@/components/projects/Projects.module.css";
 import { BackendError, getCurrentUser, type BackendUser } from "@/lib/auth/backend";
 import { readSessionToken } from "@/lib/auth/session";
@@ -79,12 +81,10 @@ export default async function ProjectPage({
       breadcrumb="Workspace / Projects"
     >
       <header className={styles.pageHead}>
-        <Link href="/projects" className={styles.back}>
-          ← All projects
-        </Link>
+        <BackLink href="/projects">← All projects</BackLink>
         <div className={styles.titleRow}>
           <h1 className={styles.title}>{project.name}</h1>
-          <span className={styles.roleBadge}>{roleLabel(project.role)}</span>
+          <Badge align="start">{roleLabel(project.role)}</Badge>
           <span className={styles.headerLinks}>
             <Link
               href={`/projects/${project.id}/requests`}
@@ -134,9 +134,7 @@ export default async function ProjectPage({
                     </span>
                   </span>
                   <span className={styles.memberActions}>
-                    <span className={styles.roleBadge}>
-                      {roleLabel(member.role)}
-                    </span>
+                    <Badge>{roleLabel(member.role)}</Badge>
                     {isAdmin && member.role === "team_member" ? (
                       <RemoveMemberForm
                         projectId={project.id}
