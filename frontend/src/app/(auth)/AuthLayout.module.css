@@ -49,5 +49,5 @@
    box (`60:315`) does not. Keyed off the signup form's own first field, since
    both routes share this layout. */
 .box:has(form input[name="firstName"]) {
-  box-shadow: 0 0 calc(2 * var(--u)) calc(2 * var(--u)) rgba(187, 187, 187, 0.08);
+  box-shadow: 0 0 calc(2 * var(--u)) calc(2 * var(--u)) var(--auth-halo);
 }

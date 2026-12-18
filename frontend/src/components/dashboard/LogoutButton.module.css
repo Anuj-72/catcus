@@ -31,5 +31,5 @@
 /* Hover is undesigned; a faint tint keeps the layout fixed, as on the social
    buttons. */
 .button:hover {
-  background: rgba(41, 73, 54, 0.04);
+  background: var(--auth-ink-tint);
 }

@@ -13,7 +13,7 @@
   font-size: calc(40 * var(--hu));
   line-height: 1.3;
   letter-spacing: -0.05em;
-  color: #6e6e6e;
+  color: var(--home-muted);
 }
 
 .logos {

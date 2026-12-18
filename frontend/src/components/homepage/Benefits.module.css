@@ -13,7 +13,7 @@
   font-size: calc(40 * var(--hu));
   line-height: 1.3;
   letter-spacing: -0.05em;
-  color: #6e6e6e;
+  color: var(--home-muted);
 }
 
 .headline {
@@ -25,7 +25,7 @@
   letter-spacing: -0.05em;
   text-align: center;
   white-space: nowrap;
-  color: #000;
+  color: var(--home-ink);
   text-decoration: underline;
   text-decoration-thickness: from-font;
   /* Chromium puts the font's own underline at 117px into the 156px line box;

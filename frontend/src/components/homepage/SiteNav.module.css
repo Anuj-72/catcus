@@ -49,7 +49,9 @@
   height: calc(50 * var(--hu));
   border-radius: calc(40 * var(--hu));
 
-  background-color: rgba(242, 242, 247, 0.2);
+  background-color: var(--home-nav-pill);
+  /* The glass rim recipe stays local: it is one effect's colour stops, not a
+     reusable palette value. */
   background-image: linear-gradient(
     135deg,
     rgba(255, 255, 255, 0.8) 0%,
@@ -69,7 +71,7 @@
   line-height: 1.3;
   letter-spacing: -0.05em;
   white-space: nowrap;
-  color: #000;
+  color: var(--home-ink);
 }
 
 .pill a,
@@ -95,8 +97,8 @@
   padding: calc(2 * var(--hu)) calc(27 * var(--hu));
   border: 0;
   border-radius: calc(40 * var(--hu));
-  background: #294936;
-  color: #fff;
+  background: var(--home-accent);
+  color: var(--home-on-accent);
   text-decoration: none;
   cursor: pointer;
 
@@ -158,6 +160,6 @@
   (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
 ) {
   .pill {
-    background-color: rgba(242, 242, 247, 0.65);
+    background-color: var(--home-nav-pill-fallback);
   }
 }
