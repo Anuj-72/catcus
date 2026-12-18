@@ -49,10 +49,11 @@ export function ProjectTable({
                 <Link
                   href={`/projects/${project.id}`}
                   className={styles.name}
+                  dir="auto"
                 >
                   {project.name}
                 </Link>
-                <span className={styles.description}>
+                <span className={styles.description} dir="auto">
                   {project.description}
                 </span>
               </div>

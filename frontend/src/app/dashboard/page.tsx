@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ProjectTable } from "@/components/dashboard/ProjectTable";
 import { SectionHeading } from "@/components/dashboard/SectionHeading";
@@ -38,8 +39,9 @@ export default async function DashboardPage() {
 
     console.error("dashboard: data unavailable", error);
     return (
-      <main style={{ padding: 40 }}>
-        Could not load your dashboard. Please try again.
+      <main className={styles.message}>
+        Could not load your dashboard. Please try again.{" "}
+        <Link href="/dashboard">Try again</Link>
       </main>
     );
   }

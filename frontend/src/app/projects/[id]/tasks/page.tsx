@@ -73,7 +73,12 @@ export default async function TasksPage({
       redirect("/api/auth/clear-session");
     }
     console.error("tasks: identity unavailable", error);
-    return <Message>Could not load your account. Please try again.</Message>;
+    return (
+      <Message>
+        Could not load your account. Please try again.{" "}
+        <a href={base}>Try again</a>
+      </Message>
+    );
   }
 
   let project: Project;
@@ -102,7 +107,12 @@ export default async function TasksPage({
       );
     }
     console.error("tasks: data unavailable", error);
-    return <Message>Could not load these tasks. Please try again.</Message>;
+    return (
+      <Message>
+        Could not load these tasks. Please try again.{" "}
+        <a href={base}>Try again</a>
+      </Message>
+    );
   }
 
   const isAdmin = project.role === "admin";
@@ -231,7 +241,9 @@ export default async function TasksPage({
                 {tasks.map((task) => (
                   <li key={task.id}>
                     <Link href={`${base}/${task.id}`} className={styles.taskRow}>                      <span className={styles.taskText}>
-                        <span className={styles.taskTitle}>{task.title}</span>
+                        <span className={styles.taskTitle} dir="auto">
+                          {task.title}
+                        </span>
                         <span className={styles.taskMeta}>
                           <span>
                             <span

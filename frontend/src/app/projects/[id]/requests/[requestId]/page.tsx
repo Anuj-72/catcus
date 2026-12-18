@@ -44,7 +44,9 @@ function Thread({ nodes }: { nodes: CommentNode[] }) {
           <span className={styles.commentMeta}>
             {node.author.full_name} · {formatDate(node.created_at)}
           </span>
-          <span className={styles.commentBody}>{node.body}</span>
+          <span className={styles.commentBody} dir="auto">
+            {node.body}
+          </span>
           {node.replies.length > 0 ? (
             <ul className={requestStyles.replies}>
               <Thread nodes={node.replies} />
@@ -77,7 +79,12 @@ export default async function RequestPage({
       redirect("/api/auth/clear-session");
     }
     console.error("request: identity unavailable", error);
-    return <Message>Could not load your account. Please try again.</Message>;
+    return (
+      <Message>
+        Could not load your account. Please try again.{" "}
+        <a href={`${base}/${requestId}`}>Try again</a>
+      </Message>
+    );
   }
 
   let project: Project;
@@ -102,7 +109,12 @@ export default async function RequestPage({
       );
     }
     console.error("request: data unavailable", error);
-    return <Message>Could not load this request. Please try again.</Message>;
+    return (
+      <Message>
+        Could not load this request. Please try again.{" "}
+        <a href={`${base}/${requestId}`}>Try again</a>
+      </Message>
+    );
   }
 
   if (request.project_id !== projectId) {
@@ -129,7 +141,9 @@ export default async function RequestPage({
       <header className={projectStyles.pageHead}>
         <BackLink href={base}>← Task Requests</BackLink>
         <div className={projectStyles.titleRow}>
-          <h1 className={projectStyles.title}>{request.title}</h1>
+          <h1 className={projectStyles.title} dir="auto">
+            {request.title}
+          </h1>
           <Badge align="start">{statusLabel(request.status)}</Badge>
         </div>
         <p className={styles.detailMeta}>
@@ -145,7 +159,9 @@ export default async function RequestPage({
             aria-label="Request description"
           >
             <h2 className={projectStyles.panelHeading}>Description</h2>
-            <p className={styles.description}>{request.description}</p>
+            <p className={styles.description} dir="auto">
+              {request.description}
+            </p>
           </section>
 
           <section

@@ -46,7 +46,12 @@ export default async function ProjectPage({
       redirect("/api/auth/clear-session");
     }
     console.error("project: identity unavailable", error);
-    return <Message>Could not load your account. Please try again.</Message>;
+    return (
+      <Message>
+        Could not load your account. Please try again.{" "}
+        <a href={`/projects/${projectId}`}>Try again</a>
+      </Message>
+    );
   }
 
   let project: Project;
@@ -69,7 +74,12 @@ export default async function ProjectPage({
       );
     }
     console.error("project: data unavailable", error);
-    return <Message>Could not load this project. Please try again.</Message>;
+    return (
+      <Message>
+        Could not load this project. Please try again.{" "}
+        <a href={`/projects/${projectId}`}>Try again</a>
+      </Message>
+    );
   }
 
   const isAdmin = project.role === "admin";
@@ -84,7 +94,9 @@ export default async function ProjectPage({
       <header className={styles.pageHead}>
         <BackLink href="/projects">← All projects</BackLink>
         <div className={styles.titleRow}>
-          <h1 className={styles.title}>{project.name}</h1>
+          <h1 className={styles.title} dir="auto">
+            {project.name}
+          </h1>
           <Badge align="start">{roleLabel(project.role)}</Badge>
           <span className={styles.headerLinks}>
             <Link
@@ -101,7 +113,7 @@ export default async function ProjectPage({
             </Link>
           </span>
         </div>
-        <p className={styles.subtitle}>
+        <p className={styles.subtitle} dir="auto">
           {project.description || "No description yet."}
         </p>
       </header>

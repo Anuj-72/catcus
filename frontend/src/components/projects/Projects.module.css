@@ -821,3 +821,10 @@
     line-height: 24px;
   }
 }
+
+/* Hardening: long unbroken user text never widens the card or message. */
+.hint,
+.empty,
+.message {
+  overflow-wrap: anywhere;
+}
