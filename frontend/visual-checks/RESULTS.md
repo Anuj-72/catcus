@@ -211,7 +211,31 @@ stage spans the viewport, visible text is at least 13px and pointer targets are
 at least 44px. The sidebar becomes a top bar, management columns stack, auth
 drops the decorative panel, and the homepage is a single column.
 
-## 5. Build
+## 5. Performance (production build)
+
+`next start` on the production build, Chromium at 1440×1024 with a fresh
+context per page, transfer sizes in KB after gzip:
+
+| Page | Total before → after | Fonts before → after | Images before → after | Requests before → after |
+|---|---|---|---|---|
+| `/` | 773 → 726 | 166 → 124 | 459 → 459 | 41 → 35 |
+| `/login` | 890 → 331 | 166 → 61 | 560 → 119 | 58 → 27 |
+| `/dashboard` | 344 → 238 | 166 → 61 | 25 → 25 | 25 → 20 |
+| `/projects` | 351 → 246 | 166 → 61 | 25 → 25 | 31 → 26 |
+| `/projects/10/tasks` | 354 → 249 | 166 → 61 | 25 → 25 | 34 → 29 |
+
+JS payload stayed at 137–140 KB and CSS at 6–11 KB; CLS was 0 before and after.
+The savings come from loading the homepage-only faces in `HomePage.tsx` instead
+of the root layout, removing the unused Marcellus/Pinyon faces, disabling
+prefetch on the logo link to the prerendered homepage (which had pulled all of
+its images into `/login`), and adding intrinsic dimensions, async decoding and
+below-fold lazy loading to every image. At 1440×1024 Chromium's lazy-load
+margin still covers the whole homepage, so `/` loads the same image bytes
+initially; the attributes still defer them on shorter viewports and slow
+connections. The dashboard's first render right after server start took ~1.2 s
+(server-side data fetch); warm renders settle at ~0.3 s.
+
+## 6. Build
 
 - `npm run build` — pass (TypeScript + route compilation).
 - `npx tsc --noEmit` — pass.
@@ -220,7 +244,7 @@ drops the decorative panel, and the homepage is a single column.
   filter has to survive (the hero scene, the footer cactus and the social icons
   among them).
 
-## 6. Not verified
+## 7. Not verified
 
 - Real-device / cross-browser rendering; only Chromium was used.
 - OAuth flows — the social buttons are intentional no-ops.
