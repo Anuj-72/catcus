@@ -7,6 +7,13 @@
  * page and carries its own `--hu` unit instead.
  */
 :root {
+  /* The framed screens are a single light design; keep native controls and
+     browser chrome (caret, selection, form accents) on the same palette instead
+     of the UA defaults. Recorded in DEVIATIONS.md. */
+  color-scheme: light;
+  accent-color: var(--auth-ink);
+  caret-color: var(--auth-ink);
+
   /* One CSS px of a 1440x1024 design frame; the default unit for framed
      screens, which also set it on their own stage.
      min() keeps the frame inside the window in BOTH axes - a width-only unit
@@ -44,6 +51,30 @@
   --dash-badge: #e3ebe3; /* "Secured" badge fill */
   --dash-line: rgba(184, 184, 184, 0.72); /* metric cards, account bar rule */
   --dash-avatar-ink: #2f2f2f; /* initials inside the sidebar avatar */
+  --dash-avatar-line: #000000; /* the avatar disc's 1px ring */
+  --dash-cream-tint: rgba(255, 244, 224, 0.12); /* inactive nav hover fill */
+
+  /* Homepage palette (design/homepage/README.md §2.1). The two muted greys are
+     distinct in Figma - section labels vs point body copy - and kept exactly. */
+  --home-bg: #f2f2f7; /* page and point card background */
+  --home-ink: #000000; /* hero, headline, nav labels, point titles */
+  --home-muted: #6e6e6e; /* "Trusted By:" and "Benefits:" labels */
+  --home-muted-body: #6f6f6f; /* point body copy */
+  --home-accent: #294936; /* nav CTA fill */
+  --home-on-accent: #ffffff; /* CTA label, footer copy and socials */
+  --home-nav-pill: rgba(242, 242, 247, 0.2); /* glass pill base tint */
+  --home-nav-pill-fallback: rgba(242, 242, 247, 0.65); /* without backdrop-filter */
+
+  /* Hover/active tints for controls, keyed to their base token. */
+  --auth-ink-tint: rgba(41, 73, 54, 0.04);
+  --auth-ink-tint-strong: rgba(41, 73, 54, 0.06);
+  --auth-ink-tint-press: rgba(41, 73, 54, 0.12);
+  --error-tint: rgba(171, 0, 0, 0.06);
+  --error-tint-strong: rgba(171, 0, 0, 0.12);
+  --error-line-soft: rgba(171, 0, 0, 0.4);
+
+  /* Signup box halo (frame `82:681`). */
+  --auth-halo: rgba(187, 187, 187, 0.08);
 
   /* DM Sans auto line height measured from Figma (STYLE.md §2.2). */
   --lh-dm: 1.302;
@@ -84,6 +115,12 @@ body {
   background: var(--page);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Selection follows the brand green instead of the browser's blue. */
+::selection {
+  background: var(--auth-ink);
+  color: var(--auth-on-ink);
 }
 
 img {

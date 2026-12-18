@@ -61,7 +61,7 @@
 }
 
 .navItem:hover {
-  background: rgba(255, 244, 224, 0.12);
+  background: var(--dash-cream-tint);
 }
 
 .navItemActive:hover {
@@ -143,7 +143,7 @@
   flex: none;
   width: calc(50 * var(--u));
   height: calc(50 * var(--u));
-  border: calc(1 * var(--u)) solid #000;
+  border: calc(1 * var(--u)) solid var(--dash-avatar-line);
   border-radius: 50%;
   background: var(--dash-cream);
   color: var(--dash-avatar-ink);

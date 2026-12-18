@@ -13,8 +13,8 @@
   min-height: 100vh;
   overflow-x: clip;
 
-  background: #f2f2f7;
-  color: #000;
+  background: var(--home-bg);
+  color: var(--home-ink);
 
   display: flex;
   flex-direction: column;

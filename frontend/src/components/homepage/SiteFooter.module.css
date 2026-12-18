@@ -112,7 +112,7 @@
   font-size: calc(35 * var(--hu));
   line-height: 1.4;
   white-space: nowrap;
-  color: #fff;
+  color: var(--home-on-accent);
 }
 
 .contacts p {
@@ -164,7 +164,7 @@
   font-size: calc(100 * var(--hu));
   line-height: 1.4;
   letter-spacing: -0.08em;
-  color: #fff;
+  color: var(--home-on-accent);
   text-decoration: underline;
   /* This cut carries a hairline underline metric: `from-font` draws a ~0.3px
      shadow at 60px into the 140px line box, where the design has a 1.5px rule
@@ -196,5 +196,5 @@
 
 /* The global focus ring is dark green; it needs to stay visible on the panel. */
 .footer a:focus-visible {
-  outline-color: #fff;
+  outline-color: var(--home-on-accent);
 }

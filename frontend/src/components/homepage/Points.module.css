@@ -15,7 +15,7 @@
   width: calc(284 * var(--hu));
   height: calc(265 * var(--hu));
   padding: calc(12 * var(--hu));
-  background: #f2f2f7;
+  background: var(--home-bg);
 }
 
 .content {
@@ -50,7 +50,7 @@
   font-size: calc(35 * var(--hu));
   line-height: 1;
   letter-spacing: -0.03em;
-  color: #000;
+  color: var(--home-ink);
 }
 
 /* "Amplify Insights" is the one title the design sizes to its own text (113px
@@ -68,5 +68,5 @@
   font-size: calc(15 * var(--hu));
   line-height: 1.4;
   letter-spacing: -0.005em;
-  color: #6f6f6f;
+  color: var(--home-muted-body);
 }
