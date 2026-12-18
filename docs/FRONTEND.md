@@ -183,13 +183,28 @@ form box at (720,19), and the dashboard holds its 300×1004 sidebar at (10,10) a
 
 A width-only unit (`100vw / 1440`) overflowed vertically as soon as the window
 was shorter than the frame, and that vertical scrollbar then made `100vw` wider
-than the client area, adding a horizontal one too. Nothing overflows now, so no
-scrollbars appear at any size; `npm run check:responsive` asserts that on the
-three auth views, the dashboard and `/projects` across six viewports.
+than the client area, adding a horizontal one too. Above 1024px nothing overflows,
+so no scrollbars appear at any size; `npm run check:responsive` asserts that on the
+three auth views, the dashboard and the project, task and request routes across
+five desktop viewports, and the compact rules below at 1024, 768 and 390.
 
 Every 1× frame draws its 1px strokes as one CSS px, so borders are
 `calc(1 * var(--u))` throughout. The homepage is a scrolling page and is the one
 place that uses a different unit (`--hu`, below).
+
+## Compact layout (`max-width: 1024px`)
+
+Below desktop the fixed 1440×1024 frames reflow instead of scaling down to unreadable
+sizes. `Workspace` and the auth stage become normal scrolling columns with a readable base
+unit (`--u: 1.05px` in the signed-in views, `1px` in the auth forms): the sidebar becomes a
+two-row top bar (wordmark + nav, then identity), the account bar keeps its rule at 100%
+width, and each management screen's 681/330 columns stack into one 100% column capped at
+860px. Auth hides the decorative `AuthPanel` and centres the form in a 480px card with
+stacked social buttons and name fields. The homepage switches to a single-column flow:
+wrapped nav pill, fluid hero title and aspect-ratio scene, wrapped trusted logos, stacked
+point cards and a stacked footer. Compact controls are at least 44px tall, visible text is
+at least 13px, and the tokens and focus rings are unchanged. Desktop geometry and visuals
+above 1024px are untouched.
 
 ## Homepage
 
@@ -217,8 +232,8 @@ auth `--u`:
 
 Tying it to viewport height, as `--u` does, would shrink the whole page on short windows for no
 benefit; the 1 px cap stops it growing past native size on wide ones. There is no mobile or
-tablet frame, so narrow viewports scale the desktop layout down proportionally — there is no
-breakpoint.
+tablet Figma frame, so at 1024px and below the page switches to the single-column compact
+layout described above instead of scaling the desktop frame down.
 
 Three fonts are added in `layout.tsx`: Crimson Text (display and serif body), Plus Jakarta Sans
 (the benefits subline) and the supplied **Cactus Sandwich Plain FM**, self-hosted from
@@ -447,7 +462,7 @@ default to `BASE_URL=http://localhost:3100`; override it if your port differs.
 BASE_URL=http://localhost:3000 npm run check:geometry     # 204 box/style assertions, +-0.5 px
 BASE_URL=http://localhost:3000 npm run check:functional   # auth, projects and task journey
 BASE_URL=http://localhost:3000 npm run check:visual       # frame-size screenshots + pixelmatch
-BASE_URL=http://localhost:3000 npm run check:responsive   # no scrollbars at 6 viewport sizes
+BASE_URL=http://localhost:3000 npm run check:responsive   # desktop frames + compact reflow (8 sizes)
 BASE_URL=http://localhost:3000 npm run check:v1           # two users, two projects, API matrix and UI journeys
 ```
 
@@ -467,8 +482,10 @@ a request with a first comment, reply in the thread, request changes, edit and r
 it into an assigned task, reject another with a reason, remove the member to see their tasks
 unassigned and their request history retained, and delete the project through the typed-name
 form. `check:responsive` seeds a project, task and request through the API (registering a
-throwaway Team Member for the request), audits the project, task and request routes at all six
-viewports, and removes the project again. `check:v1` signs up two fresh users, gives each a project of
+throwaway Team Member for the request), audits the home, auth, dashboard, project list/detail,
+task list/detail and request list/detail routes at five desktop and three compact viewports
+(no desktop scrollbars; compact no horizontal overflow, text >= 13px and 44px targets), and
+removes the project again. `check:v1` signs up two fresh users, gives each a project of
 their own, joins one to the other's project, and asserts the permission matrix and project isolation
 through the API (`401` without a session, `404` for non-members, `403` for Admin-only actions) and
 through the interface. It then drives the full Task Request lifecycle and task review flow through
