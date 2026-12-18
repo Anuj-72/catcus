@@ -25,6 +25,10 @@ export default function Hero() {
           className={styles.scene}
           src="/assets/homepage/hero-scene.svg"
           alt="A pixel-art cactus cat in a desert at sunset, surrounded by security doodles"
+          width={1030}
+          height={639}
+          decoding="async"
+          fetchPriority="high"
         />
       </div>
     </section>

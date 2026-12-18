@@ -86,7 +86,13 @@ export function TextField({
           onClick={() => setShowPassword((shown) => !shown)}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/assets/auth/eye.svg" alt="" />
+          <img
+            src="/assets/auth/eye.svg"
+            alt=""
+            width={25}
+            height={25}
+            decoding="async"
+          />
         </button>
       ) : null}
     </div>

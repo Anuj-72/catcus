@@ -32,6 +32,9 @@ export function Checkbox({
         <img
           src="/assets/auth/checkbox-checked.svg"
           alt=""
+          width={30}
+          height={31}
+          decoding="async"
           className={styles.tick}
         />
       </span>

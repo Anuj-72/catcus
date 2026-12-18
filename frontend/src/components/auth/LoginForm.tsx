@@ -75,7 +75,7 @@ export function LoginForm({ initialError = false }: { initialError?: boolean }) 
           ) : null}
           <p className={`u-dm ${styles.footer}`}>
             New to Catcus?{" "}
-            <Link href="/signup" className={styles.footerLink}>
+            <Link href="/signup" className={styles.footerLink} prefetch={false}>
               Create Account
             </Link>
           </p>
