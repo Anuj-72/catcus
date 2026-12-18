@@ -14,7 +14,7 @@ Figma export.
 | Functional (`check:functional`) | 70/70 pass |
 | Geometry (`check:geometry`) | 204/204 assertions pass |
 | Responsive (`check:responsive`) | 54/54 viewport checks pass |
-| Visual (`check:visual`) | signup 5.58 %, login 5.80 %, dashboard 9.05 % differing pixels |
+| Visual (`check:visual`) | signup 5.58 %, login 5.80 %, dashboard 9.30 % differing pixels |
 | Lint / `tsc` / `next build` | 0 errors; 13 `no-img-element` warnings; build pass |
 
 The dashboard figure is larger than the 1.35 % baseline below because the Figma

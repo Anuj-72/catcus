@@ -96,8 +96,7 @@ components never hard-code a hex value. There are five groups:
   frames share this palette, so the dashboard reuses the auth set rather than
   duplicating it.
 - **Dashboard only**: `--dash-cream`, `--dash-muted`, `--dash-head`,
-  `--dash-badge`, `--dash-line`, `--dash-avatar-ink`, `--dash-avatar-line`,
-  `--dash-cream-tint`.
+  `--dash-badge`, `--dash-line`, `--dash-avatar-ink`, `--dash-cream-tint`.
 - **Homepage** (`design/homepage/README.md` §2.1): `--home-bg`, `--home-ink`,
   `--home-muted` (`#6e6e6e`, section labels), `--home-muted-body` (`#6f6f6f`,
   point body copy — the two greys are distinct in Figma), `--home-accent`,
@@ -107,6 +106,10 @@ components never hard-code a hex value. There are five groups:
 - **Interaction tints**: `--auth-ink-tint`, `--auth-ink-tint-strong`,
   `--auth-ink-tint-press`, `--error-tint`, `--error-tint-strong`,
   `--error-line-soft`, `--auth-halo`.
+- **Management surfaces** (derived from the palette with `color-mix`):
+  `--surface-line` and `--surface-line-strong` (warm soft card borders),
+  `--surface-shadow` and `--surface-shadow-sm` (subtle card elevation) and
+  `--field-ring` (the 3 px green input focus ring).
 
 `:root` also sets `color-scheme: light`, `accent-color` and `caret-color` to
 `--auth-ink`, and `::selection` uses `--auth-ink` on `--auth-on-ink`, so native
@@ -280,11 +283,11 @@ each section is its own component under `components/dashboard/`:
   screens render inside it, so the measured boxes live in `Workspace.module.css` once.
 - `Sidebar.tsx` — the 300×1004 textured panel: the 250×72 wordmark, a `<nav>` with two
   250×48 rows, Overview and Projects (the current one filled cream), and the signed-in identity
-  block pinned to the bottom edge — the user's name and address, with their initials in a 50×50
-  disc.
+  block pinned to the bottom edge — the initials disc (50×50) on the left of the user's name and
+  address.
 - `AccountBar.tsx` — the 60px top bar: the breadcrumb passed by the page ("Workspace / Overview"
   on the dashboard), "Personal account" and the 102×40 Log out button, which is the real
-  `logoutAction` form.
+  `logoutAction` form; its bottom rule uses `--auth-line`.
 - `WelcomeHeader.tsx` — the 50px ExtraLight headline and its subline.
 - `StatCard.tsx` — one of three 330×144 summary cards: the user's project, task and task
   request counts.
@@ -338,20 +341,28 @@ The projects, tasks and task request screens share one control scale and the
 `components/ui` primitives: `PrimaryButton` (compact 40 px CTA, fit-content),
 `SecondaryButton` (40 px outline actions), `BackLink` (header parent link), `Badge`
 (role and status pills), `FormError` (inline `role="alert"` message) and `TextField`
-(60 px floating-label field). Action-row selects are 40 px; filter pills are 30 px;
-form fields and the creation forms' assignee select are 60 px.
-The forms reserve 8 px above the first field so its floating label never covers the copy above
-it. Rows, pills and buttons share hover, active, disabled and pending (`aria-busy`) states with
-a 120 ms colour transition, and focus comes from the global `:focus-visible` outline. Titles and
-list rows wrap anywhere and clamp to two lines instead of truncating at one. A failed screen
-read renders the shared full-page `message` block rather than an unstyled `<main>`.
+(60 px field: its floating-label default is used on the auth frames, and its `stacked`
+variant puts the label above a soft-bordered input on the signed-in forms). Action-row
+selects are 40 px; filter pills are 30 px; form fields and the creation forms' assignee
+select are 60 px. The forms reserve 8 px above the first field. Rows, pills and buttons
+share hover, active, disabled and pending (`aria-busy`) states with 140–160 ms colour
+transitions, and focus comes from the global `:focus-visible` outline; management inputs
+add the green `--field-ring` on focus. Titles and list rows wrap anywhere and clamp to two
+lines instead of truncating at one. A failed screen read renders the shared full-page
+`message` block rather than an unstyled `<main>`.
 
-Management panels and rows sit on `--field` cards over the `--auth-bg` canvas with an 8 px
-radius; each panel starts with a ruled header (18 px medium heading, optional count meta).
-`/projects` adds a list header with the project count, a monogram tile per project, the role
-badge and a trailing arrow. `/projects/[id]` makes Tasks the filled header CTA beside the
-outline Requests link, shows the member count in the Members header and gives each member an
-initials avatar. Back links are 34 px bordered chips.
+Management panels and rows sit on `--field` cards over the `--auth-bg` canvas with warm
+`--surface-line` borders and `--surface-shadow` / `--surface-shadow-sm` elevation; panels
+have a 10 px radius and a ruled header (18 px medium heading, optional count meta). Inputs,
+textareas, selects and the delete confirmation field share the stacked label, 1 px
+`--auth-line` border, 6 px radius and `--auth-bg` fill; buttons use 6 px radii and 500-weight
+labels, while status badges and filter pills are fully rounded. `/projects` adds a list
+header with the project count, a monogram tile per project, the role badge and a trailing
+arrow. `/projects/[id]` makes Tasks the filled header CTA beside the outline Requests link,
+shows the member count in the Members header and gives each member an initials avatar. The
+Delete project panel keeps the neutral card surface and only reveals the error border on
+hover or focus-within; its confirm button stays an outline until enabled and hovered/active.
+Back links are 34 px bordered chips.
 
 ## Tasks
 
@@ -445,8 +456,8 @@ exactly 1) and asserts its boxes and computed styles. The dashboard's data-depen
 asserted structurally (row height, empty state, one to three task request entries) rather than
 by a fixed row count. The projects, tasks and task request screens have no reference frame, so
 they have no frame-coordinate assertions; the geometry script checks only their shared control
-heights (compact CTA, filter pill, form field and select) and the form's floating-label
-clearance, and the functional journey and responsive audit cover the rest.
+heights (compact CTA, filter pill, form field and select) and the form's top clearance
+(8 px), and the functional journey and responsive audit cover the rest.
 
 `check:functional` also drives the project, task and task request journeys through the UI: create
 and edit a project, add a member, see the dashboard row link, create a task with an assignee, add
