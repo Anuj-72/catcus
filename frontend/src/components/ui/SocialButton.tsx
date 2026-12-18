@@ -29,6 +29,9 @@ export function SocialButton({
           <img
             src="/assets/auth/social-google.svg"
             alt=""
+            width={27}
+            height={28}
+            decoding="async"
             className={styles.googleLogo}
           />
         </span>
@@ -38,6 +41,9 @@ export function SocialButton({
           src="/assets/auth/social-github.svg"
           alt=""
           aria-hidden="true"
+          width={25}
+          height={25}
+          decoding="async"
           className={styles.icon}
         />
       )}

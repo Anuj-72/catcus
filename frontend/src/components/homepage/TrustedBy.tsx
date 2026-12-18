@@ -13,6 +13,10 @@ export default function TrustedBy() {
             className={styles.logo1}
             src="/assets/homepage/trusted-logo-1-diracai.png"
             alt="DiracAI"
+            width={200}
+            height={200}
+            loading="lazy"
+            decoding="async"
           />
         </li>
         <li>
@@ -21,6 +25,10 @@ export default function TrustedBy() {
             src="/assets/homepage/trusted-logo-2.svg"
             alt=""
             aria-hidden="true"
+            width={100}
+            height={83}
+            loading="lazy"
+            decoding="async"
           />
         </li>
         <li>
@@ -29,6 +37,10 @@ export default function TrustedBy() {
             src="/assets/homepage/trusted-logo-3.svg"
             alt=""
             aria-hidden="true"
+            width={100}
+            height={91}
+            loading="lazy"
+            decoding="async"
           />
         </li>
         <li>
@@ -37,6 +49,10 @@ export default function TrustedBy() {
             src="/assets/homepage/trusted-logo-4.svg"
             alt=""
             aria-hidden="true"
+            width={100}
+            height={73}
+            loading="lazy"
+            decoding="async"
           />
         </li>
         <li>
@@ -45,6 +61,10 @@ export default function TrustedBy() {
             src="/assets/homepage/trusted-logo-5.svg"
             alt=""
             aria-hidden="true"
+            width={100}
+            height={100}
+            loading="lazy"
+            decoding="async"
           />
         </li>
       </ul>

@@ -1,10 +1,10 @@
 import styles from "./SiteFooter.module.css";
 
 const SOCIALS = [
-  { name: "Facebook", icon: "footer-social-facebook.svg" },
-  { name: "Instagram", icon: "footer-social-instagram.svg" },
-  { name: "YouTube", icon: "footer-social-youtube.svg" },
-  { name: "LinkedIn", icon: "footer-social-linkedin.svg" },
+  { name: "Facebook", icon: "footer-social-facebook.svg", width: 60 },
+  { name: "Instagram", icon: "footer-social-instagram.svg", width: 48 },
+  { name: "YouTube", icon: "footer-social-youtube.svg", width: 60 },
+  { name: "LinkedIn", icon: "footer-social-linkedin.svg", width: 60 },
 ] as const;
 
 export default function SiteFooter() {
@@ -20,12 +20,20 @@ export default function SiteFooter() {
           className={styles.wordmark}
           src="/assets/homepage/footer-wordmark-catcus.svg"
           alt="Catcus"
+          width={1208}
+          height={367}
+          loading="lazy"
+          decoding="async"
         />
         <img
           className={styles.wordmarkT}
           src="/assets/homepage/footer-wordmark-catcus-t.svg"
           alt=""
           aria-hidden="true"
+          width={1208}
+          height={367}
+          loading="lazy"
+          decoding="async"
         />
       </div>
 
@@ -36,6 +44,10 @@ export default function SiteFooter() {
               className={styles.team}
               src="/assets/homepage/footer-team-catcus.svg"
               alt="team Catcus"
+              width={550}
+              height={94}
+              loading="lazy"
+              decoding="async"
             />
             <div className={styles.contacts}>
               <p>
@@ -54,6 +66,10 @@ export default function SiteFooter() {
               className={styles.cactus}
               src="/assets/homepage/footer-cactus.svg"
               alt=""
+              width={538}
+              height={550}
+              loading="lazy"
+              decoding="async"
             />
           </div>
 
@@ -67,6 +83,10 @@ export default function SiteFooter() {
                       src={`/assets/homepage/${social.icon}`}
                       alt=""
                       aria-hidden="true"
+                      width={social.width}
+                      height={social.width}
+                      loading="lazy"
+                      decoding="async"
                     />
                   </a>
                 </li>

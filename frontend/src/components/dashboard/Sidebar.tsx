@@ -24,6 +24,9 @@ export function Sidebar({
         src="/assets/dashboard/sidebar-wordmark.svg"
         alt=""
         aria-hidden="true"
+        width={250}
+        height={72}
+        decoding="async"
         className={styles.wordmark}
       />
 

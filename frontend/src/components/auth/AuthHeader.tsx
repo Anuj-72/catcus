@@ -42,6 +42,9 @@ export function AuthHeader({
           className={styles.wordmark}
           src="/assets/auth/header-wordmark.svg"
           alt="Catcus"
+          width={401}
+          height={115}
+          decoding="async"
         />
       </div>
       <h1 className={styles.heading}>
@@ -50,6 +53,9 @@ export function AuthHeader({
           className={styles.welcome}
           src="/assets/auth/header-welcome.svg"
           alt="Welcome"
+          width={175}
+          height={34}
+          decoding="async"
         />
       </h1>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -57,6 +63,9 @@ export function AuthHeader({
         className={styles.instruction}
         src={instruction.src}
         alt={instruction.alt}
+        width={Math.round(instruction.width)}
+        height={Math.round(instruction.height)}
+        decoding="async"
       />
     </header>
   );

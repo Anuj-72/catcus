@@ -161,14 +161,6 @@ a {
   letter-spacing: -0.05em;
 }
 
-.u-marcellus {
-  font-family: var(--font-marcellus), serif;
-}
-
-.u-pinyon {
-  font-family: var(--font-pinyon), cursive;
-}
-
 /* Homepage type roles (design/homepage/README.md). */
 .u-crimson {
   font-family: var(--font-crimson-text), Georgia, serif;

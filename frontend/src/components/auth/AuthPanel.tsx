@@ -21,11 +21,26 @@ export function AuthPanel() {
         src="/assets/auth/panel-texture.svg"
         alt=""
         aria-hidden="true"
+        width={690}
+        height={986}
+        decoding="async"
+        fetchPriority="high"
       />
       <div className={styles.contents}>
-        <Link className={styles.logo} href="/" aria-label="Catcus home">
+        <Link
+          className={styles.logo}
+          href="/"
+          aria-label="Catcus home"
+          prefetch={false}
+        >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/assets/auth/panel-logo-catcus.svg" alt="" />
+          <img
+            src="/assets/auth/panel-logo-catcus.svg"
+            alt=""
+            width={300}
+            height={86}
+            decoding="async"
+          />
         </Link>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -33,6 +48,9 @@ export function AuthPanel() {
           src="/assets/auth/panel-mascot.svg"
           alt=""
           aria-hidden="true"
+          width={400}
+          height={400}
+          decoding="async"
         />
         <div className={styles.tagline}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -40,6 +58,9 @@ export function AuthPanel() {
             className={styles.taglineBuilding}
             src="/assets/auth/panel-tagline-building.svg"
             alt="Building things that matter"
+            width={552}
+            height={92}
+            decoding="async"
           />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -47,6 +68,9 @@ export function AuthPanel() {
             src="/assets/auth/panel-tagline-that.svg"
             alt=""
             aria-hidden="true"
+            width={150}
+            height={68}
+            decoding="async"
           />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -54,6 +78,9 @@ export function AuthPanel() {
             src="/assets/auth/panel-tagline-mark.svg"
             alt=""
             aria-hidden="true"
+            width={421}
+            height={86}
+            decoding="async"
           />
         </div>
       </div>

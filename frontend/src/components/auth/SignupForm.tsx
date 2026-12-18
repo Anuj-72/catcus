@@ -94,7 +94,7 @@ export function SignupForm() {
           ) : null}
           <p className={`u-dm ${styles.footer}`}>
             Already have an account?{" "}
-            <Link href="/login" className={styles.footerLink}>
+            <Link href="/login" className={styles.footerLink} prefetch={false}>
               Login
             </Link>
           </p>

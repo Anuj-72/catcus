@@ -43,6 +43,10 @@ export default function Points() {
                   src={`/assets/homepage/${point.icon}`}
                   alt=""
                   aria-hidden="true"
+                  width={75}
+                  height={75}
+                  loading="lazy"
+                  decoding="async"
                 />
                 <h3
                   className={
