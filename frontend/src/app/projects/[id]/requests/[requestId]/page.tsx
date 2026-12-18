@@ -19,6 +19,7 @@ import {
   type BackendUser,
 } from "@/lib/auth/backend";
 import { readSessionToken } from "@/lib/auth/session";
+import { initialsFor } from "@/lib/auth/user";
 import { formatDate, getProject, type Project } from "@/lib/projects/data";
 import {
   commentThreads,
@@ -41,8 +42,13 @@ function Thread({ nodes }: { nodes: CommentNode[] }) {
     <ul className={styles.commentList}>
       {nodes.map((node) => (
         <li key={node.id} className={styles.comment}>
-          <span className={styles.commentMeta}>
-            {node.author.full_name} · {formatDate(node.created_at)}
+          <span className={styles.commentHead}>
+            <span className={styles.commentAvatar} aria-hidden="true">
+              {initialsFor(node.author.full_name, node.author.email)}
+            </span>
+            <span className={styles.commentMeta}>
+              {node.author.full_name} · {formatDate(node.created_at)}
+            </span>
           </span>
           <span className={styles.commentBody} dir="auto">
             {node.body}
@@ -81,7 +87,7 @@ export default async function RequestPage({
     console.error("request: identity unavailable", error);
     return (
       <Message>
-        Could not load your account. Please try again.{" "}
+        Could not load your account.{" "}
         <a href={`${base}/${requestId}`}>Try again</a>
       </Message>
     );
@@ -111,7 +117,7 @@ export default async function RequestPage({
     console.error("request: data unavailable", error);
     return (
       <Message>
-        Could not load this request. Please try again.{" "}
+        Could not load this request.{" "}
         <a href={`${base}/${requestId}`}>Try again</a>
       </Message>
     );
@@ -158,7 +164,9 @@ export default async function RequestPage({
             className={projectStyles.panel}
             aria-label="Request description"
           >
-            <h2 className={projectStyles.panelHeading}>Description</h2>
+            <div className={projectStyles.panelHeader}>
+              <h2 className={projectStyles.panelHeading}>Description</h2>
+            </div>
             <p className={styles.description} dir="auto">
               {request.description}
             </p>
@@ -168,7 +176,13 @@ export default async function RequestPage({
             className={projectStyles.panel}
             aria-label="Request history"
           >
-            <h2 className={projectStyles.panelHeading}>History</h2>
+            <div className={projectStyles.panelHeader}>
+              <h2 className={projectStyles.panelHeading}>History</h2>
+              <span className={projectStyles.panelMeta}>
+                {comments.length}{" "}
+                {comments.length === 1 ? "comment" : "comments"}
+              </span>
+            </div>
             <p className={projectStyles.hint}>
               Every comment and review decision stays in this thread.
             </p>
@@ -190,7 +204,9 @@ export default async function RequestPage({
         {editable ? (
           <aside className={projectStyles.sideColumn}>
             <section className={projectStyles.panel} aria-label="Your request">
-              <h2 className={projectStyles.panelHeading}>Your request</h2>
+              <div className={projectStyles.panelHeader}>
+                <h2 className={projectStyles.panelHeading}>Your request</h2>
+              </div>
               <p className={projectStyles.hint}>
                 The Admin asked for changes. Edit the request, then resubmit it
                 as open.
@@ -210,7 +226,9 @@ export default async function RequestPage({
         ) : reviewable ? (
           <aside className={projectStyles.sideColumn}>
             <section className={projectStyles.panel} aria-label="Review">
-              <h2 className={projectStyles.panelHeading}>Review</h2>
+              <div className={projectStyles.panelHeader}>
+                <h2 className={projectStyles.panelHeading}>Review</h2>
+              </div>
               <p className={projectStyles.hint}>
                 Request changes keeps the request with the requester. Accepting
                 creates a task assigned to them.

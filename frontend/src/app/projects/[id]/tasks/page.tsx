@@ -75,7 +75,7 @@ export default async function TasksPage({
     console.error("tasks: identity unavailable", error);
     return (
       <Message>
-        Could not load your account. Please try again.{" "}
+        Could not load your account.{" "}
         <a href={base}>Try again</a>
       </Message>
     );
@@ -109,7 +109,7 @@ export default async function TasksPage({
     console.error("tasks: data unavailable", error);
     return (
       <Message>
-        Could not load these tasks. Please try again.{" "}
+        Could not load these tasks.{" "}
         <a href={base}>Try again</a>
       </Message>
     );
@@ -215,7 +215,6 @@ export default async function TasksPage({
                     <select
                       id="task-assignee-filter"
                       name="assignee"
-                      aria-label="Filter by assignee"
                       className={styles.select}
                       defaultValue={assigneeId ?? ""}
                     >

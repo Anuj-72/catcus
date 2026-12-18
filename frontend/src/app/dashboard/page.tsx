@@ -40,7 +40,7 @@ export default async function DashboardPage() {
     console.error("dashboard: data unavailable", error);
     return (
       <main className={styles.message}>
-        Could not load your dashboard. Please try again.{" "}
+        Could not load your dashboard.{" "}
         <Link href="/dashboard">Try again</Link>
       </main>
     );
