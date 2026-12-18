@@ -10,7 +10,9 @@ with its own `--hu` unit; the login (`45:234`), create account (`82:673`) and da
 |---|---|---|
 | `:focus-visible` outline: 2px `--brand`, 2px offset, on inputs, buttons, links and the custom checkbox | Figma has no focus state at all; keyboard users need one that is not colour-only | `frontend/src/app/globals.css`, `Checkbox.module.css` |
 | Hover/active: `filter: brightness(1.08 / 0.94)` on the primary CTA, `brightness(0.97)` on Logout, `#F7F4EC` fill on social buttons | No hover states exist in the file; brightness keeps layout fixed | `PrimaryButton.module.css`, `LogoutButton.module.css`, `SocialButton.module.css` |
-| `aria-busy` on the submitting button (no visual change, no disabled state) | Prevents a silent double submit while the Server Action runs without altering the design | `SignupForm.tsx`, `LoginForm.tsx` |
+| `aria-busy` on the submitting button; the button is also disabled while the Server Action runs | Prevents a silent double submit while the Server Action runs without altering the resting design | `SignupForm.tsx`, `LoginForm.tsx` |
+| Placeholder colour uses `#657068` (`--auth-placeholder`) rather than Figma's `#B8B8B8` | Figma's placeholder is 1.78:1 on `#F2F2F7`; the darker token reaches 4.62:1 for AA contrast (stacked management labels make placeholders supplementary there) | `frontend/src/app/globals.css` |
+| Project table header text is darkened with `color-mix(70% --dash-muted, 30% --auth-ink)` | `--dash-muted` on `--dash-head` was 4.32:1; the mix reaches 5.27:1 | `ProjectTable.module.css` |
 | Floating label: focus or a typed value raises the 2px `--auth-ink` border and lifts the placeholder onto it, over 120 ms | The design shows only the resting state; a placeholder disappears on the first keystroke, so the field needs a persistent name | `TextField.tsx` / `.module.css` |
 | Password fields carry a working show/hide eye button | The frame draws the eye as a static glyph; hiding a password is the only thing it can sensibly do | `TextField.tsx` / `.module.css` |
 | The revealed eye is dimmed to 55% opacity | The file has one eye glyph and no "hidden" variant, so state needs some cue | `TextField.module.css` |
