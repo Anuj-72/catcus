@@ -1,6 +1,8 @@
 /**
- * Responsive / overflow check: every view must fit the window at common laptop
- * and desktop sizes, with no horizontal or vertical scrollbar.
+ * Responsive check. Desktop widths (above 1024px) keep the fixed frames and
+ * must show no document scrollbars. Compact widths (1024px and below) reflow
+ * into a scrolling page and must have no horizontal overflow, readable text
+ * (>= 13px) and 44px touch targets.
  * Usage: node scripts/responsive-check.mjs
  */
 import { chromium } from "@playwright/test";
@@ -14,7 +16,11 @@ const VIEWPORTS = [
   { width: 1366, height: 768 },
   { width: 1280, height: 800 },
   { width: 1024, height: 768 },
+  { width: 768, height: 1024 },
+  { width: 390, height: 844 },
 ];
+const MIN_FONT = 13;
+const MIN_TARGET = 44;
 
 const rows = [];
 let failures = 0;
@@ -26,10 +32,62 @@ const page = await context.newPage();
 const measure = async () => {
   await page.waitForLoadState("networkidle");
   await page.evaluate(() => document.fonts.ready);
-  return page.evaluate(() => {
+  return page.evaluate((minTarget) => {
     const doc = document.documentElement;
     const stage = document.querySelector("main");
     const rect = stage?.getBoundingClientRect();
+
+    const hidden = (el) => {
+      if (el.closest('[aria-hidden="true"]') || el.closest(".sr-only")) return true;
+      const r = el.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) return true;
+      const s = getComputedStyle(el);
+      if (s.visibility === "hidden" || s.display === "none") return true;
+      let cur = el;
+      while (cur && cur.nodeType === 1) {
+        if (parseFloat(getComputedStyle(cur).opacity) < 0.05) return true;
+        cur = cur.parentElement;
+      }
+      return false;
+    };
+
+    // Smallest visible, announced text in main.
+    let minFont = Infinity;
+    let minText = "";
+    for (const el of document.querySelectorAll("main *")) {
+      if (["SCRIPT", "STYLE", "NOSCRIPT", "SVG", "PATH", "IMG"].includes(el.tagName)) continue;
+      const text = [...el.childNodes]
+        .filter((n) => n.nodeType === 3)
+        .map((n) => n.textContent.trim())
+        .join(" ")
+        .trim();
+      if (!text) continue;
+      if (hidden(el)) continue;
+      const size = parseFloat(getComputedStyle(el).fontSize) || 0;
+      if (size > 0 && size < minFont) {
+        minFont = size;
+        minText = text.replace(/\s+/g, " ").slice(0, 28);
+      }
+    }
+
+    // Undersized pointer targets: visible links/buttons/fields in main, except
+    // inline links inside running text (WCAG 2.5.8 inline exception) and the
+    // visually hidden native checkbox input (its label row is 44px tall).
+    const smallTargets = [];
+    for (const el of document.querySelectorAll(
+      'main a[href], main button, main select, main textarea, main input:not([type="hidden"]):not([type="checkbox"])',
+    )) {
+      if (hidden(el)) continue;
+      const s = getComputedStyle(el);
+      if (el.tagName === "A" && s.display === "inline") continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < minTarget - 0.5 || r.height < minTarget - 0.5) {
+        smallTargets.push(
+          `${el.tagName.toLowerCase()}:${(el.getAttribute("aria-label") || el.innerText || el.getAttribute("placeholder") || "").trim().replace(/\s+/g, " ").slice(0, 18)} ${Math.round(r.width)}x${Math.round(r.height)}`,
+        );
+      }
+    }
+
     return {
       clientWidth: doc.clientWidth,
       clientHeight: doc.clientHeight,
@@ -37,6 +95,7 @@ const measure = async () => {
       scrollHeight: doc.scrollHeight,
       innerWidth: window.innerWidth,
       innerHeight: window.innerHeight,
+      mainOverflowX: stage ? stage.scrollWidth > stage.clientWidth + 1 : false,
       stage: rect
         ? {
             left: Math.round(rect.left * 100) / 100,
@@ -45,42 +104,62 @@ const measure = async () => {
             height: Math.round(rect.height * 100) / 100,
           }
         : null,
+      minFont: Number.isFinite(minFont) ? Math.round(minFont * 10) / 10 : null,
+      minText,
+      smallTargets,
     };
-  });
+  }, MIN_TARGET);
 };
 
 const audit = async (label, viewport, path) => {
+  const compact = viewport.width <= 1024;
   await page.setViewportSize(viewport);
   await page.goto(`${BASE}${path}`);
   const m = await measure();
 
-  // A scrollbar exists when the scroll size exceeds the client area.
-  const overflowX = m.scrollWidth > m.clientWidth;
+  const overflowX = m.scrollWidth > m.clientWidth || (compact && m.mainOverflowX);
+  // Desktop keeps no scrollbars. Homepage scrolls by design; compact pages
+  // scroll vertically by design.
   const overflowY = m.scrollHeight > m.clientHeight;
-  // 100vw must not exceed the client width either, or the unit itself would
-  // feed a horizontal overflow on the next paint.
   const unitFits = m.innerWidth - m.clientWidth <= 0;
   const stageFits =
     m.stage !== null &&
     m.stage.left >= -0.5 &&
     m.stage.top >= -0.5 &&
-    m.stage.left + m.stage.width <= m.clientWidth + 0.5 &&
-    m.stage.top + m.stage.height <= m.clientHeight + 0.5;
+    m.stage.left + m.stage.width <= m.clientWidth + 0.5;
+  const stageFitsDesktop =
+    stageFits &&
+    m.stage.top + m.stage.height <= m.clientHeight + 0.5 &&
+    !overflowY;
 
-  if (overflowX || overflowY || !stageFits) failures += 1;
+  const fontOk = !compact || (m.minFont !== null && m.minFont >= MIN_FONT);
+  const targetsOk = !compact || m.smallTargets.length === 0;
+
+  let pass;
+  if (compact) {
+    pass = !overflowX && stageFits && fontOk && targetsOk;
+  } else if (label === "home") {
+    pass = !overflowX && stageFits;
+  } else {
+    pass = !overflowX && unitFits && stageFitsDesktop;
+  }
+  if (!pass) failures += 1;
+
   rows.push({
     view: `${viewport.width}x${viewport.height}`,
     page: label,
+    mode: compact ? "compact" : "desktop",
     scroll: `${m.scrollWidth}x${m.scrollHeight} / ${m.clientWidth}x${m.clientHeight}`,
-    scrollbar: overflowX || overflowY ? `yes (x:${overflowX} y:${overflowY})` : "none",
-    "100vw vs client": `${m.innerWidth} / ${m.clientWidth}${unitFits ? "" : " <-- mismatch"}`,
+    "min font": m.minFont === null ? "n/a" : `${m.minFont}px ${m.minText}`,
+    targets: compact ? (m.smallTargets.length ? m.smallTargets.slice(0, 2).join("; ") : "ok") : "n/a",
     stage: m.stage ? `${m.stage.width}x${m.stage.height} @ ${m.stage.left},${m.stage.top}` : "n/a",
-    result: overflowX || overflowY || !stageFits ? "FAIL" : "PASS",
+    result: pass ? "PASS" : "FAIL",
   });
 };
 
 /* Signed-out views. */
 for (const viewport of VIEWPORTS) {
+  await audit("home", viewport, "/");
   await audit("signup", viewport, "/signup");
   await audit("login", viewport, "/login");
   await audit("login-error", viewport, "/login?state=error");
@@ -177,6 +256,7 @@ try {
   for (const viewport of VIEWPORTS) {
     await audit("dashboard", viewport, "/dashboard");
     await audit("projects", viewport, "/projects");
+    await audit("project", viewport, `/projects/${project.id}`);
     await audit("tasks", viewport, taskBase);
     await audit("task", viewport, `${taskBase}/${task.id}`);
     await audit("requests", viewport, requestBase);
