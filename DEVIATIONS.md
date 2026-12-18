@@ -14,6 +14,7 @@ with its own `--hu` unit; the login (`45:234`), create account (`82:673`) and da
 | Floating label: focus or a typed value raises the 2px `--auth-ink` border and lifts the placeholder onto it, over 120 ms | The design shows only the resting state; a placeholder disappears on the first keystroke, so the field needs a persistent name | `TextField.tsx` / `.module.css` |
 | Password fields carry a working show/hide eye button | The frame draws the eye as a static glyph; hiding a password is the only thing it can sensibly do | `TextField.tsx` / `.module.css` |
 | The revealed eye is dimmed to 55% opacity | The file has one eye glyph and no "hidden" variant, so state needs some cue | `TextField.module.css` |
+| Themed browser surfaces: `color-scheme: light`, `accent-color` and `caret-color` from `--auth-ink`, `::selection` in `--auth-ink` / `--auth-on-ink` | Figma has no selection or caret state; matching the palette avoids the UA defaults while keeping the single light design | `frontend/src/app/globals.css` |
 
 ## Behavioural differences
 

@@ -64,7 +64,8 @@ src/
   components/
     homepage/               SiteNav, Hero, TrustedBy, Benefits, Points, SiteFooter
     auth/                   AuthPanel, AuthHeader, DividerOr, SignupForm, LoginForm
-    ui/                     TextField, Checkbox, PrimaryButton, SocialButton
+    ui/                     TextField, Checkbox, PrimaryButton, SecondaryButton,
+                            SocialButton, Badge, BackLink, FormError
     dashboard/              Workspace, Sidebar, AccountBar, WelcomeHeader, StatCard,
                             ProjectTable, TaskRequestList, SectionHeading, LogoutButton
     projects/               ProjectForm, AddMemberForm, RemoveMemberForm,
@@ -85,8 +86,8 @@ public/assets/              homepage/, auth/ and dashboard/ assets, copied from 
 
 ## Tokens and assets
 
-Every colour lives in `src/app/globals.css` as a CSS custom property and
-components never hard-code a hex value. There are three groups:
+Every palette colour lives in `src/app/globals.css` as a CSS custom property and
+components never hard-code a hex value. There are five groups:
 
 - **App**: `--page` and `--brand` (the cream background and the green the focus
   outline uses), `--ink`, `--field`, `--error`.
@@ -95,7 +96,22 @@ components never hard-code a hex value. There are three groups:
   frames share this palette, so the dashboard reuses the auth set rather than
   duplicating it.
 - **Dashboard only**: `--dash-cream`, `--dash-muted`, `--dash-head`,
-  `--dash-badge`, `--dash-line`, `--dash-avatar-ink`.
+  `--dash-badge`, `--dash-line`, `--dash-avatar-ink`, `--dash-avatar-line`,
+  `--dash-cream-tint`.
+- **Homepage** (`design/homepage/README.md` §2.1): `--home-bg`, `--home-ink`,
+  `--home-muted` (`#6e6e6e`, section labels), `--home-muted-body` (`#6f6f6f`,
+  point body copy — the two greys are distinct in Figma), `--home-accent`,
+  `--home-on-accent`, `--home-nav-pill`, `--home-nav-pill-fallback`. The nav
+  pill's glass rim gradient and inner glows stay in `SiteNav.module.css` because
+  they are one effect's recipe, not reusable palette values.
+- **Interaction tints**: `--auth-ink-tint`, `--auth-ink-tint-strong`,
+  `--auth-ink-tint-press`, `--error-tint`, `--error-tint-strong`,
+  `--error-line-soft`, `--auth-halo`.
+
+`:root` also sets `color-scheme: light`, `accent-color` and `caret-color` to
+`--auth-ink`, and `::selection` uses `--auth-ink` on `--auth-on-ink`, so native
+controls and browser chrome stay on the single light palette instead of the UA
+defaults (recorded in `DEVIATIONS.md`).
 
 The one type ratio left is `--lh-dm: 1.302`, the DM Sans auto line height; the
 dashboard's two identity lines use it because the frame leaves them at
@@ -318,9 +334,12 @@ mutation goes through Server Actions; the browser never calls Django.
 - An expired session clears through `/api/auth/clear-session`, as on the dashboard; a `404` from
   the project read renders a "not found or not a member" message.
 
-The projects, tasks and task request screens share one control scale. Primary CTAs use
-`PrimaryButton compact` (40 px, fit-content) beside 40 px secondary buttons and action-row
-selects; filter pills are 30 px; form fields and the creation forms' assignee select are 60 px.
+The projects, tasks and task request screens share one control scale and the
+`components/ui` primitives: `PrimaryButton` (compact 40 px CTA, fit-content),
+`SecondaryButton` (40 px outline actions), `BackLink` (header parent link), `Badge`
+(role and status pills), `FormError` (inline `role="alert"` message) and `TextField`
+(60 px floating-label field). Action-row selects are 40 px; filter pills are 30 px;
+form fields and the creation forms' assignee select are 60 px.
 The forms reserve 8 px above the first field so its floating label never covers the copy above
 it. Rows, pills and buttons share hover, active, disabled and pending (`aria-busy`) states with
 a 120 ms colour transition, and focus comes from the global `:focus-visible` outline. Titles and
