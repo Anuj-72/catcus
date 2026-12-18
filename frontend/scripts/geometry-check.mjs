@@ -237,8 +237,8 @@ check("dashboard: identity y", identity.y, 936);
 check("dashboard: identity width", identity.width, 250);
 check("dashboard: identity height", identity.height, 50);
 
-const avatar = await box(page.locator("main aside > div > span:last-child"));
-check("dashboard: avatar x", avatar.x, 235);
+const avatar = await box(page.locator("main aside > div > span"));
+check("dashboard: avatar x", avatar.x, 35);
 check("dashboard: avatar y", avatar.y, 936);
 check("dashboard: avatar width", avatar.width, 50);
 check("dashboard: avatar height", avatar.height, 50);
@@ -366,7 +366,7 @@ const projectFormPad = await page
   .locator('section[aria-label="New project"] form')
   .evaluate((el) => getComputedStyle(el).paddingTop);
 results.push({
-  assertion: "projects: form floating-label clearance",
+  assertion: "projects: form top clearance",
   expected: "8px",
   actual: projectFormPad,
   result: projectFormPad === "8px" ? "PASS" : "FAIL",
