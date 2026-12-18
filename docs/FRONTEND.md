@@ -48,7 +48,7 @@ All paths below are relative to `frontend/`.
 ```
 src/
   app/
-    layout.tsx              fonts (DM Sans + opsz, Marcellus, Pinyon, Crimson Text, Plus Jakarta Sans, Cactus Sandwich) and <body>
+    layout.tsx              fonts (DM Sans + opsz, global) and <body>
     globals.css             tokens, the --u scale unit, resets, type utilities
     page.tsx                "/" public homepage
     (auth)/layout.tsx       Auth stage + shared AuthPanel + 690x986 form box
@@ -235,10 +235,15 @@ benefit; the 1 px cap stops it growing past native size on wide ones. There is n
 tablet Figma frame, so at 1024px and below the page switches to the single-column compact
 layout described above instead of scaling the desktop frame down.
 
-Three fonts are added in `layout.tsx`: Crimson Text (display and serif body), Plus Jakarta Sans
-(the benefits subline) and the supplied **Cactus Sandwich Plain FM**, self-hosted from
-`src/app/fonts/` with `next/font/local` and used for "Our Socials:". Point body copy reuses DM
-Sans at `opsz 14`.
+Three homepage-only faces are loaded in `HomePage.tsx` (not the root layout): Crimson Text
+(display and serif body), Plus Jakarta Sans (the benefits subline) and the supplied **Cactus
+Sandwich Plain FM**, self-hosted from `src/app/fonts/` with `next/font/local` and used for "Our
+Socials:". Point body copy reuses DM Sans at `opsz 14`. Scoping the faces to the homepage keeps
+the auth and signed-in routes to DM Sans alone. Homepage images use intrinsic `width`/`height`,
+`decoding="async"` and `loading="lazy"` below the fold; the hero scene and the auth panel texture
+are high priority. Links to the heavy prerendered homepage disable prefetch so the auth pages do
+not download homepage images. All other `<img>` tags carry intrinsic dimensions and async
+decoding too.
 
 The hero follows the prototype: when the page opens, the desert scene card rises 70 px out of the
 stationary green base over 1 s, and the card then fills the hero block. Those are the design's own
