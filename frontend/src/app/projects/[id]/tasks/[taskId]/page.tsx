@@ -21,6 +21,7 @@ import {
   type BackendUser,
 } from "@/lib/auth/backend";
 import { readSessionToken } from "@/lib/auth/session";
+import { initialsFor } from "@/lib/auth/user";
 import {
   formatDate,
   getProject,
@@ -160,16 +161,39 @@ export default async function TaskPage({
             className={projectStyles.panel}
             aria-label="Task description"
           >
-            <h2 className={projectStyles.panelHeading}>Description</h2>
+            <div className={projectStyles.panelHeader}>
+              <h2 className={projectStyles.panelHeading}>Description</h2>
+            </div>
             <p className={styles.description}>
               {task.description || "No description."}
             </p>
           </section>
 
           <section className={projectStyles.panel} aria-label="Checkpoints">
-            <h2 className={projectStyles.panelHeading}>Checkpoints</h2>
+            <div className={projectStyles.panelHeader}>
+              <h2 className={projectStyles.panelHeading}>Checkpoints</h2>
+              <span className={styles.checkpointSummary}>
+                {task.checkpoints_total > 0 ? (
+                  <span className={styles.meter} aria-hidden="true">
+                    {Array.from(
+                      { length: task.checkpoints_total },
+                      (_, index) => (
+                        <span
+                          key={index}
+                          className={`${styles.meterDot} ${
+                            index < task.checkpoints_complete
+                              ? styles.meterOn
+                              : ""
+                          }`}
+                        />
+                      ),
+                    )}
+                  </span>
+                ) : null}
+                {task.checkpoints_complete} of {task.checkpoints_total} complete
+              </span>
+            </div>
             <p className={projectStyles.hint}>
-              {task.checkpoints_complete} of {task.checkpoints_total} complete.
               The issuer defines them; the assignee completes them.
             </p>
 
@@ -212,16 +236,29 @@ export default async function TaskPage({
           </section>
 
           <section className={projectStyles.panel} aria-label="Task comments">
-            <h2 className={projectStyles.panelHeading}>Comments</h2>
+            <div className={projectStyles.panelHeader}>
+              <h2 className={projectStyles.panelHeading}>Comments</h2>
+              <span className={projectStyles.panelMeta}>
+                {comments.length} {comments.length === 1 ? "comment" : "comments"}
+              </span>
+            </div>
             {comments.length === 0 ? (
               <p className={projectStyles.empty}>No comments yet.</p>
             ) : (
               <ul className={styles.commentList}>
                 {comments.map((comment) => (
                   <li key={comment.id} className={styles.comment}>
-                    <span className={styles.commentMeta}>
-                      {comment.author.full_name} ·{" "}
-                      {formatDate(comment.created_at)}
+                    <span className={styles.commentHead}>
+                      <span className={styles.commentAvatar} aria-hidden="true">
+                        {initialsFor(
+                          comment.author.full_name,
+                          comment.author.email,
+                        )}
+                      </span>
+                      <span className={styles.commentMeta}>
+                        {comment.author.full_name} ·{" "}
+                        {formatDate(comment.created_at)}
+                      </span>
                     </span>
                     <span className={styles.commentBody}>{comment.body}</span>
                   </li>
@@ -239,7 +276,9 @@ export default async function TaskPage({
                 className={projectStyles.panel}
                 aria-label="Assignment"
               >
-                <h2 className={projectStyles.panelHeading}>Assignment</h2>
+                <div className={projectStyles.panelHeader}>
+                  <h2 className={projectStyles.panelHeading}>Assignment</h2>
+                </div>
                 <p className={projectStyles.hint}>
                   Only Team Members can be assigned. Unassigning returns the
                   task to To-Do.
@@ -255,7 +294,9 @@ export default async function TaskPage({
 
             {statusActions.length > 0 ? (
               <section className={projectStyles.panel} aria-label="Task status">
-                <h2 className={projectStyles.panelHeading}>Status</h2>
+                <div className={projectStyles.panelHeader}>
+                  <h2 className={projectStyles.panelHeading}>Status</h2>
+                </div>
                 {isAdmin && task.status === "In-Review" && incomplete ? (
                   <p className={projectStyles.hint}>
                     Every checkpoint must be complete before Done.
@@ -269,7 +310,9 @@ export default async function TaskPage({
               </section>
             ) : isAssignee && task.status === "In-Review" ? (
               <section className={projectStyles.panel} aria-label="Task status">
-                <h2 className={projectStyles.panelHeading}>Status</h2>
+                <div className={projectStyles.panelHeader}>
+                  <h2 className={projectStyles.panelHeading}>Status</h2>
+                </div>
                 <p className={projectStyles.hint}>
                   Waiting for the Admin to review this task.
                 </p>

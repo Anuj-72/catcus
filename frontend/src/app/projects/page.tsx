@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/Badge";
 import styles from "@/components/projects/Projects.module.css";
 import { BackendError, getCurrentUser, type BackendUser } from "@/lib/auth/backend";
 import { readSessionToken } from "@/lib/auth/session";
+import { initialsFor } from "@/lib/auth/user";
 import {
   listProjects,
   roleLabel,
@@ -55,6 +56,12 @@ export default async function ProjectsPage() {
 
       <div className={styles.layout}>
         <section className={styles.projectsColumn} aria-label="Your projects">
+          <div className={styles.listHeader}>
+            <h2 className={styles.listHeading}>Your projects</h2>
+            <span className={styles.listCount}>
+              {projects.length} {projects.length === 1 ? "project" : "projects"}
+            </span>
+          </div>
           {projects.length === 0 ? (
             <p className={styles.empty}>
               You are not a member of any project yet.
@@ -67,6 +74,9 @@ export default async function ProjectsPage() {
                     href={`/projects/${project.id}`}
                     className={styles.projectRow}
                   >
+                    <span className={styles.monogram} aria-hidden="true">
+                      {initialsFor(project.name, "")}
+                    </span>
                     <span className={styles.projectText}>
                       <span className={styles.projectName}>
                         {project.name}
@@ -75,7 +85,12 @@ export default async function ProjectsPage() {
                         {project.description || "No description"}
                       </span>
                     </span>
-                    <Badge align="start">{roleLabel(project.role)}</Badge>
+                    <span className={styles.projectMeta}>
+                      <Badge>{roleLabel(project.role)}</Badge>
+                      <span className={styles.rowArrow} aria-hidden="true">
+                        →
+                      </span>
+                    </span>
                   </Link>
                 </li>
               ))}
@@ -85,7 +100,9 @@ export default async function ProjectsPage() {
 
         <aside className={styles.sideColumn}>
           <section className={styles.panel} aria-label="New project">
-            <h2 className={styles.panelHeading}>New project</h2>
+            <div className={styles.panelHeader}>
+              <h2 className={styles.panelHeading}>New project</h2>
+            </div>
             <ProjectForm />
           </section>
         </aside>

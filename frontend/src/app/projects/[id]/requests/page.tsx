@@ -118,12 +118,17 @@ export default async function RequestsPage({
             className={projectStyles.panel}
             aria-label="Task request list"
           >
-            <div className={styles.filters} aria-label="Filter requests">
+            <div
+              className={styles.filters}
+              role="group"
+              aria-label="Filter requests"
+            >
               <Link
                 href={statusHref()}
                 className={`${styles.filter} ${
                   status === undefined ? styles.filterActive : ""
                 }`}
+                aria-current={status === undefined ? "page" : undefined}
               >
                 All
               </Link>
@@ -134,6 +139,7 @@ export default async function RequestsPage({
                   className={`${styles.filter} ${
                     status === value ? styles.filterActive : ""
                   }`}
+                  aria-current={status === value ? "page" : undefined}
                 >
                   {statusLabel(value)}
                 </Link>
@@ -161,9 +167,7 @@ export default async function RequestsPage({
                           <span>{formatDate(request.created_at)}</span>
                         </span>
                       </span>
-                      <Badge align="start">
-                        {statusLabel(request.status)}
-                      </Badge>
+                      <Badge>{statusLabel(request.status)}</Badge>
                     </Link>
                   </li>
                 ))}
