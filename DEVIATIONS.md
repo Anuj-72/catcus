@@ -30,6 +30,8 @@ with its own `--hu` unit; the login (`45:234`), create account (`82:673`) and da
 | Password rules: min 8 characters, plus an email-format check and a duplicate-email rejection | No signup validation is designed | `lib/auth/validation.ts` |
 | Dashboard keeps the locally verified session when `/auth/me` is unreachable | A backend outage should not sign every user out; revocation cannot be checked until the API returns. A 401 still clears the cookie and redirects to `/login` | `frontend/src/app/dashboard/page.tsx` |
 | Pre-Phase-3 session cookies are rejected | Tokens now require `iss`, `aud`, a UUID `sub` and `jti`; there is no cookie migration, so users sign in again | `frontend/src/lib/auth/jwt.ts` |
+| Sidebar identity row places the 50×50 initials disc to the left of the name and email | Cleaner left-to-right reading order for the profile block; the frame draws the disc on the right | `frontend/src/components/dashboard/Sidebar.tsx` / `.module.css` |
+| Account bar bottom rule is drawn in `--auth-line` | The muted line token makes the top bar read as its own header; the frame uses the lighter `--dash-line` | `frontend/src/components/dashboard/AccountBar.module.css` |
 
 ## Reproduction limits
 
