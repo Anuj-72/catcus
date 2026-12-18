@@ -35,3 +35,14 @@
   text-align: center;
   color: var(--auth-text);
 }
+
+@media (max-width: 1024px) {
+  .row {
+    width: 100%;
+    height: 28px;
+  }
+
+  .label {
+    font-size: 15px;
+  }
+}

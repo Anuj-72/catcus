@@ -482,3 +482,199 @@
   flex: 1 1 calc(220 * var(--u));
   min-width: 0;
 }
+
+@media (max-width: 1024px) {
+  .filter {
+    height: auto;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 22px;
+    font-size: 14px;
+  }
+
+  .toolbar {
+    gap: 12px;
+    padding-bottom: 14px;
+  }
+
+  .toolbarRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .assigneeFilter {
+    margin-left: 0;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filterLabel {
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  .assigneeFilter .select {
+    flex: 1 1 160px;
+    min-width: 0;
+  }
+
+  .assigneeFilter > button {
+    flex: none;
+  }
+
+  .clearFilters {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 14px;
+  }
+
+  .select {
+    height: 44px;
+    border-radius: 8px;
+    font-size: 15px;
+    letter-spacing: -0.1px;
+  }
+
+  .fieldSelect {
+    height: 56px;
+    padding: 0 14px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 22px;
+    letter-spacing: -0.01em;
+  }
+
+  .taskList {
+    gap: 10px;
+  }
+
+  .taskRow {
+    padding: 14px;
+    gap: 12px;
+    border-radius: 10px;
+  }
+
+  .taskText {
+    gap: 6px;
+  }
+
+  .taskTitle {
+    font-size: 17px;
+    line-height: 23px;
+    letter-spacing: -0.25px;
+  }
+
+  .taskMeta {
+    gap: 4px 12px;
+    font-size: 13.5px;
+    line-height: 18px;
+    letter-spacing: -0.05px;
+  }
+
+  .taskMeta > span + span::before {
+    display: none;
+  }
+
+  .assigneeAvatar {
+    width: 22px;
+    height: 22px;
+    font-size: 10px;
+  }
+
+  .detailMeta {
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: -0.1px;
+  }
+
+  .description {
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: -0.01em;
+  }
+
+  .sideForm {
+    gap: 10px;
+  }
+
+  .fieldLabel {
+    font-size: 14px;
+    line-height: 18px;
+    letter-spacing: -0.1px;
+  }
+
+  .fieldGroup {
+    gap: 6px;
+  }
+
+  .checkpointSummary {
+    font-size: 13.5px;
+    line-height: 18px;
+  }
+
+  .checkpointRow {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 0;
+  }
+
+  .checkpointTitle {
+    font-size: 16px;
+    line-height: 22px;
+    letter-spacing: -0.1px;
+  }
+
+  .checkpointDone {
+    font-size: 13.5px;
+  }
+
+  .comment {
+    padding: 14px 0;
+  }
+
+  .commentMeta {
+    font-size: 13.5px;
+    line-height: 18px;
+  }
+
+  .commentBody {
+    font-size: 16px;
+    line-height: 24px;
+    letter-spacing: -0.01em;
+  }
+
+  .textarea {
+    min-height: 104px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    font-size: 16px;
+    line-height: 23px;
+    letter-spacing: -0.005em;
+  }
+
+  .inlineForm {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding-top: 0;
+  }
+
+  .inlineForm > button {
+    width: 100%;
+  }
+
+  .grow {
+    flex: none;
+  }
+
+  .actions {
+    width: 100%;
+  }
+
+  .actions > button {
+    flex: 1 1 auto;
+  }
+}

@@ -58,3 +58,27 @@
   width: calc(100 * var(--hu));
   height: calc(100 * var(--hu));
 }
+@media (max-width: 1024px) {
+  .section {
+    height: auto;
+    gap: 18px;
+  }
+
+  .label {
+    font-size: 28px;
+    letter-spacing: -0.04em;
+  }
+
+  .logos {
+    height: auto;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 16px 24px;
+  }
+
+  .logos li img {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+  }
+}

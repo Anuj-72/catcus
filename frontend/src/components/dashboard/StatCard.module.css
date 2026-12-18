@@ -45,3 +45,30 @@
   color: var(--dash-muted);
   white-space: nowrap;
 }
+
+@media (max-width: 1024px) {
+  .card {
+    width: 100%;
+    height: auto;
+    padding: 16px 18px;
+    border-radius: 10px;
+  }
+
+  .label {
+    font-size: 14px;
+    line-height: 18px;
+    letter-spacing: -0.2px;
+  }
+
+  .value {
+    font-size: 36px;
+    line-height: 44px;
+    letter-spacing: -1.2px;
+  }
+
+  .caption {
+    font-size: 13px;
+    line-height: 18px;
+    white-space: normal;
+  }
+}

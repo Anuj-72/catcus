@@ -77,3 +77,35 @@
   white-space: nowrap;
   transform: translateY(calc(1 * var(--u)));
 }
+
+@media (max-width: 1024px) {
+  .row {
+    height: 44px;
+    gap: 10px;
+  }
+
+  .native {
+    top: 10px;
+    width: 24px;
+    height: 24px;
+  }
+
+  .box {
+    width: 24px;
+    height: 24px;
+    border-width: 1px;
+    border-radius: 4px;
+  }
+
+  .tick {
+    left: -0.8px;
+    top: -0.4px;
+    width: 24px;
+    height: 24.4px;
+  }
+
+  .text {
+    font-size: 16px;
+    transform: none;
+  }
+}

@@ -608,3 +608,216 @@
   color: var(--auth-ink);
   text-decoration: underline;
 }
+
+/* Compact management layout: one column, wrap-friendly headers and 44px
+   touch targets while desktop frames stay untouched. */
+@media (max-width: 1024px) {
+  .pageHead {
+    gap: 8px;
+  }
+
+  .titleRow {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .title {
+    flex: 1 1 auto;
+    font-size: 28px;
+    line-height: 34px;
+    letter-spacing: -0.8px;
+  }
+
+  .subtitle {
+    max-width: none;
+    font-size: 15px;
+    line-height: 21px;
+    letter-spacing: -0.15px;
+  }
+
+  .headerLinks {
+    width: 100%;
+    margin-left: 0;
+    gap: 8px;
+  }
+
+  .taskLink {
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 8px;
+    font-size: 15px;
+  }
+
+  .layout {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .mainColumn,
+  .sideColumn,
+  .projectsColumn {
+    width: 100%;
+    flex: none;
+    gap: 16px;
+  }
+
+  .panel {
+    padding: 16px;
+    gap: 14px;
+    border-radius: 12px;
+  }
+
+  .panelHeader {
+    padding-bottom: 10px;
+  }
+
+  .panelHeading {
+    font-size: 17px;
+    line-height: 22px;
+    letter-spacing: -0.3px;
+  }
+
+  .panelMeta {
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: -0.1px;
+  }
+
+  .hint {
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: -0.1px;
+  }
+
+  .form {
+    gap: 14px;
+    padding-top: 0;
+  }
+
+  .fieldGroup {
+    gap: 6px;
+  }
+
+  .confirmLabel {
+    font-size: 14px;
+    line-height: 18px;
+    letter-spacing: -0.1px;
+  }
+
+  .listHeader {
+    margin-top: 0;
+  }
+
+  .listHeading {
+    font-size: 19px;
+    line-height: 25px;
+    letter-spacing: -0.35px;
+  }
+
+  .listCount {
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .projectList {
+    gap: 10px;
+  }
+
+  .projectRow {
+    padding: 14px;
+    gap: 12px;
+    border-radius: 10px;
+  }
+
+  .monogram {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+
+  .projectName {
+    font-size: 17px;
+    line-height: 22px;
+    letter-spacing: -0.25px;
+  }
+
+  .projectDescription {
+    font-size: 14px;
+    line-height: 19px;
+    letter-spacing: -0.1px;
+  }
+
+  .projectMeta {
+    gap: 8px;
+  }
+
+  .rowArrow {
+    display: none;
+  }
+
+  .empty {
+    padding: 20px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .memberList {
+    gap: 0;
+  }
+
+  .memberRow {
+    padding: 12px 0;
+    gap: 10px;
+  }
+
+  .memberAvatar {
+    width: 38px;
+    height: 38px;
+    font-size: 13px;
+  }
+
+  .memberName {
+    font-size: 16px;
+    line-height: 21px;
+  }
+
+  .memberEmail {
+    font-size: 13.5px;
+    line-height: 18px;
+  }
+
+  .memberActions {
+    gap: 8px;
+  }
+
+  .removeButton {
+    height: 44px;
+    padding: 0 14px;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+
+  .dangerButton {
+    height: 48px;
+    border-radius: 8px;
+    font-size: 15px;
+    letter-spacing: -0.2px;
+  }
+
+  .confirmInput {
+    height: 56px;
+    padding: 0 14px;
+    border-radius: 8px;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+
+  .message {
+    padding: 24px 16px;
+    font-size: 16px;
+    line-height: 24px;
+  }
+}

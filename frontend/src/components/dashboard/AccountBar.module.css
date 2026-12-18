@@ -41,3 +41,28 @@
   align-items: center;
   gap: calc(24 * var(--u));
 }
+
+@media (max-width: 1024px) {
+  .bar {
+    width: 100%;
+    height: auto;
+    min-height: 56px;
+    padding: 10px 16px;
+    gap: 12px;
+  }
+
+  .workspace {
+    font-size: 14px;
+    line-height: 1.35;
+    letter-spacing: -0.2px;
+    white-space: normal;
+  }
+
+  .account {
+    display: none;
+  }
+
+  .actions {
+    gap: 10px;
+  }
+}

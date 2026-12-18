@@ -74,3 +74,45 @@
   color: var(--error);
   white-space: nowrap;
 }
+
+@media (max-width: 1024px) {
+  .content {
+    width: 100%;
+    height: auto;
+    padding: 0 20px;
+    gap: 24px;
+  }
+
+  .socials {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .form {
+    gap: 20px;
+  }
+
+  .footerRow {
+    height: auto;
+    min-height: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .footer {
+    font-size: 16px;
+    line-height: 1.45;
+    letter-spacing: -0.02em;
+  }
+
+  .error {
+    position: static;
+    font-size: 15px;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    white-space: normal;
+  }
+}

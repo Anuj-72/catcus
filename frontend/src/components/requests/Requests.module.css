@@ -12,3 +12,9 @@
   list-style: none;
   border-left: calc(1 * var(--u)) solid var(--auth-line);
 }
+@media (max-width: 1024px) {
+  .replies {
+    margin-top: 6px;
+    padding-left: 12px;
+  }
+}

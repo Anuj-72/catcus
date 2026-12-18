@@ -47,3 +47,24 @@
   flex-direction: column;
   gap: calc(80 * var(--hu));
 }
+
+/* Compact homepage: a real single-column flow below 1024px instead of scaling
+   the 1440px frame down to unreadable sizes. */
+@media (max-width: 1024px) {
+  .page {
+    --hu: 1px;
+    padding: 0 0 24px;
+  }
+
+  .heroSection {
+    width: 100%;
+    overflow: visible;
+  }
+
+  .middleSection {
+    width: 100%;
+    margin-top: 40px;
+    gap: 40px;
+    padding: 0 16px;
+  }
+}

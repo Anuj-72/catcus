@@ -93,3 +93,10 @@
   width: calc(421 * var(--u));
   height: calc(86 * var(--u));
 }
+
+/* The decorative artwork panel is desktop-only. */
+@media (max-width: 1024px) {
+  .panel {
+    display: none;
+  }
+}

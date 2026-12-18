@@ -51,3 +51,56 @@
 .box:has(form input[name="firstName"]) {
   box-shadow: 0 0 calc(2 * var(--u)) calc(2 * var(--u)) var(--auth-halo);
 }
+
+/* Compact auth screens: hide the decorative left panel and centre the form
+   card in a scrolling single-column stage. Desktop frames keep their exact
+   geometry because this only applies at 1024px and below. */
+@media (max-width: 1024px) {
+  .stage {
+    --u: 1px;
+    position: relative;
+    inset: auto;
+    display: block;
+    min-height: 100vh;
+  }
+
+  .frame {
+    width: 100%;
+    height: auto;
+    min-height: 100vh;
+    overflow: visible;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px 16px 40px;
+  }
+
+  .box {
+    position: static;
+    width: 100%;
+    max-width: 480px;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    padding: 24px 0;
+    border: 1px solid var(--surface-line);
+    border-radius: 16px;
+    background: var(--auth-bg);
+    box-shadow: var(--surface-shadow);
+  }
+
+  .box:has(form input[name="firstName"]) {
+    box-shadow: var(--surface-shadow);
+  }
+}
+
+@media (max-width: 1024px) {
+  .stage {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .frame {
+    min-width: 0;
+  }
+}
