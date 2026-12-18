@@ -14,6 +14,7 @@ import {
   type BackendUser,
 } from "@/lib/auth/backend";
 import { readSessionToken } from "@/lib/auth/session";
+import { initialsFor } from "@/lib/auth/user";
 import {
   formatDate,
   getProject,
@@ -111,6 +112,7 @@ export default async function TasksPage({
 
   const statusHref = (value?: TaskStatus) =>
     value ? `${base}?status=${encodeURIComponent(value)}` : base;
+  const hasFilters = Boolean(status || assigneeId || unassigned);
 
   return (
     <Workspace
@@ -134,58 +136,91 @@ export default async function TasksPage({
       <div className={projectStyles.layout}>
         <div className={projectStyles.mainColumn}>
           <section className={projectStyles.panel} aria-label="Task list">
-            <div className={styles.filters} aria-label="Filter tasks">
-              <Link
-                href={statusHref()}
-                className={`${styles.filter} ${
-                  status === undefined && !unassigned ? styles.filterActive : ""
-                }`}
-              >
-                All
-              </Link>
-              {TASK_STATUSES.map((value) => (
-                <Link
-                  key={value}
-                  href={statusHref(value)}
-                  className={`${styles.filter} ${
-                    status === value ? styles.filterActive : ""
-                  }`}
-                >
-                  {value}
-                </Link>
-              ))}
-              <Link
-                href={`${base}?unassigned=1`}
-                className={`${styles.filter} ${
-                  unassigned ? styles.filterActive : ""
-                }`}
-              >
-                Unassigned
-              </Link>
+            <div className={projectStyles.panelHeader}>
+              <h2 className={projectStyles.panelHeading}>Task list</h2>
+              <span className={projectStyles.panelMeta}>
+                {tasks.length} {tasks.length === 1 ? "task" : "tasks"}
+              </span>
             </div>
-
-            {teamMembers.length > 0 ? (
-              <form
-                className={styles.assigneeFilter}
-                action={base}
-                method="get"
-              >
-                <select
-                  name="assignee"
-                  aria-label="Filter by assignee"
-                  className={styles.select}
-                  defaultValue={assigneeId ?? ""}
+            <div className={styles.toolbar}>
+              <div className={styles.toolbarRow}>
+                <div
+                  className={styles.filters}
+                  role="group"
+                  aria-label="Filter tasks"
                 >
-                  <option value="">Any assignee</option>
-                  {teamMembers.map((member) => (
-                    <option key={member.id} value={member.id}>
-                      {member.full_name}
-                    </option>
+                  <Link
+                    href={statusHref()}
+                    className={`${styles.filter} ${
+                      status === undefined && !unassigned
+                        ? styles.filterActive
+                        : ""
+                    }`}
+                    aria-current={
+                      status === undefined && !unassigned ? "page" : undefined
+                    }
+                  >
+                    All
+                  </Link>
+                  {TASK_STATUSES.map((value) => (
+                    <Link
+                      key={value}
+                      href={statusHref(value)}
+                      className={`${styles.filter} ${
+                        status === value ? styles.filterActive : ""
+                      }`}
+                      aria-current={status === value ? "page" : undefined}
+                    >
+                      {value}
+                    </Link>
                   ))}
-                </select>
-                <SecondaryButton>Filter</SecondaryButton>
-              </form>
-            ) : null}
+                  <Link
+                    href={`${base}?unassigned=1`}
+                    className={`${styles.filter} ${
+                      unassigned ? styles.filterActive : ""
+                    }`}
+                    aria-current={unassigned ? "page" : undefined}
+                  >
+                    Unassigned
+                  </Link>
+                  {hasFilters ? (
+                    <Link href={base} className={styles.clearFilters}>
+                      Clear filters
+                    </Link>
+                  ) : null}
+                </div>
+
+                {teamMembers.length > 0 ? (
+                  <form
+                    className={styles.assigneeFilter}
+                    action={base}
+                    method="get"
+                  >
+                    <label
+                      className={styles.filterLabel}
+                      htmlFor="task-assignee-filter"
+                    >
+                      Assignee
+                    </label>
+                    <select
+                      id="task-assignee-filter"
+                      name="assignee"
+                      aria-label="Filter by assignee"
+                      className={styles.select}
+                      defaultValue={assigneeId ?? ""}
+                    >
+                      <option value="">Any assignee</option>
+                      {teamMembers.map((member) => (
+                        <option key={member.id} value={member.id}>
+                          {member.full_name}
+                        </option>
+                      ))}
+                    </select>
+                    <SecondaryButton>Filter</SecondaryButton>
+                  </form>
+                ) : null}
+              </div>
+            </div>
 
             {tasks.length === 0 ? (
               <p className={projectStyles.empty}>
@@ -195,21 +230,50 @@ export default async function TasksPage({
               <ul className={styles.taskList}>
                 {tasks.map((task) => (
                   <li key={task.id}>
-                    <Link href={`${base}/${task.id}`} className={styles.taskRow}>
-                      <span className={styles.taskText}>
+                    <Link href={`${base}/${task.id}`} className={styles.taskRow}>                      <span className={styles.taskText}>
                         <span className={styles.taskTitle}>{task.title}</span>
                         <span className={styles.taskMeta}>
                           <span>
+                            <span
+                              className={`${styles.assigneeAvatar} ${
+                                task.assignee ? "" : styles.unassignedAvatar
+                              }`}
+                              aria-hidden="true"
+                            >
+                              {task.assignee
+                                ? initialsFor(
+                                    task.assignee.full_name,
+                                    task.assignee.email,
+                                  )
+                                : ""}
+                            </span>
                             {task.assignee?.full_name ?? "Unassigned"}
                           </span>
                           <span>
-                            {task.checkpoints_complete}/{task.checkpoints_total}{" "}
-                            checkpoints
+                            {task.checkpoints_total > 0 ? (
+                              <span className={styles.meter} aria-hidden="true">
+                                {Array.from(
+                                  { length: task.checkpoints_total },
+                                  (_, index) => (
+                                    <span
+                                      key={index}
+                                      className={`${styles.meterDot} ${
+                                        index < task.checkpoints_complete
+                                          ? styles.meterOn
+                                          : ""
+                                      }`}
+                                    />
+                                  ),
+                                )}
+                              </span>
+                            ) : null}
+                            {task.checkpoints_complete}/
+                            {task.checkpoints_total} checkpoints
                           </span>
                           <span>{formatDate(task.created_at)}</span>
                         </span>
                       </span>
-                      <Badge align="start">{task.status}</Badge>
+                      <Badge>{task.status}</Badge>
                     </Link>
                   </li>
                 ))}
@@ -221,7 +285,9 @@ export default async function TasksPage({
         {isAdmin ? (
           <aside className={projectStyles.sideColumn}>
             <section className={projectStyles.panel} aria-label="New task">
-              <h2 className={projectStyles.panelHeading}>New task</h2>
+              <div className={projectStyles.panelHeader}>
+                <h2 className={projectStyles.panelHeading}>New task</h2>
+              </div>
               <TaskCreateForm
                 projectId={project.id}
                 teamMembers={teamMembers}

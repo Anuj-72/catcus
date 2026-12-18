@@ -1,13 +1,13 @@
 /*
  * Projects screens. There is no Figma frame for these routes, so they reuse the
- * dashboard's measured frame, 1032-wide content column and type scale, and add
- * only the boxes the new content needs.
+ * dashboard's measured frame, 1032-wide content column and type scale, with a
+ * card surface (--field), stronger section headers and one action rhythm.
  */
 
 .pageHead {
   display: flex;
   flex-direction: column;
-  gap: calc(8 * var(--u));
+  gap: calc(10 * var(--u));
   flex: none;
   width: 100%;
 }
@@ -17,7 +17,7 @@
 .titleRow {
   display: flex;
   align-items: flex-start;
-  gap: calc(16 * var(--u));
+  gap: calc(14 * var(--u));
 }
 
 .title {
@@ -47,38 +47,54 @@
   align-items: center;
   gap: calc(8 * var(--u));
   margin-left: auto;
+  align-self: flex-start;
+  flex: none;
 }
 
 .taskLink {
   display: inline-flex;
   align-items: center;
-  height: calc(34 * var(--u));
-  padding: 0 calc(14 * var(--u));
+  height: calc(40 * var(--u));
+  padding: 0 calc(16 * var(--u));
   border: calc(1 * var(--u)) solid var(--auth-ink);
   border-radius: calc(4 * var(--u));
-  background: transparent;
+  background: var(--field);
   color: var(--auth-ink);
   font-size: calc(14 * var(--u));
   font-weight: 400;
   line-height: calc(18 * var(--u));
+  letter-spacing: calc(-0.28 * var(--u));
   text-decoration: none;
   white-space: nowrap;
-}
-
-.taskLink:hover {
-  background: var(--auth-ink);
-  color: var(--auth-bg);
-}
-
-.taskLink,
-.projectRow,
-.removeButton,
-.dangerButton,
-.confirmInput {
   transition:
     border-color 120ms ease,
     background-color 120ms ease,
-    color 120ms ease;
+    color 120ms ease,
+    filter 120ms ease;
+}
+
+.taskLink:hover {
+  background: var(--auth-ink-tint);
+}
+
+.taskLink:active {
+  background: var(--auth-ink-tint-strong);
+}
+
+/* Tasks is the project's main workspace, so its header link is the filled CTA. */
+.taskLinkPrimary {
+  background: var(--auth-ink);
+  color: var(--auth-on-ink);
+}
+
+.taskLinkPrimary:hover {
+  background: var(--auth-ink);
+  filter: brightness(1.08);
+}
+
+.taskLinkPrimary:active {
+  background: var(--auth-ink);
+  filter: brightness(0.94);
 }
 
 .layout {
@@ -115,24 +131,43 @@
   width: 100%;
   padding: calc(20 * var(--u));
   border: calc(1 * var(--u)) solid var(--auth-line);
-  border-radius: calc(6 * var(--u));
-  background: var(--auth-bg);
+  border-radius: calc(8 * var(--u));
+  background: var(--field);
+}
+
+.panelHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(12 * var(--u));
+  padding-bottom: calc(12 * var(--u));
+  border-bottom: calc(1 * var(--u)) solid var(--auth-line);
 }
 
 .panelHeading {
   margin: 0;
-  font-size: calc(24 * var(--u));
-  font-weight: 200;
-  line-height: calc(30 * var(--u));
-  letter-spacing: calc(-0.96 * var(--u));
+  font-size: calc(18 * var(--u));
+  font-weight: 500;
+  line-height: calc(24 * var(--u));
+  letter-spacing: calc(-0.36 * var(--u));
   color: var(--auth-ink);
+}
+
+.panelMeta {
+  flex: none;
+  font-size: calc(13 * var(--u));
+  font-weight: 400;
+  line-height: calc(16 * var(--u));
+  letter-spacing: calc(-0.26 * var(--u));
+  color: var(--dash-muted);
+  white-space: nowrap;
 }
 
 .hint {
   margin: 0;
   font-size: calc(14 * var(--u));
   font-weight: 400;
-  line-height: calc(18 * var(--u));
+  line-height: calc(19 * var(--u));
   letter-spacing: calc(-0.28 * var(--u));
   color: var(--dash-muted);
 }
@@ -147,12 +182,42 @@
   padding-top: calc(8 * var(--u));
 }
 
+/* ---------- List headings ---------- */
+
+.listHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(12 * var(--u));
+  width: 100%;
+  margin-top: calc(4 * var(--u));
+}
+
+.listHeading {
+  margin: 0;
+  font-size: calc(20 * var(--u));
+  font-weight: 500;
+  line-height: calc(26 * var(--u));
+  letter-spacing: calc(-0.4 * var(--u));
+  color: var(--auth-ink);
+}
+
+.listCount {
+  flex: none;
+  font-size: calc(13 * var(--u));
+  font-weight: 400;
+  line-height: calc(16 * var(--u));
+  letter-spacing: calc(-0.26 * var(--u));
+  color: var(--dash-muted);
+  white-space: nowrap;
+}
+
 /* ---------- Projects list ---------- */
 
 .projectList {
   display: flex;
   flex-direction: column;
-  gap: calc(10 * var(--u));
+  gap: calc(12 * var(--u));
   width: 100%;
   margin: 0;
   padding: 0;
@@ -162,24 +227,47 @@
 .projectRow {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: calc(16 * var(--u));
-  padding: calc(16 * var(--u)) calc(20 * var(--u));
+  gap: calc(14 * var(--u));
+  padding: calc(16 * var(--u)) calc(18 * var(--u));
   border: calc(1 * var(--u)) solid var(--auth-line);
-  border-radius: calc(6 * var(--u));
-  background: var(--auth-bg);
+  border-radius: calc(8 * var(--u));
+  background: var(--field);
   text-decoration: none;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
 }
 
 .projectRow:hover {
   border-color: var(--auth-ink);
-  background: var(--field);
+  background: var(--auth-bg);
+}
+
+.projectRow:active {
+  background: var(--auth-ink-tint);
+}
+
+.monogram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: calc(44 * var(--u));
+  height: calc(44 * var(--u));
+  border-radius: calc(8 * var(--u));
+  background: var(--dash-badge);
+  color: var(--auth-ink);
+  font-size: calc(15 * var(--u));
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: calc(0.02em);
 }
 
 .projectText {
   display: flex;
   flex-direction: column;
   gap: calc(4 * var(--u));
+  flex: 1;
   min-width: 0;
 }
 
@@ -190,10 +278,10 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  font-size: calc(22 * var(--u));
-  font-weight: 300;
+  font-size: calc(20 * var(--u));
+  font-weight: 400;
   line-height: calc(26 * var(--u));
-  letter-spacing: calc(-0.44 * var(--u));
+  letter-spacing: calc(-0.4 * var(--u));
   color: var(--auth-ink);
   overflow-wrap: anywhere;
 }
@@ -211,16 +299,51 @@
   overflow-wrap: anywhere;
 }
 
+.projectMeta {
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--u));
+  flex: none;
+}
+
+.rowArrow {
+  font-size: calc(16 * var(--u));
+  line-height: 1;
+  color: var(--dash-muted);
+  transition:
+    color 140ms ease,
+    transform 140ms ease;
+}
+
+.projectRow:hover .rowArrow,
+.projectRow:focus-visible .rowArrow {
+  color: var(--auth-ink);
+  transform: translateX(calc(2 * var(--u)));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rowArrow {
+    transition: color 140ms ease;
+  }
+
+  .projectRow:hover .rowArrow,
+  .projectRow:focus-visible .rowArrow {
+    transform: none;
+  }
+}
+
 .empty {
   margin: 0;
-  padding: calc(24 * var(--u));
+  padding: calc(28 * var(--u)) calc(24 * var(--u));
   border: calc(1 * var(--u)) dashed var(--auth-line);
-  border-radius: calc(6 * var(--u));
+  border-radius: calc(8 * var(--u));
+  background: var(--auth-bg);
   color: var(--dash-muted);
   font-size: calc(14 * var(--u));
   font-weight: 400;
-  line-height: calc(18 * var(--u));
+  line-height: calc(20 * var(--u));
   letter-spacing: calc(-0.28 * var(--u));
+  text-align: center;
 }
 
 /* ---------- Members ---------- */
@@ -237,7 +360,6 @@
 .memberRow {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: calc(12 * var(--u));
   padding: calc(12 * var(--u)) 0;
   border-bottom: calc(1 * var(--u)) solid var(--auth-line);
@@ -247,19 +369,36 @@
   border-bottom: 0;
 }
 
+.memberAvatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: calc(36 * var(--u));
+  height: calc(36 * var(--u));
+  border-radius: 50%;
+  background: var(--dash-badge);
+  color: var(--auth-ink);
+  font-size: calc(13 * var(--u));
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
 .memberWho {
   display: flex;
   flex-direction: column;
   gap: calc(2 * var(--u));
+  flex: 1;
   min-width: 0;
 }
 
 .memberName {
   overflow: hidden;
-  font-size: calc(18 * var(--u));
-  font-weight: 300;
+  font-size: calc(16 * var(--u));
+  font-weight: 400;
   line-height: calc(22 * var(--u));
-  letter-spacing: calc(-0.36 * var(--u));
+  letter-spacing: calc(-0.32 * var(--u));
   color: var(--auth-ink);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -267,10 +406,10 @@
 
 .memberEmail {
   overflow: hidden;
-  font-size: calc(14 * var(--u));
+  font-size: calc(13 * var(--u));
   font-weight: 400;
   line-height: calc(18 * var(--u));
-  letter-spacing: calc(-0.28 * var(--u));
+  letter-spacing: calc(-0.26 * var(--u));
   color: var(--dash-muted);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -279,12 +418,13 @@
 .memberActions {
   display: flex;
   align-items: center;
-  gap: calc(12 * var(--u));
+  gap: calc(10 * var(--u));
   flex: none;
 }
 
 .removeButton {
-  padding: calc(4 * var(--u)) calc(10 * var(--u));
+  height: calc(30 * var(--u));
+  padding: 0 calc(12 * var(--u));
   border: calc(1 * var(--u)) solid var(--error);
   border-radius: calc(4 * var(--u));
   background: transparent;
@@ -295,6 +435,10 @@
   line-height: calc(18 * var(--u));
   color: var(--error);
   cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease,
+    color 120ms ease;
 }
 
 .removeButton:hover {
@@ -316,6 +460,10 @@
   border-color: var(--error-line-soft);
 }
 
+.dangerZone .panelHeader {
+  border-bottom-color: var(--error-line-soft);
+}
+
 .dangerButton {
   display: flex;
   align-items: center;
@@ -332,8 +480,9 @@
   font-weight: 400;
   line-height: 1;
   letter-spacing: calc(-0.32 * var(--u));
-  color: var(--auth-bg);
+  color: var(--auth-on-ink);
   cursor: pointer;
+  transition: filter 120ms ease;
 }
 
 .dangerButton:hover {
@@ -364,6 +513,9 @@
   letter-spacing: calc(-0.3 * var(--u));
   color: var(--auth-text);
   outline: none;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
 }
 
 .confirmInput::placeholder {

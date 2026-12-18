@@ -1,6 +1,7 @@
 /*
- * Task screens. There is no Figma frame; the page frame, panels, forms and
- * buttons come from Projects.module.css and these add only task-specific boxes.
+ * Task screens. There is no Figma frame; the page frame, panels and forms come
+ * from Projects.module.css, and these add the filter toolbar, task rows, detail
+ * sections and the shared thread/comment styles the request screens reuse.
  */
 
 .filters {
@@ -14,34 +15,89 @@
   display: inline-flex;
   align-items: center;
   height: calc(30 * var(--u));
-  padding: 0 calc(10 * var(--u));
+  padding: 0 calc(12 * var(--u));
   border: calc(1 * var(--u)) solid var(--auth-line);
-  border-radius: calc(3 * var(--u));
-  background: var(--auth-bg);
+  border-radius: calc(4 * var(--u));
+  background: var(--field);
   color: var(--auth-ink);
   font-size: calc(13 * var(--u));
   font-weight: 400;
   line-height: calc(16 * var(--u));
+  letter-spacing: calc(-0.26 * var(--u));
   text-decoration: none;
   white-space: nowrap;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease,
+    color 120ms ease;
 }
 
 .filter:hover {
   border-color: var(--auth-ink);
-  background: var(--field);
+  background: var(--auth-bg);
+}
+
+.filter:active {
+  background: var(--auth-ink-tint-strong);
 }
 
 .filterActive,
 .filterActive:hover {
   border-color: var(--auth-ink);
   background: var(--auth-ink);
-  color: var(--auth-bg);
+  color: var(--auth-on-ink);
+}
+
+/* Filter toolbar: status pills and the assignee form sit above the list,
+   separated from the rows by a rule. */
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--u));
+  width: 100%;
+  padding-bottom: calc(16 * var(--u));
+  border-bottom: calc(1 * var(--u)) solid var(--auth-line);
+}
+
+.toolbarRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(10 * var(--u)) calc(16 * var(--u));
+  width: 100%;
 }
 
 .assigneeFilter {
   display: flex;
   align-items: center;
   gap: calc(8 * var(--u));
+  margin-left: auto;
+}
+
+.filterLabel {
+  font-size: calc(13 * var(--u));
+  font-weight: 500;
+  line-height: calc(16 * var(--u));
+  letter-spacing: calc(-0.26 * var(--u));
+  color: var(--dash-muted);
+  white-space: nowrap;
+}
+
+.clearFilters {
+  font-size: calc(13 * var(--u));
+  font-weight: 400;
+  line-height: calc(16 * var(--u));
+  letter-spacing: calc(-0.26 * var(--u));
+  color: var(--auth-ink);
+  text-decoration: underline;
+  text-decoration-thickness: calc(1 * var(--u));
+  text-underline-offset: 0.14em;
+  white-space: nowrap;
+}
+
+.clearFilters:hover {
+  text-decoration-thickness: calc(2 * var(--u));
 }
 
 /* Action-row selects match the 40px buttons beside them. */
@@ -49,15 +105,19 @@
   height: calc(40 * var(--u));
   padding: 0 calc(12 * var(--u));
   border: calc(1 * var(--u)) solid var(--auth-line);
-  border-radius: calc(3 * var(--u));
-  background: var(--auth-bg);
+  border-radius: calc(4 * var(--u));
+  background: var(--field);
   font-family: inherit;
   font-variation-settings: inherit;
-  font-size: calc(15 * var(--u));
-  font-weight: 300;
-  letter-spacing: calc(-0.3 * var(--u));
+  font-size: calc(14 * var(--u));
+  font-weight: 400;
+  letter-spacing: calc(-0.28 * var(--u));
   color: var(--auth-text);
   outline: none;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
 }
 
 .select:focus {
@@ -70,7 +130,10 @@
   width: 100%;
   height: calc(60 * var(--u));
   padding: 0 calc(20 * var(--u));
+  border-radius: calc(3 * var(--u));
+  background: var(--auth-bg);
   font-size: calc(20 * var(--u));
+  font-weight: 300;
   line-height: 1.4;
   letter-spacing: -0.03em;
 }
@@ -90,22 +153,30 @@
   align-items: center;
   justify-content: space-between;
   gap: calc(16 * var(--u));
-  padding: calc(16 * var(--u)) calc(20 * var(--u));
+  padding: calc(16 * var(--u)) calc(18 * var(--u));
   border: calc(1 * var(--u)) solid var(--auth-line);
-  border-radius: calc(6 * var(--u));
-  background: var(--auth-bg);
+  border-radius: calc(8 * var(--u));
+  background: var(--field);
   text-decoration: none;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
 }
 
 .taskRow:hover {
   border-color: var(--auth-ink);
-  background: var(--field);
+  background: var(--auth-bg);
+}
+
+.taskRow:active {
+  background: var(--auth-ink-tint);
 }
 
 .taskText {
   display: flex;
   flex-direction: column;
-  gap: calc(4 * var(--u));
+  gap: calc(6 * var(--u));
+  flex: 1;
   min-width: 0;
 }
 
@@ -115,10 +186,10 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  font-size: calc(20 * var(--u));
-  font-weight: 300;
+  font-size: calc(19 * var(--u));
+  font-weight: 400;
   line-height: calc(24 * var(--u));
-  letter-spacing: calc(-0.4 * var(--u));
+  letter-spacing: calc(-0.38 * var(--u));
   color: var(--auth-ink);
   overflow-wrap: anywhere;
 }
@@ -126,12 +197,77 @@
 .taskMeta {
   display: flex;
   flex-wrap: wrap;
-  gap: calc(10 * var(--u));
+  align-items: center;
+  gap: calc(6 * var(--u)) calc(10 * var(--u));
   font-size: calc(13 * var(--u));
   font-weight: 400;
   line-height: calc(16 * var(--u));
   letter-spacing: calc(-0.26 * var(--u));
   color: var(--dash-muted);
+}
+
+.taskMeta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
+  min-width: 0;
+}
+
+.taskMeta > span + span::before {
+  content: "·";
+  color: var(--auth-line);
+}
+
+.assigneeAvatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: calc(20 * var(--u));
+  height: calc(20 * var(--u));
+  border-radius: 50%;
+  background: var(--dash-badge);
+  color: var(--auth-ink);
+  font-size: calc(9 * var(--u));
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.unassignedAvatar {
+  background: transparent;
+  border: calc(1 * var(--u)) dashed var(--auth-line);
+}
+
+.meter {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(2 * var(--u));
+}
+
+.meterDot {
+  display: inline-block;
+  width: calc(8 * var(--u));
+  height: calc(3 * var(--u));
+  border-radius: calc(2 * var(--u));
+  background: var(--auth-line);
+}
+
+.meterOn {
+  background: var(--auth-ink);
+}
+
+.checkpointSummary {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+  flex: none;
+  font-size: calc(13 * var(--u));
+  font-weight: 400;
+  line-height: calc(16 * var(--u));
+  letter-spacing: calc(-0.26 * var(--u));
+  color: var(--dash-muted);
+  white-space: nowrap;
 }
 
 /* ---------- Task detail ---------- */
@@ -140,7 +276,7 @@
   margin: 0;
   font-size: calc(14 * var(--u));
   font-weight: 400;
-  line-height: calc(18 * var(--u));
+  line-height: calc(19 * var(--u));
   letter-spacing: calc(-0.28 * var(--u));
   color: var(--dash-muted);
 }
@@ -149,7 +285,7 @@
   margin: 0;
   font-size: calc(15 * var(--u));
   font-weight: 300;
-  line-height: calc(21 * var(--u));
+  line-height: calc(22 * var(--u));
   letter-spacing: calc(-0.3 * var(--u));
   color: var(--auth-text);
   white-space: pre-wrap;
@@ -161,6 +297,30 @@
   flex-wrap: wrap;
   align-items: center;
   gap: calc(10 * var(--u));
+}
+
+/* Side-panel forms (assignment, status) stack their controls full width. */
+.sideForm {
+  display: flex;
+  flex-direction: column;
+  gap: calc(10 * var(--u));
+  width: 100%;
+}
+
+.sideForm > button {
+  width: 100%;
+}
+
+.sideForm select {
+  width: 100%;
+}
+
+.fieldLabel {
+  font-size: calc(13 * var(--u));
+  font-weight: 500;
+  line-height: calc(16 * var(--u));
+  letter-spacing: calc(-0.26 * var(--u));
+  color: var(--dash-muted);
 }
 
 .checkpointList {
@@ -177,7 +337,7 @@
   align-items: center;
   justify-content: space-between;
   gap: calc(12 * var(--u));
-  padding: calc(10 * var(--u)) 0;
+  padding: calc(12 * var(--u)) 0;
   border-bottom: calc(1 * var(--u)) solid var(--auth-line);
 }
 
@@ -189,7 +349,7 @@
   min-width: 0;
   font-size: calc(15 * var(--u));
   font-weight: 300;
-  line-height: calc(20 * var(--u));
+  line-height: calc(21 * var(--u));
   letter-spacing: calc(-0.3 * var(--u));
   color: var(--auth-text);
 }
@@ -219,13 +379,35 @@
 .comment {
   display: flex;
   flex-direction: column;
-  gap: calc(4 * var(--u));
-  padding: calc(12 * var(--u)) 0;
+  gap: calc(6 * var(--u));
+  padding: calc(14 * var(--u)) 0;
   border-bottom: calc(1 * var(--u)) solid var(--auth-line);
 }
 
 .comment:last-child {
   border-bottom: 0;
+}
+
+.commentHead {
+  display: flex;
+  align-items: center;
+  gap: calc(8 * var(--u));
+}
+
+.commentAvatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: calc(26 * var(--u));
+  height: calc(26 * var(--u));
+  border-radius: 50%;
+  background: var(--dash-badge);
+  color: var(--auth-ink);
+  font-size: calc(10 * var(--u));
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
 }
 
 .commentMeta {
@@ -247,10 +429,10 @@
 
 .textarea {
   width: 100%;
-  min-height: calc(90 * var(--u));
+  min-height: calc(92 * var(--u));
   padding: calc(12 * var(--u));
   border: calc(1 * var(--u)) solid var(--auth-line);
-  border-radius: calc(3 * var(--u));
+  border-radius: calc(4 * var(--u));
   background: var(--auth-bg);
   font-family: inherit;
   font-variation-settings: inherit;
@@ -261,6 +443,9 @@
   color: var(--auth-text);
   resize: vertical;
   outline: none;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
 }
 
 .textarea::placeholder {
@@ -271,16 +456,6 @@
 .textarea:focus {
   border-color: var(--auth-ink);
   box-shadow: inset 0 0 0 calc(1 * var(--u)) var(--auth-ink);
-}
-
-.filter,
-.select,
-.taskRow,
-.textarea {
-  transition:
-    border-color 120ms ease,
-    background-color 120ms ease,
-    color 120ms ease;
 }
 
 .inlineForm {

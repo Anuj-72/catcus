@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/Badge";
 import styles from "@/components/projects/Projects.module.css";
 import { BackendError, getCurrentUser, type BackendUser } from "@/lib/auth/backend";
 import { readSessionToken } from "@/lib/auth/session";
+import { initialsFor } from "@/lib/auth/user";
 import {
   formatDate,
   getProject,
@@ -94,7 +95,7 @@ export default async function ProjectPage({
             </Link>
             <Link
               href={`/projects/${project.id}/tasks`}
-              className={styles.taskLink}
+              className={`${styles.taskLink} ${styles.taskLinkPrimary}`}
             >
               Tasks →
             </Link>
@@ -109,13 +110,21 @@ export default async function ProjectPage({
         <div className={styles.mainColumn}>
           {isAdmin ? (
             <section className={styles.panel} aria-label="Project details">
-              <h2 className={styles.panelHeading}>Project details</h2>
+              <div className={styles.panelHeader}>
+                <h2 className={styles.panelHeading}>Project details</h2>
+              </div>
               <ProjectForm project={project} />
             </section>
           ) : null}
 
           <section className={styles.panel} aria-label="Members">
-            <h2 className={styles.panelHeading}>Members</h2>
+            <div className={styles.panelHeader}>
+              <h2 className={styles.panelHeading}>Members</h2>
+              <span className={styles.panelMeta}>
+                {members.length}{" "}
+                {members.length === 1 ? "member" : "members"}
+              </span>
+            </div>
             <p className={styles.hint}>
               Removing a member unassigns their tasks and returns them to
               To-Do.
@@ -124,6 +133,9 @@ export default async function ProjectPage({
             <ul className={styles.memberList}>
               {members.map((member) => (
                 <li key={member.id} className={styles.memberRow}>
+                  <span className={styles.memberAvatar} aria-hidden="true">
+                    {initialsFor(member.user.full_name, member.user.email)}
+                  </span>
                   <span className={styles.memberWho}>
                     <span className={styles.memberName}>
                       {member.user.full_name}
@@ -157,7 +169,9 @@ export default async function ProjectPage({
               className={`${styles.panel} ${styles.dangerZone}`}
               aria-label="Delete project"
             >
-              <h2 className={styles.panelHeading}>Delete project</h2>
+              <div className={styles.panelHeader}>
+                <h2 className={styles.panelHeading}>Delete project</h2>
+              </div>
               <p className={styles.hint}>
                 This permanently removes the project, its memberships, tasks,
                 task requests and comments. It cannot be undone.
