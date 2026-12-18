@@ -52,3 +52,56 @@
   overflow-y: auto;
   padding: calc(32 * var(--u)) calc(40 * var(--u));
 }
+/* Compact layout: at 1024px and below the fixed 1440x1024 frame reflows into a
+   normal scrolling page with a readable 1.05px base unit and one column. */
+@media (max-width: 1024px) {
+  .stage {
+    --u: 1.05px;
+    position: relative;
+    inset: auto;
+    display: block;
+    min-height: 100vh;
+  }
+
+  .frame {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    width: 100%;
+    height: auto;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .main {
+    width: 100%;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  .content {
+    flex: none;
+    width: 100%;
+    max-width: 860px;
+    margin: 0 auto;
+    gap: 20px;
+    min-height: 0;
+    overflow: visible;
+    padding: 20px 16px 40px;
+  }
+}
+
+@media (max-width: 1024px) {
+  .stage {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .frame,
+  .main,
+  .content {
+    min-width: 0;
+  }
+}

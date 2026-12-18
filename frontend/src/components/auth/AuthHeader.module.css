@@ -12,6 +12,7 @@
   flex-direction: column;
   align-items: center;
   flex: none;
+  height: var(--header-height);
 }
 
 /* The wordmark's node is 400x115; the export bleeds 0.5515 x 0.226 past it,
@@ -45,4 +46,44 @@
 
 .instruction {
   flex: none;
+  width: var(--instruction-width);
+  height: var(--instruction-height);
+  margin-top: var(--instruction-gap);
+}
+
+/* Compact auth screens: a single-column card; the vector header scales down
+   with the viewport instead of keeping its 400px frame width. */
+@media (max-width: 1024px) {
+  .header {
+    width: 100%;
+    height: auto;
+    gap: 10px;
+  }
+
+  .wordmarkBox {
+    width: min(280px, 100%);
+    height: auto;
+    aspect-ratio: 400 / 115;
+  }
+
+  .wordmark {
+    left: -0.138%;
+    top: -0.196%;
+    width: 100.276%;
+    height: 100.393%;
+  }
+
+  .welcome {
+    margin-top: 0;
+    width: 148px;
+    height: auto;
+    aspect-ratio: 175 / 34;
+  }
+
+  .instruction {
+    width: 100%;
+    max-width: 320px;
+    height: auto;
+    margin-top: 0;
+  }
 }

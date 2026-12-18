@@ -156,3 +156,62 @@
   border-color: var(--error);
   box-shadow: 0 0 calc(4 * var(--u)) 0 var(--error);
 }
+
+/* Compact screens: readable fluid auth fields and 56px stacked management
+   fields with 44px hit targets. */
+@media (max-width: 1024px) {
+  .name {
+    width: 100%;
+  }
+
+  .input {
+    height: 60px;
+    padding: 0 16px;
+    border-radius: 8px;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+  }
+
+  .withEye {
+    padding-right: 58px;
+  }
+
+  .label {
+    left: 8px;
+    top: -12px;
+    font-size: 16px;
+  }
+
+  .eye {
+    right: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+  }
+
+  .eye img {
+    width: 25px;
+    height: 25px;
+  }
+
+  .stacked {
+    gap: 6px;
+  }
+
+  .stackedLabel {
+    font-size: 14px;
+    line-height: 18px;
+    letter-spacing: -0.1px;
+  }
+
+  .stacked .input {
+    height: 56px;
+    padding: 0 14px;
+    border-radius: 8px;
+    font-size: 16px;
+    line-height: 22px;
+    letter-spacing: -0.01em;
+  }
+}

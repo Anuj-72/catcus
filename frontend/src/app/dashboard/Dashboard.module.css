@@ -27,3 +27,16 @@
 .requests {
   width: calc(330 * var(--u));
 }
+@media (max-width: 1024px) {
+  .split {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .projects,
+  .requests {
+    width: 100%;
+    gap: 12px;
+  }
+}

@@ -79,3 +79,34 @@
   line-height: calc(20 * var(--u));
   white-space: nowrap;
 }
+
+@media (max-width: 1024px) {
+  .list {
+    height: auto;
+  }
+
+  .entry {
+    height: auto;
+    min-height: calc(102 * var(--u));
+    padding: 12px calc(16 * var(--u));
+  }
+
+  .title {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .subject {
+    white-space: normal;
+  }
+
+  .time {
+    font-size: 13px;
+  }
+
+  .footer {
+    margin-top: 0;
+  }
+}

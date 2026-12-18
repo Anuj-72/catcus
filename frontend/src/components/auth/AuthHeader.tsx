@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import styles from "./AuthHeader.module.css";
 
 type AuthHeaderProps = {
@@ -24,11 +25,15 @@ export function AuthHeader({
   instructionGap,
   height,
 }: AuthHeaderProps) {
+  const style = {
+    "--header-height": `calc(${height} * var(--u))`,
+    "--instruction-width": `calc(${instruction.width} * var(--u))`,
+    "--instruction-height": `calc(${instruction.height} * var(--u))`,
+    "--instruction-gap": `calc(${instructionGap} * var(--u))`,
+  } as CSSProperties;
+
   return (
-    <header
-      className={styles.header}
-      style={{ height: `calc(${height} * var(--u))` }}
-    >
+    <header className={styles.header} style={style}>
       {/* The 400x115 node carries a 401.103x115.452 export, so the image is
           offset by its own bleed inside the node's box. */}
       <div className={styles.wordmarkBox}>
@@ -52,11 +57,6 @@ export function AuthHeader({
         className={styles.instruction}
         src={instruction.src}
         alt={instruction.alt}
-        style={{
-          width: `calc(${instruction.width} * var(--u))`,
-          height: `calc(${instruction.height} * var(--u))`,
-          marginTop: `calc(${instructionGap} * var(--u))`,
-        }}
       />
     </header>
   );

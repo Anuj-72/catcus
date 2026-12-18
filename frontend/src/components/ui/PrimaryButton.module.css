@@ -69,3 +69,19 @@
   box-shadow: none;
   filter: none;
 }
+
+@media (max-width: 1024px) {
+  .button {
+    height: 52px;
+    border-radius: 8px;
+    font-size: 18px;
+  }
+
+  .compact {
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 8px;
+    font-size: 15px;
+    letter-spacing: -0.2px;
+  }
+}

@@ -32,3 +32,12 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+@media (max-width: 1024px) {
+  .button {
+    height: 44px;
+    padding: 0 16px;
+    border-radius: 8px;
+    font-size: 15px;
+  }
+}

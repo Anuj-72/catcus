@@ -70,3 +70,52 @@
   letter-spacing: -0.005em;
   color: var(--home-muted-body);
 }
+
+@media (max-width: 1024px) {
+  .row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    align-items: stretch;
+    gap: 14px;
+    padding: 0;
+  }
+
+  .card {
+    width: 100%;
+    height: auto;
+    padding: 16px;
+    border: 1px solid var(--surface-line);
+    border-radius: 12px;
+    background: var(--field);
+    box-shadow: var(--surface-shadow-sm);
+  }
+
+  .content {
+    width: 100%;
+    min-height: 0;
+    gap: 10px;
+  }
+
+  .icon {
+    width: 56px;
+    height: 56px;
+  }
+
+  .title {
+    width: auto;
+    font-size: 28px;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+
+  .titleHugging {
+    width: auto;
+    white-space: normal;
+  }
+
+  .body {
+    font-size: 16px;
+    line-height: 1.55;
+    letter-spacing: -0.005em;
+  }
+}
