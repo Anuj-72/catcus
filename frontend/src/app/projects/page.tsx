@@ -35,7 +35,7 @@ export default async function ProjectsPage() {
     console.error("projects: data unavailable", error);
     return (
       <main className={styles.message}>
-        Could not load your projects. Please try again.{" "}
+        Could not load your projects.{" "}
         <Link href="/projects">Try again</Link>
       </main>
     );

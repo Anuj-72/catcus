@@ -160,29 +160,3 @@ a {
      ~9% wider without it. Negative tracking is relative to the font size. */
   letter-spacing: -0.05em;
 }
-
-/* Homepage type roles (design/homepage/README.md). */
-.u-crimson {
-  font-family: var(--font-crimson-text), Georgia, serif;
-}
-
-.u-jakarta {
-  font-family: var(--font-plus-jakarta), system-ui, sans-serif;
-}
-
-.u-cactus-sandwich {
-  font-family: var(--font-cactus-sandwich), serif;
-}
-
-/* Accessible labels that must not change the design. */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}

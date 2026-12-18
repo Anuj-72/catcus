@@ -48,7 +48,7 @@ export default async function ProjectPage({
     console.error("project: identity unavailable", error);
     return (
       <Message>
-        Could not load your account. Please try again.{" "}
+        Could not load your account.{" "}
         <a href={`/projects/${projectId}`}>Try again</a>
       </Message>
     );
@@ -76,7 +76,7 @@ export default async function ProjectPage({
     console.error("project: data unavailable", error);
     return (
       <Message>
-        Could not load this project. Please try again.{" "}
+        Could not load this project.{" "}
         <a href={`/projects/${projectId}`}>Try again</a>
       </Message>
     );

@@ -66,7 +66,7 @@ export default async function RequestsPage({
     console.error("requests: identity unavailable", error);
     return (
       <Message>
-        Could not load your account. Please try again.{" "}
+        Could not load your account.{" "}
         <a href={base}>Try again</a>
       </Message>
     );
@@ -94,7 +94,7 @@ export default async function RequestsPage({
     console.error("requests: data unavailable", error);
     return (
       <Message>
-        Could not load these requests. Please try again.{" "}
+        Could not load these requests.{" "}
         <a href={base}>Try again</a>
       </Message>
     );
@@ -128,32 +128,41 @@ export default async function RequestsPage({
             className={projectStyles.panel}
             aria-label="Task request list"
           >
-            <div
-              className={styles.filters}
-              role="group"
-              aria-label="Filter requests"
-            >
-              <Link
-                href={statusHref()}
-                className={`${styles.filter} ${
-                  status === undefined ? styles.filterActive : ""
-                }`}
-                aria-current={status === undefined ? "page" : undefined}
+            <div className={projectStyles.panelHeader}>
+              <h2 className={projectStyles.panelHeading}>Task request list</h2>
+              <span className={projectStyles.panelMeta}>
+                {requests.length}{" "}
+                {requests.length === 1 ? "request" : "requests"}
+              </span>
+            </div>
+            <div className={styles.toolbar}>
+              <div
+                className={styles.filters}
+                role="group"
+                aria-label="Filter requests"
               >
-                All
-              </Link>
-              {REQUEST_STATUSES.map((value) => (
                 <Link
-                  key={value}
-                  href={statusHref(value)}
+                  href={statusHref()}
                   className={`${styles.filter} ${
-                    status === value ? styles.filterActive : ""
+                    status === undefined ? styles.filterActive : ""
                   }`}
-                  aria-current={status === value ? "page" : undefined}
+                  aria-current={status === undefined ? "page" : undefined}
                 >
-                  {statusLabel(value)}
+                  All
                 </Link>
-              ))}
+                {REQUEST_STATUSES.map((value) => (
+                  <Link
+                    key={value}
+                    href={statusHref(value)}
+                    className={`${styles.filter} ${
+                      status === value ? styles.filterActive : ""
+                    }`}
+                    aria-current={status === value ? "page" : undefined}
+                  >
+                    {statusLabel(value)}
+                  </Link>
+                ))}
+              </div>
             </div>
 
             {requests.length === 0 ? (
@@ -188,7 +197,9 @@ export default async function RequestsPage({
 
         <aside className={projectStyles.sideColumn}>
           <section className={projectStyles.panel} aria-label="New request">
-            <h2 className={projectStyles.panelHeading}>New request</h2>
+            <div className={projectStyles.panelHeader}>
+              <h2 className={projectStyles.panelHeading}>New request</h2>
+            </div>
             {project.role === "team_member" ? (
               <RequestCreateForm projectId={project.id} />
             ) : (

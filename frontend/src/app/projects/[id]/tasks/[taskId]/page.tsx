@@ -68,7 +68,7 @@ export default async function TaskPage({
     console.error("task: identity unavailable", error);
     return (
       <Message>
-        Could not load your account. Please try again.{" "}
+        Could not load your account.{" "}
         <a href={`${base}/${taskId}`}>Try again</a>
       </Message>
     );
@@ -102,7 +102,7 @@ export default async function TaskPage({
     console.error("task: data unavailable", error);
     return (
       <Message>
-        Could not load this task. Please try again.{" "}
+        Could not load this task.{" "}
         <a href={`${base}/${taskId}`}>Try again</a>
       </Message>
     );
