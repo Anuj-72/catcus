@@ -5,8 +5,8 @@
   align-self: flex-start;
   height: calc(34 * var(--u));
   padding: 0 calc(12 * var(--u));
-  border: calc(1 * var(--u)) solid var(--auth-line);
-  border-radius: calc(4 * var(--u));
+  border: calc(1 * var(--u)) solid var(--surface-line);
+  border-radius: calc(6 * var(--u));
   background: var(--field);
   font-size: calc(14 * var(--u));
   font-weight: 400;
@@ -15,9 +15,9 @@
   color: var(--auth-ink);
   text-decoration: none;
   transition:
-    border-color 120ms ease,
-    background-color 120ms ease,
-    color 120ms ease;
+    border-color 140ms ease,
+    background-color 140ms ease,
+    color 140ms ease;
 }
 
 .back:hover {

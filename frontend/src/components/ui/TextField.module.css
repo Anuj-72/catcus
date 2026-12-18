@@ -111,6 +111,44 @@
   opacity: 0.55;
 }
 
+/* Stacked-label variant for the signed-in management forms: the label sits
+   above a soft-bordered 60px input with a green focus ring. */
+.stacked {
+  display: flex;
+  flex-direction: column;
+  gap: calc(6 * var(--u));
+}
+
+.stackedLabel {
+  font-size: calc(13 * var(--u));
+  font-weight: 500;
+  line-height: calc(16 * var(--u));
+  letter-spacing: calc(-0.26 * var(--u));
+  color: var(--auth-ink);
+  overflow-wrap: anywhere;
+}
+
+.stacked .input {
+  height: calc(60 * var(--u));
+  padding: 0 calc(16 * var(--u));
+  border: calc(1 * var(--u)) solid var(--auth-line);
+  border-radius: calc(6 * var(--u));
+  background: var(--auth-bg);
+  font-size: calc(15 * var(--u));
+  font-weight: 400;
+  line-height: calc(20 * var(--u));
+  letter-spacing: calc(-0.3 * var(--u));
+  box-shadow: none;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.stacked .input:focus {
+  border-color: var(--auth-ink);
+  box-shadow: var(--field-ring);
+}
+
 /* Error state: the design draws none, so the existing red border + glow is
    reused. Declared last so it wins over :focus on the same specificity. */
 .invalid .input,

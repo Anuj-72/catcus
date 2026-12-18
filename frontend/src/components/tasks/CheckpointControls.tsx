@@ -46,6 +46,7 @@ export function CheckpointForm({
         id="checkpoint-title"
         name="title"
         placeholder="Checkpoint*"
+        variant="stacked"
         error={Boolean(state.error)}
         required
         className={styles.grow}

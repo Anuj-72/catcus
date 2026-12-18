@@ -27,6 +27,7 @@ export function AddMemberForm({ projectId }: { projectId: number }) {
         name="email"
         type="email"
         placeholder="Member email*"
+        variant="stacked"
         autoComplete="off"
         defaultValue={state.email}
         error={Boolean(state.error)}

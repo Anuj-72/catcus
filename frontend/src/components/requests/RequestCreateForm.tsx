@@ -27,24 +27,31 @@ export function RequestCreateForm({ projectId }: { projectId: number }) {
         id="request-title"
         name="title"
         placeholder="Request title*"
+        variant="stacked"
         error={Boolean(state.error)}
         required
       />
-      <textarea
-        id="request-description"
-        name="description"
-        aria-label="Description"
-        placeholder="What do you need?"
-        className={styles.textarea}
-        required
-      />
-      <textarea
-        id="request-comment"
-        name="comment"
-        aria-label="First comment"
-        placeholder="First comment (optional)"
-        className={styles.textarea}
-      />
+      <div className={styles.fieldGroup}>
+        <label className={styles.fieldLabel} htmlFor="request-description">
+          Description*
+        </label>
+        <textarea
+          id="request-description"
+          name="description"
+          className={styles.textarea}
+          required
+        />
+      </div>
+      <div className={styles.fieldGroup}>
+        <label className={styles.fieldLabel} htmlFor="request-comment">
+          First comment (optional)
+        </label>
+        <textarea
+          id="request-comment"
+          name="comment"
+          className={styles.textarea}
+        />
+      </div>
 
       {state.error ? <FormError>{state.error}</FormError> : null}
 

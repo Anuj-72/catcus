@@ -51,13 +51,13 @@ export function Sidebar({
       {/* `215:279`: pinned to the sidebar's bottom edge, the signed-in name and
           address on the left and their initials on the right. */}
       <div className={styles.identity}>
+        <span className={styles.avatar} aria-hidden="true">
+          {initialsFor(name, email)}
+        </span>
         <div className={styles.who}>
           <span className={styles.name}>{name}</span>
           <span className={styles.email}>{email}</span>
         </div>
-        <span className={styles.avatar} aria-hidden="true">
-          {initialsFor(name, email)}
-        </span>
       </div>
     </aside>
   );

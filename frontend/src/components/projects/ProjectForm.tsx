@@ -35,6 +35,7 @@ export function ProjectForm({
         id={`project-name${suffix}`}
         name="name"
         placeholder="Project name*"
+        variant="stacked"
         defaultValue={state.name ?? project?.name}
         error={Boolean(state.error)}
         required
@@ -43,6 +44,7 @@ export function ProjectForm({
         id={`project-description${suffix}`}
         name="description"
         placeholder="Description (optional)"
+        variant="stacked"
         defaultValue={state.description ?? project?.description}
         error={Boolean(state.error)}
       />

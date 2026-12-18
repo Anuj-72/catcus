@@ -41,28 +41,36 @@ export function RequestCommentForm({
       <input type="hidden" name="projectId" value={projectId} />
       <input type="hidden" name="requestId" value={requestId} />
 
-      <textarea
-        id="request-comment-body"
-        name="body"
-        aria-label="Comment"
-        placeholder="Write a comment"
-        className={styles.textarea}
-        required
-      />
-      <select
-        id="request-reply-to"
-        name="parentId"
-        aria-label="Reply to"
-        className={styles.select}
-        defaultValue=""
-      >
-        <option value="">New comment</option>
-        {comments.map((comment) => (
-          <option key={comment.id} value={comment.id}>
-            {comment.author.full_name}: {excerpt(comment.body)}
-          </option>
-        ))}
-      </select>
+      <div className={styles.fieldGroup}>
+        <label className={styles.fieldLabel} htmlFor="request-comment-body">
+          Comment
+        </label>
+        <textarea
+          id="request-comment-body"
+          name="body"
+          placeholder="Write a comment"
+          className={styles.textarea}
+          required
+        />
+      </div>
+      <div className={styles.fieldGroup}>
+        <label className={styles.fieldLabel} htmlFor="request-reply-to">
+          Reply to
+        </label>
+        <select
+          id="request-reply-to"
+          name="parentId"
+          className={`${styles.select} ${styles.fieldSelect}`}
+          defaultValue=""
+        >
+          <option value="">New comment</option>
+          {comments.map((comment) => (
+            <option key={comment.id} value={comment.id}>
+              {comment.author.full_name}: {excerpt(comment.body)}
+            </option>
+          ))}
+        </select>
+      </div>
 
       {state.error ? <FormError>{state.error}</FormError> : null}
 
