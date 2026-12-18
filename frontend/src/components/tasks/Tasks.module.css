@@ -678,3 +678,11 @@
     flex: 1 1 auto;
   }
 }
+
+/* Hardening: long unbroken user text wraps inside the thread and checkpoints. */
+.taskMeta > span,
+.commentMeta,
+.checkpointTitle,
+.commentBody {
+  overflow-wrap: anywhere;
+}

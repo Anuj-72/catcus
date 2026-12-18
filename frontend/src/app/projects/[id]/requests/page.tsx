@@ -64,7 +64,12 @@ export default async function RequestsPage({
       redirect("/api/auth/clear-session");
     }
     console.error("requests: identity unavailable", error);
-    return <Message>Could not load your account. Please try again.</Message>;
+    return (
+      <Message>
+        Could not load your account. Please try again.{" "}
+        <a href={base}>Try again</a>
+      </Message>
+    );
   }
 
   let project: Project;
@@ -87,7 +92,12 @@ export default async function RequestsPage({
       );
     }
     console.error("requests: data unavailable", error);
-    return <Message>Could not load these requests. Please try again.</Message>;
+    return (
+      <Message>
+        Could not load these requests. Please try again.{" "}
+        <a href={base}>Try again</a>
+      </Message>
+    );
   }
 
   const statusHref = (value?: RequestStatus) =>
@@ -159,7 +169,7 @@ export default async function RequestsPage({
                       className={styles.taskRow}
                     >
                       <span className={styles.taskText}>
-                        <span className={styles.taskTitle}>
+                        <span className={styles.taskTitle} dir="auto">
                           {request.title}
                         </span>
                         <span className={styles.taskMeta}>

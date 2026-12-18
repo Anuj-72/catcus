@@ -66,7 +66,12 @@ export default async function TaskPage({
       redirect("/api/auth/clear-session");
     }
     console.error("task: identity unavailable", error);
-    return <Message>Could not load your account. Please try again.</Message>;
+    return (
+      <Message>
+        Could not load your account. Please try again.{" "}
+        <a href={`${base}/${taskId}`}>Try again</a>
+      </Message>
+    );
   }
 
   let project: Project;
@@ -95,7 +100,12 @@ export default async function TaskPage({
       );
     }
     console.error("task: data unavailable", error);
-    return <Message>Could not load this task. Please try again.</Message>;
+    return (
+      <Message>
+        Could not load this task. Please try again.{" "}
+        <a href={`${base}/${taskId}`}>Try again</a>
+      </Message>
+    );
   }
 
   if (task.project_id !== projectId) {
@@ -146,7 +156,9 @@ export default async function TaskPage({
       <header className={projectStyles.pageHead}>
         <BackLink href={base}>← Tasks</BackLink>
         <div className={projectStyles.titleRow}>
-          <h1 className={projectStyles.title}>{task.title}</h1>
+          <h1 className={projectStyles.title} dir="auto">
+            {task.title}
+          </h1>
           <Badge align="start">{task.status}</Badge>
         </div>
         <p className={styles.detailMeta}>
@@ -164,7 +176,7 @@ export default async function TaskPage({
             <div className={projectStyles.panelHeader}>
               <h2 className={projectStyles.panelHeading}>Description</h2>
             </div>
-            <p className={styles.description}>
+            <p className={styles.description} dir="auto">
               {task.description || "No description."}
             </p>
           </section>
@@ -260,7 +272,9 @@ export default async function TaskPage({
                         {formatDate(comment.created_at)}
                       </span>
                     </span>
-                    <span className={styles.commentBody}>{comment.body}</span>
+                    <span className={styles.commentBody} dir="auto">
+                      {comment.body}
+                    </span>
                   </li>
                 ))}
               </ul>

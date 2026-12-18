@@ -29,8 +29,12 @@ export function TaskRequestList({
         ) : (
           requests.map((request) => (
             <li key={request.id} className={styles.entry}>
-              <span className={styles.title}>{request.title}</span>
-              <span className={styles.subject}>{request.projectName}</span>
+              <span className={styles.title} dir="auto">
+                {request.title}
+              </span>
+              <span className={styles.subject} dir="auto">
+                {request.projectName}
+              </span>
               <span className={styles.time}>
                 {request.statusLabel} · {request.dateLabel}
               </span>
