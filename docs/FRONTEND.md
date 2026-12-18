@@ -364,7 +364,8 @@ share hover, active, disabled and pending (`aria-busy`) states with 140–160 ms
 transitions, and focus comes from the global `:focus-visible` outline; management inputs
 add the green `--field-ring` on focus. Titles and list rows wrap anywhere and clamp to two
 lines instead of truncating at one. A failed screen read renders the shared full-page
-`message` block rather than an unstyled `<main>`.
+`message` block with a "Try again" link rather than an unstyled `<main>`; form validation
+errors carry a matching `id` and are wired to their field with `aria-describedby`.
 
 Management panels and rows sit on `--field` cards over the `--auth-bg` canvas with warm
 `--surface-line` borders and `--surface-shadow` / `--surface-shadow-sm` elevation; panels
