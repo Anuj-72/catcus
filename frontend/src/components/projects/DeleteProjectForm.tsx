@@ -28,19 +28,21 @@ export function DeleteProjectForm({
       <input type="hidden" name="projectId" value={project.id} />
       <input type="hidden" name="projectName" value={project.name} />
 
-      <label className={styles.hint} htmlFor="confirm-name">
-        Type <strong>{project.name}</strong> to confirm.
-      </label>
-      <input
-        id="confirm-name"
-        name="confirm_name"
-        className={styles.confirmInput}
-        value={confirmation}
-        onChange={(event) => setConfirmation(event.target.value)}
-        autoComplete="off"
-        aria-invalid={state.error ? true : undefined}
-        required
-      />
+      <div className={styles.fieldGroup}>
+        <label className={styles.confirmLabel} htmlFor="confirm-name">
+          Type <strong>{project.name}</strong> to confirm.
+        </label>
+        <input
+          id="confirm-name"
+          name="confirm_name"
+          className={styles.confirmInput}
+          value={confirmation}
+          onChange={(event) => setConfirmation(event.target.value)}
+          autoComplete="off"
+          aria-invalid={state.error ? true : undefined}
+          required
+        />
+      </div>
 
       {state.error ? <FormError>{state.error}</FormError> : null}
 

@@ -13,8 +13,9 @@ type TextFieldProps = {
   error?: boolean;
   defaultValue?: string;
   required?: boolean;
-  /** `name` is the 306x77 first/last name variant from `97:181`. */
-  variant?: "full" | "name";
+  /** `name` is the 306x77 first/last name variant from `97:181`; `stacked` is
+   *  the signed-in management style with the label above the input. */
+  variant?: "full" | "name" | "stacked";
   /** Extra class on the field wrapper, for layout margins. */
   className?: string;
 };
@@ -39,28 +40,40 @@ export function TextField({
 }: TextFieldProps) {
   const [showPassword, setShowPassword] = useState(false);
   const isPassword = type === "password";
+  const stacked = variant === "stacked";
 
   return (
     <div
       className={`${styles.field}${variant === "name" ? ` ${styles.name}` : ""}${
-        error ? ` ${styles.invalid}` : ""
-      }${className ? ` ${className}` : ""}`}
+        stacked ? ` ${styles.stacked}` : ""
+      }${error ? ` ${styles.invalid}` : ""}${
+        className ? ` ${className}` : ""
+      }`}
     >
+      {stacked ? (
+        <label htmlFor={id} className={`u-dm ${styles.stackedLabel}`}>
+          {placeholder}
+        </label>
+      ) : null}
       <input
         id={id}
         name={name}
         type={isPassword && showPassword ? "text" : type}
-        placeholder={placeholder}
+        placeholder={stacked ? undefined : placeholder}
         autoComplete={autoComplete}
         defaultValue={defaultValue}
         required={required}
         aria-invalid={error || undefined}
         aria-describedby={error ? "form-error" : undefined}
-        className={`u-dm ${styles.input}${isPassword ? ` ${styles.withEye}` : ""}`}
+        className={`u-dm ${styles.input}${
+          stacked ? ` ${styles.stackedInput}` : ""
+        }${isPassword ? ` ${styles.withEye}` : ""}`}
       />
-      <label htmlFor={id} className={`u-dm ${styles.label}`}>
-        {placeholder}
-      </label>
+      {!stacked ? (
+        <label htmlFor={id} className={`u-dm ${styles.label}`}>
+          {placeholder}
+        </label>
+      ) : null}
       {isPassword ? (
         <button
           type="button"

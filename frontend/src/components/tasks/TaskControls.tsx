@@ -36,8 +36,7 @@ export function AssignmentForm({
       <select
         id="task-assignee-edit"
         name="assignee_id"
-        aria-label="Assignee"
-        className={styles.select}
+        className={`${styles.select} ${styles.fieldSelect}`}
         defaultValue={assigneeId ?? ""}
       >
         <option value="">Unassigned</option>

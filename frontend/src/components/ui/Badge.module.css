@@ -3,14 +3,14 @@
   align-items: center;
   align-self: center;
   height: calc(26 * var(--u));
-  padding: 0 calc(10 * var(--u));
-  border-radius: calc(3 * var(--u));
+  padding: 0 calc(11 * var(--u));
+  border-radius: calc(13 * var(--u));
   background: var(--dash-badge);
   color: var(--auth-ink);
   font-size: calc(13 * var(--u));
-  font-weight: 400;
+  font-weight: 500;
   line-height: calc(16 * var(--u));
-  letter-spacing: calc(-0.26 * var(--u));
+  letter-spacing: calc(-0.22 * var(--u));
   white-space: nowrap;
 }
 

@@ -51,7 +51,6 @@
   --dash-badge: #e3ebe3; /* "Secured" badge fill */
   --dash-line: rgba(184, 184, 184, 0.72); /* metric cards, account bar rule */
   --dash-avatar-ink: #2f2f2f; /* initials inside the sidebar avatar */
-  --dash-avatar-line: #000000; /* the avatar disc's 1px ring */
   --dash-cream-tint: rgba(255, 244, 224, 0.12); /* inactive nav hover fill */
 
   /* Homepage palette (design/homepage/README.md §2.1). The two muted greys are
@@ -75,6 +74,19 @@
 
   /* Signup box halo (frame `82:681`). */
   --auth-halo: rgba(187, 187, 187, 0.08);
+
+  /* Signed-in management surfaces: warm soft line, subtle elevation and the
+     input focus ring, derived from the palette so modules stay token-only. */
+  --surface-line: color-mix(in srgb, var(--auth-line) 48%, var(--page));
+  --surface-line-strong: color-mix(in srgb, var(--auth-line) 72%, var(--page));
+  --surface-shadow:
+    0 calc(1 * var(--u)) calc(2 * var(--u))
+      color-mix(in srgb, var(--dash-muted) 5%, transparent),
+    0 calc(10 * var(--u)) calc(28 * var(--u))
+      color-mix(in srgb, var(--dash-muted) 8%, transparent);
+  --surface-shadow-sm: 0 calc(1 * var(--u)) calc(2 * var(--u))
+    color-mix(in srgb, var(--dash-muted) 6%, transparent);
+  --field-ring: 0 0 0 calc(3 * var(--u)) var(--auth-ink-tint-press);
 
   /* DM Sans auto line height measured from Figma (STYLE.md §2.2). */
   --lh-dm: 1.302;

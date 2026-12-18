@@ -31,6 +31,7 @@ export function TaskCreateForm({
         id="task-title"
         name="title"
         placeholder="Task title*"
+        variant="stacked"
         error={Boolean(state.error)}
         required
       />
@@ -38,22 +39,27 @@ export function TaskCreateForm({
         id="task-description"
         name="description"
         placeholder="Description (optional)"
+        variant="stacked"
         error={Boolean(state.error)}
       />
-      <select
-        id="task-assignee"
-        name="assignee_id"
-        aria-label="Assignee"
-        className={`${styles.select} ${styles.fieldSelect}`}
-        defaultValue=""
-      >
-        <option value="">Unassigned</option>
-        {teamMembers.map((member) => (
-          <option key={member.id} value={member.id}>
-            {member.full_name}
-          </option>
-        ))}
-      </select>
+      <div className={styles.fieldGroup}>
+        <label className={styles.fieldLabel} htmlFor="task-assignee">
+          Assignee
+        </label>
+        <select
+          id="task-assignee"
+          name="assignee_id"
+          className={`${styles.select} ${styles.fieldSelect}`}
+          defaultValue=""
+        >
+          <option value="">Unassigned</option>
+          {teamMembers.map((member) => (
+            <option key={member.id} value={member.id}>
+              {member.full_name}
+            </option>
+          ))}
+        </select>
+      </div>
 
       {state.error ? <FormError>{state.error}</FormError> : null}
 

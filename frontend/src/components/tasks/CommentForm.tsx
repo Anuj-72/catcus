@@ -31,14 +31,18 @@ export function CommentForm({
       <input type="hidden" name="projectId" value={projectId} />
       <input type="hidden" name="taskId" value={taskId} />
 
-      <textarea
-        id="comment-body"
-        name="body"
-        aria-label="Comment"
-        placeholder="Write a comment"
-        className={styles.textarea}
-        required
-      />
+      <div className={styles.fieldGroup}>
+        <label className={styles.fieldLabel} htmlFor="comment-body">
+          Comment
+        </label>
+        <textarea
+          id="comment-body"
+          name="body"
+          placeholder="Write a comment"
+          className={styles.textarea}
+          required
+        />
+      </div>
 
       {state.error ? <FormError>{state.error}</FormError> : null}
 

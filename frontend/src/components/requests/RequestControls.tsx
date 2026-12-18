@@ -41,18 +41,26 @@ export function RequestEditForm({
         id="request-title-edit"
         name="title"
         placeholder="Request title*"
+        variant="stacked"
         defaultValue={title}
         error={Boolean(state.error)}
         required
       />
-      <textarea
-        id="request-description-edit"
-        name="description"
-        aria-label="Description"
-        className={styles.textarea}
-        defaultValue={description}
-        required
-      />
+      <div className={styles.fieldGroup}>
+        <label
+          className={styles.fieldLabel}
+          htmlFor="request-description-edit"
+        >
+          Description*
+        </label>
+        <textarea
+          id="request-description-edit"
+          name="description"
+          className={styles.textarea}
+          defaultValue={description}
+          required
+        />
+      </div>
 
       {state.error ? <FormError>{state.error}</FormError> : null}
 
@@ -106,13 +114,17 @@ export function ReviewForm({
       <input type="hidden" name="projectId" value={projectId} />
       <input type="hidden" name="requestId" value={requestId} />
 
-      <textarea
-        id="review-comment"
-        name="comment"
-        aria-label="Review comment"
-        placeholder="Reason or what to change (required to request changes, optional to reject)"
-        className={styles.textarea}
-      />
+      <div className={styles.fieldGroup}>
+        <label className={styles.fieldLabel} htmlFor="review-comment">
+          Review comment
+        </label>
+        <textarea
+          id="review-comment"
+          name="comment"
+          placeholder="Reason or what to change (required to request changes, optional to reject)"
+          className={styles.textarea}
+        />
+      </div>
 
       {state.error ? <FormError>{state.error}</FormError> : null}
 
