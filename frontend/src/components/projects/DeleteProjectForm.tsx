@@ -40,11 +40,14 @@ export function DeleteProjectForm({
           onChange={(event) => setConfirmation(event.target.value)}
           autoComplete="off"
           aria-invalid={state.error ? true : undefined}
+          aria-describedby={state.error ? "confirm-name-error" : undefined}
           required
         />
       </div>
 
-      {state.error ? <FormError>{state.error}</FormError> : null}
+      {state.error ? (
+        <FormError id="confirm-name-error">{state.error}</FormError>
+      ) : null}
 
       <button
         type="submit"

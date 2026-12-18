@@ -44,6 +44,7 @@ export function RequestEditForm({
         variant="stacked"
         defaultValue={title}
         error={Boolean(state.error)}
+        errorId="request-title-edit-error"
         required
       />
       <div className={styles.fieldGroup}>
@@ -57,12 +58,15 @@ export function RequestEditForm({
           id="request-description-edit"
           name="description"
           className={styles.textarea}
+          aria-describedby={state.error ? "request-title-edit-error" : undefined}
           defaultValue={description}
           required
         />
       </div>
 
-      {state.error ? <FormError>{state.error}</FormError> : null}
+      {state.error ? (
+        <FormError id="request-title-edit-error">{state.error}</FormError>
+      ) : null}
 
       <PrimaryButton compact disabled={pending} aria-busy={pending}>
         Save changes
@@ -123,10 +127,13 @@ export function ReviewForm({
           name="comment"
           placeholder="Reason or what to change (required to request changes, optional to reject)"
           className={styles.textarea}
+          aria-describedby={state.error ? "review-comment-error" : undefined}
         />
       </div>
 
-      {state.error ? <FormError>{state.error}</FormError> : null}
+      {state.error ? (
+        <FormError id="review-comment-error">{state.error}</FormError>
+      ) : null}
 
       <div className={styles.actions}>
         <SecondaryButton

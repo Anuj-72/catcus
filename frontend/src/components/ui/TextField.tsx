@@ -11,6 +11,8 @@ type TextFieldProps = {
   type?: "text" | "email" | "password";
   autoComplete?: string;
   error?: boolean;
+  /** Id of the form's error paragraph; defaults to the auth form's `form-error`. */
+  errorId?: string;
   defaultValue?: string;
   required?: boolean;
   /** `name` is the 306x77 first/last name variant from `97:181`; `stacked` is
@@ -33,6 +35,7 @@ export function TextField({
   type = "text",
   autoComplete,
   error = false,
+  errorId = "form-error",
   defaultValue,
   required,
   variant = "full",
@@ -64,7 +67,7 @@ export function TextField({
         defaultValue={defaultValue}
         required={required}
         aria-invalid={error || undefined}
-        aria-describedby={error ? "form-error" : undefined}
+        aria-describedby={error ? errorId : undefined}
         className={`u-dm ${styles.input}${
           stacked ? ` ${styles.stackedInput}` : ""
         }${isPassword ? ` ${styles.withEye}` : ""}`}

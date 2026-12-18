@@ -41,7 +41,7 @@
   --auth-line: #b8b8b8; /* field, social button and checkbox borders */
   --auth-ink: #294936; /* brand green: box border, labels, links, CTA fill */
   --auth-text: #000000; /* body copy */
-  --auth-placeholder: #b8b8b8;
+  --auth-placeholder: #657068; /* raised from Figma's #b8b8b8 for 4.5:1 contrast */
   --auth-on-ink: #f2f2f7; /* CTA label, sidebar nav labels */
 
   /* Dashboard-only values from `144:125`. */

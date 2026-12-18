@@ -29,6 +29,7 @@ export function RequestCreateForm({ projectId }: { projectId: number }) {
         placeholder="Request title*"
         variant="stacked"
         error={Boolean(state.error)}
+        errorId="request-title-error"
         required
       />
       <div className={styles.fieldGroup}>
@@ -39,6 +40,7 @@ export function RequestCreateForm({ projectId }: { projectId: number }) {
           id="request-description"
           name="description"
           className={styles.textarea}
+          aria-describedby={state.error ? "request-title-error" : undefined}
           required
         />
       </div>
@@ -53,7 +55,9 @@ export function RequestCreateForm({ projectId }: { projectId: number }) {
         />
       </div>
 
-      {state.error ? <FormError>{state.error}</FormError> : null}
+      {state.error ? (
+        <FormError id="request-title-error">{state.error}</FormError>
+      ) : null}
 
       <PrimaryButton compact disabled={pending} aria-busy={pending}>
         Submit request

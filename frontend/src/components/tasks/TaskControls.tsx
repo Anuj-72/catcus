@@ -36,6 +36,7 @@ export function AssignmentForm({
       <select
         id="task-assignee-edit"
         name="assignee_id"
+        aria-describedby={state.error ? "task-assignee-edit-error" : undefined}
         className={`${styles.select} ${styles.fieldSelect}`}
         defaultValue={assigneeId ?? ""}
       >
@@ -49,7 +50,9 @@ export function AssignmentForm({
       <SecondaryButton disabled={pending} aria-busy={pending}>
         Save assignment
       </SecondaryButton>
-      {state.error ? <FormError>{state.error}</FormError> : null}
+      {state.error ? (
+        <FormError id="task-assignee-edit-error">{state.error}</FormError>
+      ) : null}
     </form>
   );
 }

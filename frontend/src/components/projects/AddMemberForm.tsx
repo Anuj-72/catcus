@@ -31,10 +31,13 @@ export function AddMemberForm({ projectId }: { projectId: number }) {
         autoComplete="off"
         defaultValue={state.email}
         error={Boolean(state.error)}
+        errorId="member-email-error"
         required
       />
 
-      {state.error ? <FormError>{state.error}</FormError> : null}
+      {state.error ? (
+        <FormError id="member-email-error">{state.error}</FormError>
+      ) : null}
 
       <PrimaryButton compact disabled={pending} aria-busy={pending}>
         Add member

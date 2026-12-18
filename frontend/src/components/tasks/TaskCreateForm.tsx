@@ -33,6 +33,7 @@ export function TaskCreateForm({
         placeholder="Task title*"
         variant="stacked"
         error={Boolean(state.error)}
+        errorId="task-title-error"
         required
       />
       <TextField
@@ -41,6 +42,7 @@ export function TaskCreateForm({
         placeholder="Description (optional)"
         variant="stacked"
         error={Boolean(state.error)}
+        errorId="task-title-error"
       />
       <div className={styles.fieldGroup}>
         <label className={styles.fieldLabel} htmlFor="task-assignee">
@@ -49,6 +51,7 @@ export function TaskCreateForm({
         <select
           id="task-assignee"
           name="assignee_id"
+          aria-describedby={state.error ? "task-title-error" : undefined}
           className={`${styles.select} ${styles.fieldSelect}`}
           defaultValue=""
         >
@@ -61,7 +64,9 @@ export function TaskCreateForm({
         </select>
       </div>
 
-      {state.error ? <FormError>{state.error}</FormError> : null}
+      {state.error ? (
+        <FormError id="task-title-error">{state.error}</FormError>
+      ) : null}
 
       <PrimaryButton compact disabled={pending} aria-busy={pending}>
         Create task

@@ -5,4 +5,5 @@
   line-height: calc(18 * var(--u));
   letter-spacing: calc(-0.28 * var(--u));
   color: var(--error);
+  overflow-wrap: anywhere;
 }
