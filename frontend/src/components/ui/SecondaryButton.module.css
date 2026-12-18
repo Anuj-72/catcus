@@ -1,0 +1,32 @@
+/* Action buttons match the 40px compact primary and action-row selects. */
+.button {
+  height: calc(40 * var(--u));
+  padding: 0 calc(14 * var(--u));
+  border: calc(1 * var(--u)) solid var(--auth-ink);
+  border-radius: calc(4 * var(--u));
+  background: transparent;
+  font-family: inherit;
+  font-variation-settings: inherit;
+  font-size: calc(14 * var(--u));
+  font-weight: 400;
+  line-height: calc(18 * var(--u));
+  color: var(--auth-ink);
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.button:hover {
+  background: var(--auth-ink-tint-strong);
+}
+
+.button:active {
+  background: var(--auth-ink-tint-press);
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

@@ -1,7 +1,9 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import { FormError } from "@/components/ui/FormError";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
+import { SecondaryButton } from "@/components/ui/SecondaryButton";
 import { TextField } from "@/components/ui/TextField";
 import {
   addCheckpointAction,
@@ -9,7 +11,6 @@ import {
   type TaskFormState,
 } from "@/lib/tasks/actions";
 import type { Checkpoint } from "@/lib/tasks/data";
-import projectStyles from "@/components/projects/Projects.module.css";
 import styles from "./Tasks.module.css";
 
 const INITIAL: TaskFormState = {};
@@ -53,11 +54,7 @@ export function CheckpointForm({
         Add checkpoint
       </PrimaryButton>
 
-      {state.error ? (
-        <p role="alert" className={projectStyles.error}>
-          {state.error}
-        </p>
-      ) : null}
+      {state.error ? <FormError>{state.error}</FormError> : null}
     </form>
   );
 }
@@ -89,20 +86,14 @@ export function CheckpointToggle({
         name="is_complete"
         value={String(!checkpoint.is_complete)}
       />
-      <button
-        type="submit"
-        className={styles.secondaryButton}
+      <SecondaryButton
         aria-label={label}
         disabled={pending}
         aria-busy={pending}
       >
         {checkpoint.is_complete ? "Mark incomplete" : "Mark complete"}
-      </button>
-      {state.error ? (
-        <p role="alert" className={projectStyles.error}>
-          {state.error}
-        </p>
-      ) : null}
+      </SecondaryButton>
+      {state.error ? <FormError>{state.error}</FormError> : null}
     </form>
   );
 }

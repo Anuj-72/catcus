@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { FormError } from "@/components/ui/FormError";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { TextField } from "@/components/ui/TextField";
 import { createTaskAction, type TaskFormState } from "@/lib/tasks/actions";
@@ -54,11 +55,7 @@ export function TaskCreateForm({
         ))}
       </select>
 
-      {state.error ? (
-        <p role="alert" className={projectStyles.error}>
-          {state.error}
-        </p>
-      ) : null}
+      {state.error ? <FormError>{state.error}</FormError> : null}
 
       <PrimaryButton compact disabled={pending} aria-busy={pending}>
         Create task

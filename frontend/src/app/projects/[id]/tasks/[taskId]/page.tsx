@@ -11,6 +11,8 @@ import {
   AssignmentForm,
   StatusForm,
 } from "@/components/tasks/TaskControls";
+import { BackLink } from "@/components/ui/BackLink";
+import { Badge } from "@/components/ui/Badge";
 import projectStyles from "@/components/projects/Projects.module.css";
 import styles from "@/components/tasks/Tasks.module.css";
 import {
@@ -141,12 +143,10 @@ export default async function TaskPage({
       breadcrumb="Workspace / Projects / Tasks"
     >
       <header className={projectStyles.pageHead}>
-        <Link href={base} className={projectStyles.back}>
-          ← Tasks
-        </Link>
+        <BackLink href={base}>← Tasks</BackLink>
         <div className={projectStyles.titleRow}>
           <h1 className={projectStyles.title}>{task.title}</h1>
-          <span className={styles.statusBadge}>{task.status}</span>
+          <Badge align="start">{task.status}</Badge>
         </div>
         <p className={styles.detailMeta}>
           Assigned to {task.assignee?.full_name ?? "Unassigned"} · Issued by{" "}

@@ -42,17 +42,6 @@
   color: var(--dash-muted);
 }
 
-.back {
-  font-size: calc(14 * var(--u));
-  font-weight: 400;
-  color: var(--auth-ink);
-  text-decoration: none;
-}
-
-.back:hover {
-  text-decoration: underline;
-}
-
 .headerLinks {
   display: flex;
   align-items: center;
@@ -156,38 +145,6 @@
   gap: calc(18 * var(--u));
   width: 100%;
   padding-top: calc(8 * var(--u));
-}
-
-.error {
-  margin: 0;
-  font-size: calc(14 * var(--u));
-  font-weight: 400;
-  line-height: calc(18 * var(--u));
-  letter-spacing: calc(-0.28 * var(--u));
-  color: var(--error);
-}
-
-.roleBadge {
-  display: inline-flex;
-  align-items: center;
-  align-self: center;
-  height: calc(26 * var(--u));
-  padding: 0 calc(10 * var(--u));
-  border-radius: calc(3 * var(--u));
-  background: var(--dash-badge);
-  color: var(--auth-ink);
-  font-size: calc(13 * var(--u));
-  font-weight: 400;
-  line-height: calc(16 * var(--u));
-  letter-spacing: calc(-0.26 * var(--u));
-  white-space: nowrap;
-}
-
-/* In a title row and a project list row the badge sits beside the title's
-   first line, not centred against a wrapped title. */
-.titleRow .roleBadge,
-.projectRow .roleBadge {
-  align-self: flex-start;
 }
 
 /* ---------- Projects list ---------- */
@@ -341,11 +298,11 @@
 }
 
 .removeButton:hover {
-  background: rgba(171, 0, 0, 0.06);
+  background: var(--error-tint);
 }
 
 .removeButton:active {
-  background: rgba(171, 0, 0, 0.12);
+  background: var(--error-tint-strong);
 }
 
 .removeButton:disabled {
@@ -356,7 +313,7 @@
 /* ---------- Danger zone ---------- */
 
 .dangerZone {
-  border-color: rgba(171, 0, 0, 0.4);
+  border-color: var(--error-line-soft);
 }
 
 .dangerButton {

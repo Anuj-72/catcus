@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { FormError } from "@/components/ui/FormError";
 import {
   removeMemberAction,
   type MemberFormState,
@@ -36,11 +37,7 @@ export function RemoveMemberForm({
       >
         Remove
       </button>
-      {state.error ? (
-        <p role="alert" className={styles.error}>
-          {state.error}
-        </p>
-      ) : null}
+      {state.error ? <FormError>{state.error}</FormError> : null}
     </form>
   );
 }
