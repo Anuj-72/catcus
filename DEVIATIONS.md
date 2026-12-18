@@ -15,6 +15,7 @@ with its own `--hu` unit; the login (`45:234`), create account (`82:673`) and da
 | Password fields carry a working show/hide eye button | The frame draws the eye as a static glyph; hiding a password is the only thing it can sensibly do | `TextField.tsx` / `.module.css` |
 | The revealed eye is dimmed to 55% opacity | The file has one eye glyph and no "hidden" variant, so state needs some cue | `TextField.module.css` |
 | Themed browser surfaces: `color-scheme: light`, `accent-color` and `caret-color` from `--auth-ink`, `::selection` in `--auth-ink` / `--auth-on-ink` | Figma has no selection or caret state; matching the palette avoids the UA defaults while keeping the single light design | `frontend/src/app/globals.css` |
+| Compact layout at `max-width: 1024px`: fixed frames reflow into scrolling columns with a top-bar sidebar, stacked management columns, single-column auth without the decorative panel, and single-column homepage; controls are at least 44px and text at least 13px | No mobile or tablet Figma frame exists; scaling the desktop frames made text 5–11px and controls under 24px | `Workspace.module.css`, `AuthLayout.module.css`, `homepage/*.module.css`, `Projects.module.css`, `Tasks.module.css` |
 
 ## Behavioural differences
 
@@ -70,7 +71,7 @@ entry point. Measurements come from `frontend/design/homepage/README.md`.
 | The points card content reserves `min-height: 277 × --hu` | The design's copy node carries a trailing blank line, and that line box is what holds the visible text 6 px above the card's centre | `Points.module.css` |
 | The two section gaps are carried as per-section `margin-top` (80 px then 13 px) instead of one page `gap` | The refreshed frame gaps its sections unevenly, so a single `gap` can no longer express it. This replaces the earlier hand-applied 50 px trim, which the new frame's own 13 px footer gap makes unnecessary | `HomePage.module.css`, `SiteFooter.module.css` |
 | The page scrollbar is hidden app-wide | Requested; the design shows no scrollbar. Wheel, trackpad, keyboard and touch scrolling still work | `globals.css` |
-| Responsive behaviour is the desktop layout scaled proportionally with a width-only `--hu = min(100vw / 1440, 1px)` | The Figma file has no mobile or tablet frame; no breakpoint was designed. The 1 px cap stops the page growing past its native size | `HomePage.module.css` |
+| Responsive behaviour is the desktop layout scaled proportionally with a width-only `--hu = min(100vw / 1440, 1px)` above 1024px, and the single-column compact layout at 1024px and below | The Figma file has no mobile or tablet frame; above 1024px the 1 px cap stops the page growing past its native size, and below it the compact layout keeps text >= 13px and targets >= 44px | `HomePage.module.css`, `Hero.module.css`, `SiteNav.module.css`, `TrustedBy.module.css`, `Points.module.css`, `SiteFooter.module.css` |
 | "Specifications" and "How-To" are non-interactive labels; social icons are `href="#"`; point copy is lorem ipsum; trusted logos 2–5 are placeholders | No target sections or destinations exist in the design | `SiteNav.tsx`, `SiteFooter.tsx`, `Points.tsx` |
 
 | Reproduction limit | Detail |

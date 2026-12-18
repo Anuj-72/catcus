@@ -13,7 +13,7 @@ Figma export.
 | V1 verification (`check:v1`, two users, two projects) | 36/36 pass |
 | Functional (`check:functional`) | 70/70 pass |
 | Geometry (`check:geometry`) | 204/204 assertions pass |
-| Responsive (`check:responsive`) | 54/54 viewport checks pass |
+| Responsive (`check:responsive`) | 88/88 viewport checks pass |
 | Visual (`check:visual`) | signup 5.58 %, login 5.80 %, dashboard 9.30 % differing pixels |
 | Lint / `tsc` / `next build` | 0 errors; 13 `no-img-element` warnings; build pass |
 
@@ -197,27 +197,18 @@ the 211. Highlights:
 The name, address and initials now render in the sidebar's identity block, so the
 three dashboard identity checks read there rather than from the old header.
 
-## 4. Responsive / overflow — 24/24 passed
+## 4. Responsive / overflow — 88/88 passed
 
-`node scripts/responsive-check.mjs`, three auth views plus the dashboard × six
-viewports. All four views scale with
-`--u: max(0.35px, min(100vw / 1440, 100vh / 1024, 2px))` on a `position: fixed;
-inset: 0` stage, so the frame is always centred and any letterboxing is its own
-background.
-
-| Viewport | `--u` | Frame |
-|---|---|---|
-| 1920×1080 | 1.055px | 1518×1080, centred horizontally |
-| 1600×900 | 0.879px | 1266×900, centred horizontally |
-| 1440×900 | 0.879px | 1266×900, centred horizontally |
-| 1366×768 | 0.75px | 1080×768, centred horizontally |
-| 1280×800 | 0.781px | 1125×800, centred horizontally |
-| 1024×768 | 0.711px | 1024×728, centred vertically |
-
-Every case reports `scrollWidth/scrollHeight == clientWidth/clientHeight`, no
-scrollbar, and the stage fully inside the viewport. The dashboard now behaves
-exactly like the auth screens; the frame is the same 1440×1024 × `--u` box at
-every size.
+`node scripts/responsive-check.mjs` audits ten views (home, signup, login,
+login-error, dashboard, projects, project detail, task list, task detail,
+request list, request detail) at eight viewport sizes. Five desktop widths
+(1920×1080, 1600×900, 1440×900, 1366×768, 1280×800) keep the fixed frames with
+no document scrollbars and the stage inside the viewport; the homepage is
+allowed to scroll vertically by design. Three compact widths (1024×768,
+768×1024, 390×844) switch to the reflowing layout: no horizontal overflow, the
+stage spans the viewport, visible text is at least 13px and pointer targets are
+at least 44px. The sidebar becomes a top bar, management columns stack, auth
+drops the decorative panel, and the homepage is a single column.
 
 ## 5. Build
 
