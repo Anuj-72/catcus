@@ -427,8 +427,9 @@ Components and every mutation is a Server Action.
 
 ## Task Requests
 
-These routes reuse the same `Workspace` frame and task rows, badges and thread styles. Reads are
-Server Components; every mutation is a Server Action.
+These routes reuse the same `Workspace` frame, card headers, task rows, badges and thread styles,
+including author avatars in the thread and a ruled "Task request list" header with count above the
+status toolbar. Reads are Server Components; every mutation is a Server Action.
 
 - `/projects/[id]/requests` lists the project's task requests with plain-link status filters
   (`open`, `changes requested`, `accepted`, `rejected`). Rows show the requester, date and status.
