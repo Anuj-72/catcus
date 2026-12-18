@@ -40,11 +40,12 @@ export function CommentForm({
           name="body"
           placeholder="Write a comment"
           className={styles.textarea}
+          aria-describedby={state.error ? "comment-error" : undefined}
           required
         />
       </div>
 
-      {state.error ? <FormError>{state.error}</FormError> : null}
+      {state.error ? <FormError id="comment-error">{state.error}</FormError> : null}
 
       <PrimaryButton compact disabled={pending} aria-busy={pending}>
         Post comment

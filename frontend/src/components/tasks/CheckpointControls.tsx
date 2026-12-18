@@ -48,6 +48,7 @@ export function CheckpointForm({
         placeholder="Checkpoint*"
         variant="stacked"
         error={Boolean(state.error)}
+        errorId="checkpoint-title-error"
         required
         className={styles.grow}
       />
@@ -55,7 +56,9 @@ export function CheckpointForm({
         Add checkpoint
       </PrimaryButton>
 
-      {state.error ? <FormError>{state.error}</FormError> : null}
+      {state.error ? (
+        <FormError id="checkpoint-title-error">{state.error}</FormError>
+      ) : null}
     </form>
   );
 }

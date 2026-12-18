@@ -38,6 +38,7 @@ export function ProjectForm({
         variant="stacked"
         defaultValue={state.name ?? project?.name}
         error={Boolean(state.error)}
+        errorId={`project-name${suffix}-error`}
         required
       />
       <TextField
@@ -47,9 +48,12 @@ export function ProjectForm({
         variant="stacked"
         defaultValue={state.description ?? project?.description}
         error={Boolean(state.error)}
+        errorId={`project-name${suffix}-error`}
       />
 
-      {state.error ? <FormError>{state.error}</FormError> : null}
+      {state.error ? (
+        <FormError id={`project-name${suffix}-error`}>{state.error}</FormError>
+      ) : null}
 
       <PrimaryButton compact disabled={pending} aria-busy={pending}>
         {project ? "Save changes" : "Create project"}

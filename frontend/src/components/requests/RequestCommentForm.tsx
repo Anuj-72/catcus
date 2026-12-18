@@ -50,6 +50,7 @@ export function RequestCommentForm({
           name="body"
           placeholder="Write a comment"
           className={styles.textarea}
+          aria-describedby={state.error ? "request-comment-error" : undefined}
           required
         />
       </div>
@@ -60,6 +61,7 @@ export function RequestCommentForm({
         <select
           id="request-reply-to"
           name="parentId"
+          aria-describedby={state.error ? "request-comment-error" : undefined}
           className={`${styles.select} ${styles.fieldSelect}`}
           defaultValue=""
         >
@@ -72,7 +74,9 @@ export function RequestCommentForm({
         </select>
       </div>
 
-      {state.error ? <FormError>{state.error}</FormError> : null}
+      {state.error ? (
+        <FormError id="request-comment-error">{state.error}</FormError>
+      ) : null}
 
       <PrimaryButton compact disabled={pending} aria-busy={pending}>
         Post comment

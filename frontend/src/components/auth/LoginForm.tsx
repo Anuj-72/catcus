@@ -63,7 +63,9 @@ export function LoginForm({ initialError = false }: { initialError?: boolean }) 
           Remember Me
         </Checkbox>
 
-        <PrimaryButton aria-busy={pending}>Continue</PrimaryButton>
+        <PrimaryButton disabled={pending} aria-busy={pending}>
+          Continue
+        </PrimaryButton>
 
         <div className={styles.footerRow}>
           {error ? (

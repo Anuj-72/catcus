@@ -82,7 +82,9 @@ export function SignupForm() {
           </a>
         </Checkbox>
 
-        <PrimaryButton aria-busy={pending}>Continue</PrimaryButton>
+        <PrimaryButton disabled={pending} aria-busy={pending}>
+          Continue
+        </PrimaryButton>
 
         <div className={styles.footerRow}>
           {state.error ? (

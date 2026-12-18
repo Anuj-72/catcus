@@ -30,7 +30,7 @@
   border-top-left-radius: calc(4 * var(--u));
   border-top-right-radius: calc(4 * var(--u));
   background: var(--dash-head);
-  color: var(--dash-muted);
+  color: color-mix(in srgb, var(--dash-muted) 70%, var(--auth-ink));
   font-size: calc(14 * var(--u));
   font-weight: 500;
   line-height: calc(16 * var(--u));
