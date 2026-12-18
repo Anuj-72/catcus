@@ -346,6 +346,13 @@ a 120 ms colour transition, and focus comes from the global `:focus-visible` out
 list rows wrap anywhere and clamp to two lines instead of truncating at one. A failed screen
 read renders the shared full-page `message` block rather than an unstyled `<main>`.
 
+Management panels and rows sit on `--field` cards over the `--auth-bg` canvas with an 8 px
+radius; each panel starts with a ruled header (18 px medium heading, optional count meta).
+`/projects` adds a list header with the project count, a monogram tile per project, the role
+badge and a trailing arrow. `/projects/[id]` makes Tasks the filled header CTA beside the
+outline Requests link, shows the member count in the Members header and gives each member an
+initials avatar. Back links are 34 px bordered chips.
+
 ## Tasks
 
 There is no Figma frame for these routes; they reuse the projects pages' `Workspace` frame,
@@ -376,6 +383,15 @@ Components and every mutation is a Server Action.
   detail routes; errors return a message for `useActionState`.
 - The project detail header links to the task list, and the task list states the member-removal
   effect: removing a member unassigns their tasks and returns them to `To-Do`.
+- `/projects/[id]/tasks` opens with a Task list header (heading plus result count) and a filter
+  toolbar: the active status pill carries `aria-current="page"`, a `Clear filters` link appears
+  while any filter is active, and the assignee select sits beside its visible label and a
+  `SecondaryButton`. Task rows show the assignee's initials avatar, a segmented checkpoint meter
+  beside the count and the status `Badge` centred on the right.
+- `/projects/[id]/tasks/[taskId]` uses the same card headers: Checkpoints shows the completion
+  count and meter in its header, comments carry author avatars, and the Assignment and Status
+  side panels stack full-width controls with the forward status transition as the compact
+  primary CTA.
 
 ## Task Requests
 
