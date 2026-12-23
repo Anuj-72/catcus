@@ -1,34 +1,44 @@
 import Link from "next/link";
 import { initialsFor } from "@/lib/auth/user";
+import type { Project } from "@/lib/projects/data";
+import { LogoutButton } from "./LogoutButton";
+import { ProjectSwitcher } from "./ProjectSwitcher";
 import type { WorkspaceSection } from "./Workspace";
 import styles from "./Sidebar.module.css";
 
 /**
- * Sidebar `199:128`: 300x1004, left corners rounded 20, filled with the shared
- * green texture. A 250-wide column centres in its 252 content box, so every
- * child starts at x 25 (abs 35).
+ * Slim sage rail: wordmark, project switcher, nav, identity and Log out.
+ * At <=1024px the same <aside> reflows into a two-row top bar.
  */
 export function Sidebar({
   name,
   email,
   active,
+  projects,
 }: {
   name: string;
   email: string;
   active: WorkspaceSection;
+  projects: Project[];
 }) {
   return (
-    <aside className={styles.sidebar}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/assets/dashboard/sidebar-wordmark.svg"
-        alt=""
-        aria-hidden="true"
-        width={250}
-        height={72}
-        decoding="async"
-        className={styles.wordmark}
-      />
+    <aside className={styles.rail} aria-label="Workspace">
+      <Link href="/dashboard" className={styles.brand} aria-label="Catcus dashboard">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/assets/dashboard/sidebar-wordmark.svg"
+          alt=""
+          aria-hidden="true"
+          width={250}
+          height={72}
+          decoding="async"
+          className={styles.wordmark}
+        />
+      </Link>
+
+      <div className={styles.switcher}>
+        <ProjectSwitcher projects={projects} />
+      </div>
 
       <nav className={styles.nav} aria-label="Workspace">
         <Link
@@ -51,17 +61,17 @@ export function Sidebar({
         </Link>
       </nav>
 
-      {/* `215:279`: pinned to the sidebar's bottom edge, the signed-in name and
-          address on the left and their initials on the right. */}
       <div className={styles.identity}>
         <span className={styles.avatar} aria-hidden="true">
           {initialsFor(name, email)}
         </span>
-        <div className={styles.who}>
+        <span className={styles.who}>
           <span className={styles.name}>{name}</span>
           <span className={styles.email}>{email}</span>
-        </div>
+        </span>
       </div>
+
+      <LogoutButton />
     </aside>
   );
 }

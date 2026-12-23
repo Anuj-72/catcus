@@ -1,32 +1,42 @@
-import { AccountBar } from "./AccountBar";
+import { readSessionToken } from "@/lib/auth/session";
+import { listProjects, type Project } from "@/lib/projects/data";
 import { Sidebar } from "./Sidebar";
 import styles from "./Workspace.module.css";
 
 export type WorkspaceSection = "overview" | "projects";
 
-/** The shared signed-in frame: sidebar, account bar and scrolling content. */
-export function Workspace({
+/** The shared signed-in shell: sage rail, project switcher and fluid content. */
+export async function Workspace({
   name,
   email,
   active,
-  breadcrumb,
   children,
 }: {
   name: string;
   email: string;
   active: WorkspaceSection;
-  breadcrumb: string;
   children: React.ReactNode;
 }) {
-  return (
-    <main className={styles.stage}>
-      <div className={styles.frame}>
-        <Sidebar name={name} email={email} active={active} />
+  const sessionId = await readSessionToken();
+  let projects: Project[] = [];
+  if (sessionId) {
+    try {
+      projects = await listProjects(sessionId);
+    } catch (error) {
+      console.error("workspace: projects unavailable", error);
+    }
+  }
 
-        <div className={styles.main}>
-          <AccountBar breadcrumb={breadcrumb} />
-          <div className={styles.content}>{children}</div>
-        </div>
+  return (
+    <main className={styles.shell}>
+      <Sidebar
+        name={name}
+        email={email}
+        active={active}
+        projects={projects}
+      />
+      <div className={styles.column}>
+        <div className={styles.content}>{children}</div>
       </div>
     </main>
   );

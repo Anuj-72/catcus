@@ -1,107 +1,49 @@
 /*
- * Shared signed-in frame (`144:125`): the 1440x1024 stage, the 300x1004
- * textured sidebar and the 1114x1004 main box. The dashboard and the projects
- * screens both render inside it, so its measurements stay in one place.
+ * Fluid signed-in shell: a slim sage rail on the left and a centred content
+ * column capped at ~1120px. --u is pinned to 1px so the shared ui components
+ * and management modules keep their design-pixel sizes without scaling.
  */
-.stage {
-  --u: max(0.35px, min(calc(100vw / 1440), calc(100vh / 1024), 2px));
-  position: fixed;
-  inset: 0;
+.shell {
+  --u: 1px;
+  /* App-scoped muted ink that clears 4.5:1 on the Sandstone canvas. */
+  --app-muted: color-mix(in srgb, #657068 80%, var(--ink));
+  --dash-muted: var(--app-muted);
   display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--auth-bg);
-  /* Every string in this frame is DM Sans at the design's opsz 14; the size,
-     weight and tracking are set per element from the frame's own values. */
+  align-items: stretch;
+  width: 100%;
+  min-height: 100vh;
+  background: var(--page);
+  color: var(--ink);
   font-family: var(--font-dm-sans), system-ui, sans-serif;
   font-variation-settings: "opsz" 14;
 }
 
-.frame {
-  position: relative;
+.column {
   display: flex;
-  flex: none;
-  align-items: center;
-  gap: calc(6 * var(--u));
-  width: calc(1440 * var(--u));
-  height: calc(1024 * var(--u));
-  padding: 0 calc(10 * var(--u));
-  overflow: hidden;
-}
-
-.main {
-  display: flex;
-  flex: none;
+  flex: 1;
   flex-direction: column;
-  width: calc(1114 * var(--u));
-  height: calc(1004 * var(--u));
-  overflow: hidden;
-  border: calc(1 * var(--u)) solid var(--auth-ink);
-  border-top-right-radius: calc(20 * var(--u));
-  border-bottom-right-radius: calc(20 * var(--u));
+  min-width: 0;
 }
 
-/* 942 tall (1004 - 2 borders - 60 account bar), 32/40 padding. Screens with
-   more content than the frame scroll inside this column. */
 .content {
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: calc(28 * var(--u));
-  min-height: 0;
-  overflow-y: auto;
-  padding: calc(32 * var(--u)) calc(40 * var(--u));
+  width: 100%;
+  max-width: 1112px;
+  margin: 0 auto;
+  padding: calc(32 * var(--u)) clamp(20px, 3vw, 40px) 56px;
 }
-/* Compact layout: at 1024px and below the fixed 1440x1024 frame reflows into a
-   normal scrolling page with a readable 1.05px base unit and one column. */
-@media (max-width: 1024px) {
-  .stage {
-    --u: 1.05px;
-    position: relative;
-    inset: auto;
-    display: block;
-    min-height: 100vh;
-  }
 
-  .frame {
+@media (max-width: 1024px) {
+  .shell {
     flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    width: 100%;
-    height: auto;
-    padding: 0;
-    overflow: visible;
-  }
-
-  .main {
-    width: 100%;
-    height: auto;
-    border: 0;
-    border-radius: 0;
-    overflow: visible;
   }
 
   .content {
-    flex: none;
-    width: 100%;
-    max-width: 860px;
-    margin: 0 auto;
     gap: 20px;
-    min-height: 0;
-    overflow: visible;
+    max-width: 860px;
     padding: 20px 16px 40px;
-  }
-}
-
-@media (max-width: 1024px) {
-  .stage {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .frame,
-  .main,
-  .content {
-    min-width: 0;
   }
 }

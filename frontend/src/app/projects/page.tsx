@@ -46,7 +46,6 @@ export default async function ProjectsPage() {
       name={user.full_name}
       email={user.email}
       active="projects"
-      breadcrumb="Workspace / Projects"
     >
       <header className={styles.pageHead}>
         <h1 className={styles.title}>Projects</h1>
