@@ -8,19 +8,23 @@ import styles from "./Sidebar.module.css";
 
 /**
  * Slim sage rail: wordmark, project switcher, nav, identity and Log out.
- * At <=1024px the same <aside> reflows into a two-row top bar.
+ * At <=1024px the same <aside> reflows into a compact top bar.
  */
 export function Sidebar({
   name,
   email,
   active,
   projects,
+  projectsError = false,
 }: {
   name: string;
   email: string;
   active: WorkspaceSection;
   projects: Project[];
+  projectsError?: boolean;
 }) {
+  const at = email.lastIndexOf("@");
+
   return (
     <aside className={styles.rail} aria-label="Workspace">
       <Link href="/dashboard" className={styles.brand} aria-label="Catcus dashboard">
@@ -37,7 +41,7 @@ export function Sidebar({
       </Link>
 
       <div className={styles.switcher}>
-        <ProjectSwitcher projects={projects} />
+        <ProjectSwitcher projects={projects} error={projectsError} />
       </div>
 
       <nav className={styles.nav} aria-label="Workspace">
@@ -65,9 +69,17 @@ export function Sidebar({
         <span className={styles.avatar} aria-hidden="true">
           {initialsFor(name, email)}
         </span>
-        <span className={styles.who}>
-          <span className={styles.name}>{name}</span>
-          <span className={styles.email}>{email}</span>
+        <span className={styles.name}>{name}</span>
+        <span className={styles.email}>
+          {at > 0 ? (
+            <>
+              {email.slice(0, at)}
+              <wbr />
+              {email.slice(at)}
+            </>
+          ) : (
+            email
+          )}
         </span>
       </div>
 
