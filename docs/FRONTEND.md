@@ -201,10 +201,11 @@ two-row top bar (wordmark + nav, then identity), the account bar keeps its rule 
 width, and each management screen's 681/330 columns stack into one 100% column capped at
 860px. Auth hides the decorative `AuthPanel` and centres the form in a 480px card with
 stacked social buttons and name fields. The homepage switches to a single-column flow:
-wrapped nav pill, fluid hero title and aspect-ratio scene, wrapped trusted logos, stacked
-point cards and a stacked footer. Compact controls are at least 44px tall, visible text is
-at least 13px, and the tokens and focus rings are unchanged. Desktop geometry and visuals
-above 1024px are untouched.
+logo and CTA only in the header (the nav pill is hidden), fluid hero title and aspect-ratio
+scene, wrapped trusted logos, stacked point cards and a stacked footer without the
+decorative cactus. Compact controls are at least 44px tall, visible text is at least 13px,
+and the tokens and focus rings are unchanged. Desktop geometry and visuals above 1024px are
+untouched.
 
 ## Homepage
 
@@ -219,9 +220,9 @@ in normal flow and scrolls with the page; nothing on the homepage is `position: 
 
 Every large illustration on the page is now a vector export: the hero is two of them (the contour
 panel, and the desert scene card, which carries its own 15 px stroke and its 51.29 px top radius
-and is exported uncropped at 1030×639), and the footer's panel texture and cactus are two more. The
-trusted-by DiracAI logo is the only remaining bitmap, because Figma still embeds two rasters in it
-rather than drawing it as paths.
+and is exported uncropped at 1030×639), and the footer's panel texture and cactus are two more
+(the cactus is hidden at compact widths). The trusted-by DiracAI logo is the only remaining
+bitmap, because Figma still embeds two rasters in it rather than drawing it as paths.
 
 The page is a 2970 px scrolling document, so it uses a width-only scale unit instead of the
 auth `--u`:
