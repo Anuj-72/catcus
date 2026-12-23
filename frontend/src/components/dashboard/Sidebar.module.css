@@ -1,236 +1,261 @@
 /*
- * Sidebar `199:128`: 300x1004 at (10,10), left corners rounded 20, padding 28/24,
- * and a 50px gap between the wordmark, the nav and the identity row. The column
- * comes to 948 inside the padding, exactly 72 + 272 + 504.
- *
- * The texture is `199:128`'s image fill. The frame paints one 1672 x 941 bitmap
- * into this slot and two others with `FILL`, so each crops it at its own scale;
- * the build shares the auth panel's vector crop of the same drawing instead —
- * the only portrait one, so `cover` here zooms it just 1.8 % past 1:1.
+ * Slim sage rail, 232px wide on desktop. The texture is the shared auth
+ * panel export used as exported (never run SVGO on it).
  */
-.sidebar {
-  position: relative;
+.rail {
+  --rail-ink: var(--dash-cream);
+  --rail-muted: color-mix(in srgb, var(--dash-cream) 82%, var(--auth-ink));
+  --rail-line: color-mix(in srgb, var(--dash-cream) 28%, transparent);
+  --rail-tint: color-mix(in srgb, var(--dash-cream) 12%, transparent);
+  --rail-tint-press: color-mix(in srgb, var(--dash-cream) 18%, transparent);
+  position: sticky;
+  top: 0;
   display: flex;
   flex: none;
   flex-direction: column;
-  align-items: center;
-  gap: calc(50 * var(--u));
-  width: calc(300 * var(--u));
-  height: calc(1004 * var(--u));
-  padding: calc(28 * var(--u)) calc(24 * var(--u));
-  overflow: hidden;
-  border-top-left-radius: calc(20 * var(--u));
-  border-bottom-left-radius: calc(20 * var(--u));
-  background: url("/assets/auth/panel-texture.svg") center / cover no-repeat;
+  gap: 16px;
+  width: 232px;
+  height: 100vh;
+  padding: 22px 16px 18px;
+  overflow-y: auto;
+  background: var(--auth-ink) url("/assets/auth/panel-texture.svg") center /
+    cover no-repeat;
+  color: var(--rail-ink);
 }
 
-/* `199:129`: 250x72. */
+/* The global focus ring is deep green; cream reads on sage. */
+.rail :focus-visible {
+  outline-color: var(--rail-ink);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 0 4px;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
 .wordmark {
   display: block;
-  flex: none;
-  width: calc(250 * var(--u));
-  height: calc(72 * var(--u));
+  width: 148px;
+  height: auto;
+  aspect-ratio: 250 / 72;
 }
 
-/* `199:130`: 250 wide. Only Overview remains, so the row count is now one. */
+/* ---------- Project switcher ---------- */
+
+.switcher {
+  width: 100%;
+}
+
+/* ---------- Primary nav ---------- */
+
 .nav {
   display: flex;
-  flex: none;
   flex-direction: column;
-  gap: calc(8 * var(--u));
-  width: calc(250 * var(--u));
+  gap: 4px;
+  width: 100%;
 }
 
-/* The inactive rows carry the frame's 1px cream box, which is what puts their
-   label at x 17 while the borderless active row's label sits at x 16. */
 .navItem {
   display: flex;
   align-items: center;
-  flex: none;
-  width: 100%;
-  height: calc(48 * var(--u));
-  padding: 0 calc(16 * var(--u));
-  border: calc(1 * var(--u)) solid var(--dash-cream);
-  border-radius: calc(4 * var(--u));
-  color: var(--auth-on-ink);
-  font-size: calc(16 * var(--u));
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--rail-ink);
+  font-size: 15px;
   font-weight: 400;
-  line-height: calc(24 * var(--u));
+  line-height: 20px;
+  letter-spacing: -0.3px;
   text-decoration: none;
-  white-space: nowrap;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
 }
 
 .navItem:hover {
-  background: var(--dash-cream-tint);
+  background: var(--rail-tint);
 }
 
+.navItem:active {
+  background: var(--rail-tint-press);
+}
+
+.navItemActive,
 .navItemActive:hover {
   background: var(--dash-cream);
-}
-
-/* `199:131`: cream fill, no border, DM Sans Medium 20px. */
-.navItemActive {
-  border-color: transparent;
-  background: var(--dash-cream);
   color: var(--auth-ink);
-  font-size: calc(20 * var(--u));
   font-weight: 500;
 }
 
-/*
- * `215:275` is a 504-tall spacer that pushes `215:279` to the sidebar's bottom
- * edge. The auto margin absorbs the 454px of free space, so the 50px gap above
- * the row becomes 504 — the same arithmetic the frame encodes as its spacer.
- */
+/* ---------- Identity and Log out ---------- */
+
 .identity {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  flex: none;
-  gap: calc(30 * var(--u));
-  width: calc(250 * var(--u));
-  height: calc(50 * var(--u));
-  margin-top: auto;
-}
-
-/* `215:280`: 170 wide, the two lines pushed to its top and bottom edges. */
-.who {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  flex: none;
-  width: calc(170 * var(--u));
-  height: 100%;
-}
-
-.name,
-.email {
-  display: block;
+  gap: 10px;
   width: 100%;
-  font-weight: 300;
-  color: var(--dash-cream);
-  /* The frame only draws the demo account's 23-character address, which fits
-     the 170px block exactly; a longer real one has to be clipped. */
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--rail-line);
 }
 
-/*
- * The frame's own account string is 23 characters and fills 99% of the 170px
- * block; the web font's DM Sans runs ~4% wider than Figma's cut, so the design's
- * −2% tracking would ellipsise it. Both lines instead carry −0.63px, which
- * reproduces the frame's rendered ink (126.5 for the name, 168.5 for the
- * address). This is the one calibrated value in the frame; see DEVIATIONS.md.
- */
-.name {
-  font-size: calc(20 * var(--u));
-  line-height: var(--lh-dm);
-  letter-spacing: calc(-0.63 * var(--u));
-}
-
-.email {
-  font-size: calc(14 * var(--u));
-  line-height: var(--lh-dm);
-  letter-spacing: calc(-0.63 * var(--u));
-}
-
-/* `215:283`: 50x50 disc, cream fill with a 1px black ring. */
 .avatar {
   display: flex;
   align-items: center;
   justify-content: center;
   flex: none;
-  width: calc(50 * var(--u));
-  height: calc(50 * var(--u));
-  border: calc(1 * var(--u)) solid
-    color-mix(in srgb, var(--dash-cream) 65%, var(--dash-muted));
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: var(--dash-cream);
   color: var(--dash-avatar-ink);
-  font-size: calc(15 * var(--u));
-  font-weight: 400;
-  line-height: var(--lh-dm);
-  letter-spacing: calc(-0.3 * var(--u));
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0;
 }
 
-/* Compact top bar: the sidebar becomes a two-row header with inline nav,
-   identity below, and 44px touch targets. */
+.who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.name,
+.email {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name {
+  color: var(--rail-ink);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 19px;
+  letter-spacing: -0.2px;
+}
+
+.email {
+  color: var(--rail-muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 17px;
+  letter-spacing: -0.1px;
+}
+
+/* ---------- Compact top bar (<=1024px) ---------- */
+
 @media (max-width: 1024px) {
-  .sidebar {
-    flex-direction: row;
-    flex-wrap: wrap;
+  .rail {
+    position: static;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand identity logout"
+      "nav nav switch";
     align-items: center;
-    justify-content: flex-start;
-    gap: 10px 14px;
+    gap: 8px 12px;
     width: 100%;
     height: auto;
-    padding: 12px 16px;
-    border-radius: 0;
+    padding: 10px 16px 12px;
+    overflow: visible;
+  }
+
+  .brand {
+    grid-area: brand;
+    min-height: 44px;
+    padding: 0;
   }
 
   .wordmark {
-    width: 128px;
-    height: 37px;
+    width: 116px;
+  }
+
+  .switcher {
+    grid-area: switch;
+    justify-self: end;
   }
 
   .nav {
+    grid-area: nav;
     flex-direction: row;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
     width: auto;
-    margin-left: auto;
   }
 
   .navItem {
-    width: auto;
-    height: auto;
-    min-height: 44px;
+    height: 44px;
     padding: 0 14px;
-    border-width: 1px;
-    border-radius: 8px;
     font-size: 14px;
-    line-height: 1.2;
-  }
-
-  .navItemActive {
-    font-size: 15px;
   }
 
   .identity {
-    width: 100%;
-    height: auto;
-    margin-top: 0;
-    gap: 10px;
-    justify-content: flex-start;
-  }
-
-  .who {
+    grid-area: identity;
+    justify-self: end;
     width: auto;
-    height: auto;
-    flex: 1;
-    min-width: 0;
-    justify-content: flex-start;
-    gap: 2px;
+    max-width: 100%;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
   }
 
   .avatar {
-    width: 36px;
-    height: 36px;
-    border-width: 1px;
+    width: 34px;
+    height: 34px;
     font-size: 13px;
-    letter-spacing: 0;
   }
 
   .name {
-    font-size: 15px;
-    line-height: 1.3;
-    letter-spacing: -0.2px;
+    font-size: 14px;
+    line-height: 18px;
   }
 
   .email {
     font-size: 13px;
-    line-height: 1.3;
-    letter-spacing: -0.1px;
+    line-height: 17px;
+  }
+
+  .rail > form {
+    grid-area: logout;
+    justify-self: end;
+  }
+}
+
+/* At narrow compact widths the identity drops under the brand so the name and
+ * email stay readable at 390px. */
+@media (max-width: 560px) {
+  .rail {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand logout"
+      "identity identity"
+      "nav switch";
+  }
+
+  .brand {
+    justify-self: start;
+  }
+
+  .identity {
+    justify-self: stretch;
+    justify-content: flex-start;
+    width: 100%;
+    min-width: 0;
+    padding-top: 8px;
+    border-top: 1px solid var(--rail-line);
+  }
+
+  .wordmark {
+    width: 96px;
   }
 }

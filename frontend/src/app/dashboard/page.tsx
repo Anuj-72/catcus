@@ -51,7 +51,6 @@ export default async function DashboardPage() {
       name={name}
       email={email}
       active="overview"
-      breadcrumb="Workspace / Overview"
     >
       <WelcomeHeader />
 

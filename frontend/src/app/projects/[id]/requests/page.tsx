@@ -108,7 +108,6 @@ export default async function RequestsPage({
       name={user.full_name}
       email={user.email}
       active="projects"
-      breadcrumb="Workspace / Projects / Task Requests"
     >
       <header className={projectStyles.pageHead}>
         <BackLink href={`/projects/${projectId}`}>← {project.name}</BackLink>
