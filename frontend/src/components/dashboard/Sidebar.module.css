@@ -5,7 +5,8 @@
 .rail {
   --rail-ink: var(--dash-cream);
   --rail-muted: color-mix(in srgb, var(--dash-cream) 82%, var(--auth-ink));
-  --rail-line: color-mix(in srgb, var(--dash-cream) 28%, transparent);
+  --rail-line: color-mix(in srgb, var(--dash-cream) 48%, transparent);
+  --rail-divider: color-mix(in srgb, var(--dash-cream) 28%, transparent);
   --rail-tint: color-mix(in srgb, var(--dash-cream) 12%, transparent);
   --rail-tint-press: color-mix(in srgb, var(--dash-cream) 18%, transparent);
   position: sticky;
@@ -95,16 +96,21 @@
 /* ---------- Identity and Log out ---------- */
 
 .identity {
-  display: flex;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  grid-template-areas:
+    "avatar name"
+    "email email";
   align-items: center;
-  gap: 10px;
+  gap: 2px 10px;
   width: 100%;
   margin-top: auto;
   padding-top: 16px;
-  border-top: 1px solid var(--rail-line);
+  border-top: 1px solid var(--rail-divider);
 }
 
 .avatar {
+  grid-area: avatar;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -120,23 +126,12 @@
   letter-spacing: 0;
 }
 
-.who {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.name,
-.email {
+.name {
+  grid-area: name;
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.name {
   color: var(--rail-ink);
   font-size: 14px;
   font-weight: 500;
@@ -145,6 +140,9 @@
 }
 
 .email {
+  grid-area: email;
+  display: block;
+  overflow-wrap: anywhere;
   color: var(--rail-muted);
   font-size: 13px;
   font-weight: 400;
@@ -160,8 +158,8 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas:
-      "brand identity logout"
-      "nav nav switch";
+      "brand switch switch"
+      "nav identity logout";
     align-items: center;
     gap: 8px 12px;
     width: 100%;
@@ -201,9 +199,10 @@
 
   .identity {
     grid-area: identity;
-    justify-self: end;
+    grid-template-columns: 34px minmax(0, 1fr);
+    justify-self: stretch;
     width: auto;
-    max-width: 100%;
+    min-width: 0;
     margin-top: 0;
     padding-top: 0;
     border-top: 0;
@@ -237,9 +236,9 @@
   .rail {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
-      "brand logout"
-      "identity identity"
-      "nav switch";
+      "brand switch"
+      "nav nav"
+      "identity logout";
   }
 
   .brand {
@@ -248,11 +247,10 @@
 
   .identity {
     justify-self: stretch;
-    justify-content: flex-start;
     width: 100%;
     min-width: 0;
     padding-top: 8px;
-    border-top: 1px solid var(--rail-line);
+    border-top: 1px solid var(--rail-divider);
   }
 
   .wordmark {

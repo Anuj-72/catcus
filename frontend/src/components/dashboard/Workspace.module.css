@@ -8,6 +8,7 @@
   /* App-scoped muted ink that clears 4.5:1 on the Sandstone canvas. */
   --app-muted: color-mix(in srgb, #657068 80%, var(--ink));
   --dash-muted: var(--app-muted);
+  position: relative;
   display: flex;
   align-items: stretch;
   width: 100%;
@@ -16,6 +17,30 @@
   color: var(--ink);
   font-family: var(--font-dm-sans), system-ui, sans-serif;
   font-variation-settings: "opsz" 14;
+}
+
+.skip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 10;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--auth-ink);
+  color: var(--dash-cream);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+.skip:focus-visible {
+  outline-color: var(--dash-cream);
 }
 
 .column {

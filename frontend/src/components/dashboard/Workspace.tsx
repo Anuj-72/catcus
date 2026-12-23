@@ -19,24 +19,32 @@ export async function Workspace({
 }) {
   const sessionId = await readSessionToken();
   let projects: Project[] = [];
+  let projectsError = false;
   if (sessionId) {
     try {
       projects = await listProjects(sessionId);
     } catch (error) {
+      projectsError = true;
       console.error("workspace: projects unavailable", error);
     }
   }
 
   return (
     <main className={styles.shell}>
+      <a href="#workspace-content" className={styles.skip}>
+        Skip to main content
+      </a>
       <Sidebar
         name={name}
         email={email}
         active={active}
         projects={projects}
+        projectsError={projectsError}
       />
       <div className={styles.column}>
-        <div className={styles.content}>{children}</div>
+        <div id="workspace-content" tabIndex={-1} className={styles.content}>
+          {children}
+        </div>
       </div>
     </main>
   );
