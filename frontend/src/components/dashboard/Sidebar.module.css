@@ -37,6 +37,15 @@
   padding: 0 4px;
   border-radius: 6px;
   text-decoration: none;
+  transition: background-color 140ms ease;
+}
+
+.brand:hover {
+  background: var(--rail-tint);
+}
+
+.brand:active {
+  background: var(--rail-tint-press);
 }
 
 .wordmark {
