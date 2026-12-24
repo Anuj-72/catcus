@@ -152,8 +152,16 @@ export default async function ProjectPage({
                       {member.user.full_name}
                     </span>
                     <span className={styles.memberEmail} dir="auto">
-                      {member.user.email} · joined{" "}
-                      {formatDate(member.joined_at)}
+                      {member.user.email.includes("@") ? (
+                        <>
+                          {member.user.email.slice(0, member.user.email.lastIndexOf("@"))}
+                          <wbr />
+                          {member.user.email.slice(member.user.email.lastIndexOf("@"))}
+                        </>
+                      ) : (
+                        member.user.email
+                      )}{" "}
+                      · joined {formatDate(member.joined_at)}
                     </span>
                   </span>
                   <div className={styles.memberActions}>

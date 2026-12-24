@@ -439,14 +439,12 @@
 }
 
 .memberEmail {
-  overflow: hidden;
   font-size: calc(13 * var(--u));
   font-weight: 400;
   line-height: calc(18 * var(--u));
   letter-spacing: calc(-0.26 * var(--u));
   color: var(--dash-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .memberActions {
