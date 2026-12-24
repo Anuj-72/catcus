@@ -15,6 +15,8 @@ type TextFieldProps = {
   errorId?: string;
   defaultValue?: string;
   required?: boolean;
+  maxLength?: number;
+  dir?: "auto" | "ltr" | "rtl";
   /** `name` is the 306x77 first/last name variant from `97:181`; `stacked` is
    *  the signed-in management style with the label above the input. */
   variant?: "full" | "name" | "stacked";
@@ -38,6 +40,8 @@ export function TextField({
   errorId = "form-error",
   defaultValue,
   required,
+  maxLength,
+  dir,
   variant = "full",
   className,
 }: TextFieldProps) {
@@ -66,6 +70,8 @@ export function TextField({
         autoComplete={autoComplete}
         defaultValue={defaultValue}
         required={required}
+        maxLength={maxLength}
+        dir={dir}
         aria-invalid={error || undefined}
         aria-describedby={error ? errorId : undefined}
         className={`u-dm ${styles.input}${

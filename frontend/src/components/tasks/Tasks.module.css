@@ -681,6 +681,7 @@
 
 /* Hardening: long unbroken user text wraps inside the thread and checkpoints. */
 .taskMeta > span,
+.detailMeta,
 .commentMeta,
 .checkpointTitle,
 .commentBody {

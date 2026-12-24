@@ -5,6 +5,7 @@ import { FormError } from "@/components/ui/FormError";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { SecondaryButton } from "@/components/ui/SecondaryButton";
 import { TextField } from "@/components/ui/TextField";
+import { MAX_TITLE_LENGTH } from "@/lib/limits";
 import {
   addCheckpointAction,
   updateCheckpointAction,
@@ -50,6 +51,8 @@ export function CheckpointForm({
         error={Boolean(state.error)}
         errorId="checkpoint-title-error"
         required
+        maxLength={MAX_TITLE_LENGTH}
+        dir="auto"
         className={styles.grow}
       />
       <PrimaryButton compact disabled={pending} aria-busy={pending}>

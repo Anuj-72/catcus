@@ -15,8 +15,8 @@ import {
 } from "@/lib/auth/backend";
 import { readSessionToken } from "@/lib/auth/session";
 import { initialsFor } from "@/lib/auth/user";
+import { formatCount, formatDate } from "@/lib/format";
 import {
-  formatDate,
   getProject,
   listMembers,
   roleLabel,
@@ -148,7 +148,7 @@ export default async function TasksPage({
             <div className={projectStyles.panelHeader}>
               <h2 className={projectStyles.panelHeading}>Task list</h2>
               <span className={projectStyles.panelMeta}>
-                {tasks.length} {tasks.length === 1 ? "task" : "tasks"}
+                {formatCount(tasks.length)} {tasks.length === 1 ? "task" : "tasks"}
               </span>
             </div>
             <div className={styles.toolbar}>

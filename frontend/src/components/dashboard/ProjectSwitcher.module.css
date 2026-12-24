@@ -54,12 +54,45 @@
   pointer-events: none;
 }
 
+.emptyBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 0 10px;
+}
+
 .empty {
   margin: 0;
-  padding: 0 10px;
   color: var(--rail-muted);
   font-size: 13px;
   line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.retry,
+.emptyLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--rail-ink);
+  font-family: inherit;
+  font-variation-settings: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.retry:hover,
+.emptyLink:hover {
+  color: var(--dash-cream);
+  text-decoration-thickness: 2px;
 }
 
 @media (max-width: 1024px) {
@@ -76,6 +109,12 @@
 
   .empty {
     font-size: 13px;
+  }
+
+  .retry,
+  .emptyLink {
+    min-height: 44px;
+    font-size: 14px;
   }
 }
 

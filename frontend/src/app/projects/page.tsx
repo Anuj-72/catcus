@@ -6,6 +6,7 @@ import { ProjectForm } from "@/components/projects/ProjectForm";
 import { Badge } from "@/components/ui/Badge";
 import styles from "@/components/projects/Projects.module.css";
 import { BackendError, getCurrentUser, type BackendUser } from "@/lib/auth/backend";
+import { formatCount } from "@/lib/format";
 import { readSessionToken } from "@/lib/auth/session";
 import { initialsFor } from "@/lib/auth/user";
 import {
@@ -59,7 +60,7 @@ export default async function ProjectsPage() {
           <div className={styles.listHeader}>
             <h2 className={styles.listHeading}>Your projects</h2>
             <span className={styles.listCount}>
-              {projects.length} {projects.length === 1 ? "project" : "projects"}
+              {formatCount(projects.length)} {projects.length === 1 ? "project" : "projects"}
             </span>
           </div>
           {projects.length === 0 ? (

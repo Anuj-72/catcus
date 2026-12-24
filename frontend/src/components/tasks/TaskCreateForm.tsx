@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { FormError } from "@/components/ui/FormError";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { TextField } from "@/components/ui/TextField";
+import { MAX_TITLE_LENGTH } from "@/lib/limits";
 import { createTaskAction, type TaskFormState } from "@/lib/tasks/actions";
 import type { TaskUser } from "@/lib/tasks/data";
 import projectStyles from "@/components/projects/Projects.module.css";
@@ -33,8 +34,10 @@ export function TaskCreateForm({
         placeholder="Task title*"
         variant="stacked"
         error={Boolean(state.error)}
-        errorId="task-title-error"
+        errorId="task-create-error"
         required
+        maxLength={MAX_TITLE_LENGTH}
+        dir="auto"
       />
       <TextField
         id="task-description"
@@ -42,7 +45,8 @@ export function TaskCreateForm({
         placeholder="Description (optional)"
         variant="stacked"
         error={Boolean(state.error)}
-        errorId="task-title-error"
+        errorId="task-create-error"
+        dir="auto"
       />
       <div className={styles.fieldGroup}>
         <label className={styles.fieldLabel} htmlFor="task-assignee">
@@ -51,7 +55,7 @@ export function TaskCreateForm({
         <select
           id="task-assignee"
           name="assignee_id"
-          aria-describedby={state.error ? "task-title-error" : undefined}
+          aria-describedby={state.error ? "task-create-error" : undefined}
           className={`${styles.select} ${styles.fieldSelect}`}
           defaultValue=""
         >
@@ -65,7 +69,7 @@ export function TaskCreateForm({
       </div>
 
       {state.error ? (
-        <FormError id="task-title-error">{state.error}</FormError>
+        <FormError id="task-create-error">{state.error}</FormError>
       ) : null}
 
       <PrimaryButton compact disabled={pending} aria-busy={pending}>

@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { FormError } from "@/components/ui/FormError";
+import { MAX_TITLE_LENGTH } from "@/lib/limits";
 import {
   deleteProjectAction,
   type ProjectFormState,
@@ -42,6 +43,8 @@ export function DeleteProjectForm({
           aria-invalid={state.error ? true : undefined}
           aria-describedby={state.error ? "confirm-name-error" : undefined}
           required
+          maxLength={MAX_TITLE_LENGTH}
+          dir="auto"
         />
       </div>
 

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ProjectSummary } from "@/lib/dashboard/data";
+import { formatCount } from "@/lib/format";
 import styles from "./ProjectTable.module.css";
 
 /**
@@ -18,8 +19,8 @@ export function ProjectTable({
 }) {
   const note =
     total > projects.length
-      ? `Showing ${projects.length} of ${total} projects.`
-      : `${total} project${total === 1 ? "" : "s"}.`;
+      ? `Showing ${formatCount(projects.length)} of ${formatCount(total)} projects.`
+      : `${formatCount(total)} project${total === 1 ? "" : "s"}.`;
 
   return (
     <div className={styles.list}>
@@ -59,7 +60,7 @@ export function ProjectTable({
               </div>
 
               <div className={styles.status} role="cell">
-                <span className={styles.badge}>{project.taskCount}</span>
+                <span className={styles.badge}>{formatCount(project.taskCount)}</span>
               </div>
 
               <div className={styles.updated} role="cell">

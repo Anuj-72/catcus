@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { FormError } from "@/components/ui/FormError";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { TextField } from "@/components/ui/TextField";
+import { MAX_EMAIL_LENGTH } from "@/lib/limits";
 import {
   addMemberAction,
   type MemberFormState,
@@ -33,6 +34,7 @@ export function AddMemberForm({ projectId }: { projectId: number }) {
         error={Boolean(state.error)}
         errorId="member-email-error"
         required
+        maxLength={MAX_EMAIL_LENGTH}
       />
 
       {state.error ? (

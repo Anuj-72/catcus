@@ -1,4 +1,5 @@
 import type { TaskRequestSummary } from "@/lib/dashboard/data";
+import { formatCount } from "@/lib/format";
 import styles from "./TaskRequestList.module.css";
 
 /**
@@ -14,8 +15,8 @@ export function TaskRequestList({
 }) {
   const footer =
     total > requests.length
-      ? `Showing ${requests.length} of ${total} task requests.`
-      : `${total} task request${total === 1 ? "" : "s"}.`;
+      ? `Showing ${formatCount(requests.length)} of ${formatCount(total)} task requests.`
+      : `${formatCount(total)} task request${total === 1 ? "" : "s"}.`;
 
   return (
     <div className={styles.list}>

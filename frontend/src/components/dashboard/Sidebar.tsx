@@ -69,8 +69,10 @@ export function Sidebar({
         <span className={styles.avatar} aria-hidden="true">
           {initialsFor(name, email)}
         </span>
-        <span className={styles.name}>{name}</span>
-        <span className={styles.email}>
+        <span className={styles.name} dir="auto">
+          {name}
+        </span>
+        <span className={styles.email} dir="auto">
           {at > 0 ? (
             <>
               {email.slice(0, at)}

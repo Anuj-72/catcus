@@ -13,8 +13,8 @@ import {
   type BackendUser,
 } from "@/lib/auth/backend";
 import { readSessionToken } from "@/lib/auth/session";
+import { formatCount, formatDate } from "@/lib/format";
 import {
-  formatDate,
   getProject,
   roleLabel,
   type Project,
@@ -130,7 +130,7 @@ export default async function RequestsPage({
             <div className={projectStyles.panelHeader}>
               <h2 className={projectStyles.panelHeading}>Task request list</h2>
               <span className={projectStyles.panelMeta}>
-                {requests.length}{" "}
+                {formatCount(requests.length)}{" "}
                 {requests.length === 1 ? "request" : "requests"}
               </span>
             </div>
