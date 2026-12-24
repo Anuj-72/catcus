@@ -44,7 +44,7 @@ export function Sidebar({
         <ProjectSwitcher projects={projects} error={projectsError} />
       </div>
 
-      <nav className={styles.nav} aria-label="Workspace">
+      <nav className={styles.nav} aria-label="Primary">
         <Link
           href="/dashboard"
           className={`${styles.navItem} ${
