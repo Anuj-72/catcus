@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import type { Project } from "@/lib/projects/data";
 import styles from "./ProjectSwitcher.module.css";
@@ -21,17 +22,29 @@ export function ProjectSwitcher({
 
   if (error) {
     return (
-      <p className={styles.empty} role="alert">
-        Could not load projects
-      </p>
+      <div className={styles.emptyBlock}>
+        <p className={styles.empty} role="alert">
+          Could not load projects
+        </p>
+        <button
+          type="button"
+          className={styles.retry}
+          onClick={() => router.refresh()}
+        >
+          Try again
+        </button>
+      </div>
     );
   }
 
   if (projects.length === 0) {
     return (
-      <p className={styles.empty} aria-label="Project switcher">
-        No projects yet
-      </p>
+      <div className={styles.emptyBlock} aria-label="Project switcher">
+        <p className={styles.empty}>No projects yet</p>
+        <Link href="/projects" className={styles.emptyLink}>
+          Create one
+        </Link>
+      </div>
     );
   }
 

@@ -9,6 +9,7 @@
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  gap: calc(21 * var(--u));
   width: 100%;
 }
 
@@ -18,14 +19,17 @@
   display: flex;
   flex-direction: column;
   gap: calc(16 * var(--u));
+  min-width: 0;
 }
 
 .projects {
-  width: calc(681 * var(--u));
+  flex: 0 1 calc(681 * var(--u));
+  max-width: 100%;
 }
 
 .requests {
-  width: calc(330 * var(--u));
+  flex: 0 1 calc(330 * var(--u));
+  max-width: 100%;
 }
 @media (max-width: 1024px) {
   .split {
@@ -36,7 +40,9 @@
 
   .projects,
   .requests {
+    flex: 1 1 100%;
     width: 100%;
+    max-width: none;
     gap: 12px;
   }
 }

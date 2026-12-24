@@ -14,7 +14,10 @@ import styles from "@/components/tasks/Tasks.module.css";
 const INITIAL: RequestFormState = {};
 
 function excerpt(body: string): string {
-  return body.length > 40 ? `${body.slice(0, 40)}…` : body;
+  // Slice by code point so emoji and other surrogate pairs never split.
+  const flat = body.replace(/\s+/g, " ").trim();
+  const chars = Array.from(flat);
+  return chars.length > 40 ? `${chars.slice(0, 40).join("")}…` : flat;
 }
 
 export function RequestCommentForm({
@@ -51,6 +54,7 @@ export function RequestCommentForm({
           placeholder="Write a comment"
           className={styles.textarea}
           aria-describedby={state.error ? "request-comment-error" : undefined}
+          dir="auto"
           required
         />
       </div>

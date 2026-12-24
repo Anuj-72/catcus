@@ -121,7 +121,7 @@
 
 .mainColumn,
 .projectsColumn {
-  flex: none;
+  flex: 0 1 auto;
   width: calc(681 * var(--u));
 }
 

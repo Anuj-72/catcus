@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { FormError } from "@/components/ui/FormError";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { TextField } from "@/components/ui/TextField";
+import { MAX_TITLE_LENGTH } from "@/lib/limits";
 import {
   submitRequestAction,
   type RequestFormState,
@@ -29,8 +30,10 @@ export function RequestCreateForm({ projectId }: { projectId: number }) {
         placeholder="Request title*"
         variant="stacked"
         error={Boolean(state.error)}
-        errorId="request-title-error"
+        errorId="request-create-error"
         required
+        maxLength={MAX_TITLE_LENGTH}
+        dir="auto"
       />
       <div className={styles.fieldGroup}>
         <label className={styles.fieldLabel} htmlFor="request-description">
@@ -40,7 +43,8 @@ export function RequestCreateForm({ projectId }: { projectId: number }) {
           id="request-description"
           name="description"
           className={styles.textarea}
-          aria-describedby={state.error ? "request-title-error" : undefined}
+          aria-describedby={state.error ? "request-create-error" : undefined}
+          dir="auto"
           required
         />
       </div>
@@ -52,11 +56,12 @@ export function RequestCreateForm({ projectId }: { projectId: number }) {
           id="request-comment"
           name="comment"
           className={styles.textarea}
+          dir="auto"
         />
       </div>
 
       {state.error ? (
-        <FormError id="request-title-error">{state.error}</FormError>
+        <FormError id="request-create-error">{state.error}</FormError>
       ) : null}
 
       <PrimaryButton compact disabled={pending} aria-busy={pending}>

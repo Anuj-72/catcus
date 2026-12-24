@@ -12,8 +12,8 @@ import styles from "@/components/projects/Projects.module.css";
 import { BackendError, getCurrentUser, type BackendUser } from "@/lib/auth/backend";
 import { readSessionToken } from "@/lib/auth/session";
 import { initialsFor } from "@/lib/auth/user";
+import { formatCount, formatDate } from "@/lib/format";
 import {
-  formatDate,
   getProject,
   listMembers,
   roleLabel,
@@ -132,7 +132,7 @@ export default async function ProjectPage({
             <div className={styles.panelHeader}>
               <h2 className={styles.panelHeading}>Members</h2>
               <span className={styles.panelMeta}>
-                {members.length}{" "}
+                {formatCount(members.length)}{" "}
                 {members.length === 1 ? "member" : "members"}
               </span>
             </div>
@@ -148,15 +148,15 @@ export default async function ProjectPage({
                     {initialsFor(member.user.full_name, member.user.email)}
                   </span>
                   <span className={styles.memberWho}>
-                    <span className={styles.memberName}>
+                    <span className={styles.memberName} dir="auto">
                       {member.user.full_name}
                     </span>
-                    <span className={styles.memberEmail}>
+                    <span className={styles.memberEmail} dir="auto">
                       {member.user.email} · joined{" "}
                       {formatDate(member.joined_at)}
                     </span>
                   </span>
-                  <span className={styles.memberActions}>
+                  <div className={styles.memberActions}>
                     <Badge>{roleLabel(member.role)}</Badge>
                     {isAdmin && member.role === "team_member" ? (
                       <RemoveMemberForm
@@ -165,7 +165,7 @@ export default async function ProjectPage({
                         name={member.user.full_name}
                       />
                     ) : null}
-                  </span>
+                  </div>
                 </li>
               ))}
             </ul>

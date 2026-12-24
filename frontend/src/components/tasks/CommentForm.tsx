@@ -41,6 +41,7 @@ export function CommentForm({
           placeholder="Write a comment"
           className={styles.textarea}
           aria-describedby={state.error ? "comment-error" : undefined}
+          dir="auto"
           required
         />
       </div>

@@ -5,6 +5,7 @@ import { FormError } from "@/components/ui/FormError";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { SecondaryButton } from "@/components/ui/SecondaryButton";
 import { TextField } from "@/components/ui/TextField";
+import { MAX_TITLE_LENGTH } from "@/lib/limits";
 import {
   resubmitRequestAction,
   reviewRequestAction,
@@ -44,8 +45,10 @@ export function RequestEditForm({
         variant="stacked"
         defaultValue={title}
         error={Boolean(state.error)}
-        errorId="request-title-edit-error"
+        errorId="request-edit-error"
         required
+        maxLength={MAX_TITLE_LENGTH}
+        dir="auto"
       />
       <div className={styles.fieldGroup}>
         <label
@@ -58,14 +61,15 @@ export function RequestEditForm({
           id="request-description-edit"
           name="description"
           className={styles.textarea}
-          aria-describedby={state.error ? "request-title-edit-error" : undefined}
+          aria-describedby={state.error ? "request-edit-error" : undefined}
           defaultValue={description}
+          dir="auto"
           required
         />
       </div>
 
       {state.error ? (
-        <FormError id="request-title-edit-error">{state.error}</FormError>
+        <FormError id="request-edit-error">{state.error}</FormError>
       ) : null}
 
       <PrimaryButton compact disabled={pending} aria-busy={pending}>
@@ -128,6 +132,7 @@ export function ReviewForm({
           placeholder="Reason or what to change (required to request changes, optional to reject)"
           className={styles.textarea}
           aria-describedby={state.error ? "review-comment-error" : undefined}
+          dir="auto"
         />
       </div>
 

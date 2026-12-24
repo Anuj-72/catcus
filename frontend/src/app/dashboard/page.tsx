@@ -10,6 +10,7 @@ import { Workspace } from "@/components/dashboard/Workspace";
 import { BackendError, getCurrentUser } from "@/lib/auth/backend";
 import { readSessionToken } from "@/lib/auth/session";
 import { loadDashboard } from "@/lib/dashboard/data";
+import { formatCount } from "@/lib/format";
 import styles from "./Dashboard.module.css";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -57,17 +58,17 @@ export default async function DashboardPage() {
       <section className={styles.split} aria-label="Summary">
         <StatCard
           label="Projects"
-          value={String(data.projectCount)}
+          value={formatCount(data.projectCount)}
           caption="Where you are a member"
         />
         <StatCard
           label="Tasks"
-          value={String(data.taskCount)}
+          value={formatCount(data.taskCount)}
           caption="Across your projects"
         />
         <StatCard
           label="Task requests"
-          value={String(data.taskRequestCount)}
+          value={formatCount(data.taskRequestCount)}
           caption="Submitted in your projects"
         />
       </section>

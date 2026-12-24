@@ -22,8 +22,8 @@ import {
 } from "@/lib/auth/backend";
 import { readSessionToken } from "@/lib/auth/session";
 import { initialsFor } from "@/lib/auth/user";
+import { formatCount, formatDate } from "@/lib/format";
 import {
-  formatDate,
   getProject,
   listMembers,
   type Member,
@@ -160,7 +160,7 @@ export default async function TaskPage({
           </h1>
           <Badge align="start">{task.status}</Badge>
         </div>
-        <p className={styles.detailMeta}>
+        <p className={styles.detailMeta} dir="auto">
           Assigned to {task.assignee?.full_name ?? "Unassigned"} · Issued by{" "}
           {task.issuer.full_name} · {formatDate(task.created_at)}
         </p>
@@ -201,7 +201,7 @@ export default async function TaskPage({
                     )}
                   </span>
                 ) : null}
-                {task.checkpoints_complete} of {task.checkpoints_total} complete
+                {formatCount(task.checkpoints_complete)} of {formatCount(task.checkpoints_total)} complete
               </span>
             </div>
             <p className={projectStyles.hint}>
@@ -218,6 +218,7 @@ export default async function TaskPage({
                       className={`${styles.checkpointTitle} ${
                         checkpoint.is_complete ? styles.complete : ""
                       }`}
+                      dir="auto"
                     >
                       {checkpoint.position}. {checkpoint.title}
                     </span>
@@ -250,7 +251,7 @@ export default async function TaskPage({
             <div className={projectStyles.panelHeader}>
               <h2 className={projectStyles.panelHeading}>Comments</h2>
               <span className={projectStyles.panelMeta}>
-                {comments.length} {comments.length === 1 ? "comment" : "comments"}
+                {formatCount(comments.length)} {comments.length === 1 ? "comment" : "comments"}
               </span>
             </div>
             {comments.length === 0 ? (
@@ -266,7 +267,7 @@ export default async function TaskPage({
                           comment.author.email,
                         )}
                       </span>
-                      <span className={styles.commentMeta}>
+                      <span className={styles.commentMeta} dir="auto">
                         {comment.author.full_name} ·{" "}
                         {formatDate(comment.created_at)}
                       </span>

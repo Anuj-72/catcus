@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { FormError } from "@/components/ui/FormError";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { TextField } from "@/components/ui/TextField";
+import { MAX_TITLE_LENGTH } from "@/lib/limits";
 import {
   createProjectAction,
   updateProjectAction,
@@ -38,8 +39,10 @@ export function ProjectForm({
         variant="stacked"
         defaultValue={state.name ?? project?.name}
         error={Boolean(state.error)}
-        errorId={`project-name${suffix}-error`}
+        errorId={`project${suffix}-error`}
         required
+        maxLength={MAX_TITLE_LENGTH}
+        dir="auto"
       />
       <TextField
         id={`project-description${suffix}`}
@@ -48,11 +51,12 @@ export function ProjectForm({
         variant="stacked"
         defaultValue={state.description ?? project?.description}
         error={Boolean(state.error)}
-        errorId={`project-name${suffix}-error`}
+        errorId={`project${suffix}-error`}
+        dir="auto"
       />
 
       {state.error ? (
-        <FormError id={`project-name${suffix}-error`}>{state.error}</FormError>
+        <FormError id={`project${suffix}-error`}>{state.error}</FormError>
       ) : null}
 
       <PrimaryButton compact disabled={pending} aria-busy={pending}>

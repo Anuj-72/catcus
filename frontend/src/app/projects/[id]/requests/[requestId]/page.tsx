@@ -20,7 +20,8 @@ import {
 } from "@/lib/auth/backend";
 import { readSessionToken } from "@/lib/auth/session";
 import { initialsFor } from "@/lib/auth/user";
-import { formatDate, getProject, type Project } from "@/lib/projects/data";
+import { formatCount, formatDate } from "@/lib/format";
+import { getProject, type Project } from "@/lib/projects/data";
 import {
   commentThreads,
   getTaskRequest,
@@ -46,7 +47,7 @@ function Thread({ nodes }: { nodes: CommentNode[] }) {
             <span className={styles.commentAvatar} aria-hidden="true">
               {initialsFor(node.author.full_name, node.author.email)}
             </span>
-            <span className={styles.commentMeta}>
+            <span className={styles.commentMeta} dir="auto">
               {node.author.full_name} · {formatDate(node.created_at)}
             </span>
           </span>
@@ -151,7 +152,7 @@ export default async function RequestPage({
           </h1>
           <Badge align="start">{statusLabel(request.status)}</Badge>
         </div>
-        <p className={styles.detailMeta}>
+        <p className={styles.detailMeta} dir="auto">
           Requested by {request.requester.full_name} ·{" "}
           {formatDate(request.created_at)}
         </p>
@@ -178,7 +179,7 @@ export default async function RequestPage({
             <div className={projectStyles.panelHeader}>
               <h2 className={projectStyles.panelHeading}>History</h2>
               <span className={projectStyles.panelMeta}>
-                {comments.length}{" "}
+                {formatCount(comments.length)}{" "}
                 {comments.length === 1 ? "comment" : "comments"}
               </span>
             </div>
