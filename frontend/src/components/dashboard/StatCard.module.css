@@ -52,6 +52,9 @@
 
 @media (max-width: 1024px) {
   .card {
+    /* The compact split is a column, so the desktop flex-basis would become a
+       330px height. Cards size to their content here. */
+    flex: none;
     width: 100%;
     height: auto;
     padding: 16px 18px;
