@@ -1,6 +1,6 @@
 ---
 name: CATCUS
-description: Warm cream-and-green project and task management — a desert herbarium of calm, bordered surfaces and sage ink.
+description: Warm cream-and-green project and task management — a desert herbarium of textured sage rails, bordered Field surfaces and sage ink.
 colors:
   primary: "#294936"
   primary-deep: "#203d30"
@@ -15,6 +15,7 @@ colors:
   line: "#b8b8b8"
   badge: "#e3ebe3"
   table-head: "#e9ebed"
+  avatar-ink: "#2f2f2f"
   error: "#ab0000"
 typography:
   display:
@@ -53,6 +54,18 @@ typography:
     fontWeight: 500
     lineHeight: "16px"
     letterSpacing: "-0.26px"
+  rail-nav:
+    fontFamily: "DM Sans, system-ui, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: "20px"
+    letterSpacing: "-0.3px"
+  rail-meta:
+    fontFamily: "DM Sans, system-ui, sans-serif"
+    fontSize: "13px"
+    fontWeight: 400
+    lineHeight: "17px"
+    letterSpacing: "-0.1px"
   auth-title:
     fontFamily: "DM Sans, system-ui, sans-serif"
     fontSize: "25px"
@@ -135,12 +148,22 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.lg}"
     padding: "20px"
+  rail:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.sun-bleached-cream}"
+    width: "232px"
+  rail-control:
+    backgroundColor: "transparent"
+    textColor: "{colors.sun-bleached-cream}"
+    rounded: "8px"
+    padding: "0 10px"
+    height: "40px"
   nav-item-active:
     backgroundColor: "{colors.sun-bleached-cream}"
     textColor: "{colors.primary}"
-    rounded: "4px"
-    padding: "0 16px"
-    height: "48px"
+    rounded: "8px"
+    padding: "0 12px"
+    height: "42px"
   back-link:
     backgroundColor: "{colors.field}"
     textColor: "{colors.primary}"
@@ -156,38 +179,39 @@ components:
 
 **Creative North Star: "The Desert Herbarium"**
 
-CATCUS looks like a warm paper herbarium for small teams: Sandstone (`#e9e3d6`) and Morning Haze (`#f2f2f7`) paper, Prickly Sage (`#294936`) ink, and a sun-bleached cream (`#fff4e0`) that marks where the eye should rest. The cactus mascot and the dry, restrained copy set the tone; the interface stays quiet around the work. Public pages carry a large Crimson Text voice and textured panels; the signed-in product uses DM Sans at small sizes, thin warm lines and soft, low-contrast lift.
+CATCUS looks like a warm paper herbarium for small teams: Sandstone (`#e9e3d6`) and Morning Haze (`#f2f2f7`) paper, Prickly Sage (`#294936`) ink, and a sun-bleached cream (`#fff4e0`) that marks where the eye should rest. The cactus mascot and the dry, restrained copy set the tone; the interface stays quiet around the work. Public pages carry a large Crimson Text voice and textured panels; the signed-in product uses DM Sans at small sizes, a textured sage rail, thin warm lines and soft, low-contrast lift.
 
-The palette is fixed: cream, sage green and the error red, with no second accent. Framed screens (auth, dashboard, projects, tasks, requests) are drawn from 1440×1024 Figma frames and measured in design pixels through the `--u` scale unit; the scrolling homepage uses its own `--hu` unit. Nothing is rebuilt with Tailwind: every screen stays as CSS Modules over the tokens in `frontend/src/app/globals.css`.
+The palette is fixed: cream, sage green and the error red, with no second accent. The auth screens are drawn from 1440×1024 Figma frames and measured in design pixels through the `--u` scale unit; the signed-in product replaced its scaled frame with a fluid shell — a slim sage rail beside a centred content column — that pins `--u` to 1 px; the scrolling homepage uses its own `--hu` unit. Nothing is rebuilt with Tailwind: every screen stays as CSS Modules over the tokens in `frontend/src/app/globals.css`.
 
-Depth is softly layered. Paper surfaces are flat; only panels and raised cards receive the soft warm shadow; controls signal state with border darkening and faint sage tints. Motion is restrained: short 120–160 ms color and border transitions on controls, one scripted rise for the homepage hero card, and full `prefers-reduced-motion` support.
+Depth is softly layered. Paper surfaces are flat; only panels and raised cards receive the soft warm shadow; controls signal state with border darkening and faint sage tints. On the sage rail, cream replaced sage as the ink: controls use a 48% cream border for at least 3:1 non-text contrast, with cream tint fills for hover and press, and a 2 px cream focus ring. Motion is restrained: short 120–160 ms color and border transitions on controls, one scripted rise for the homepage hero card, and full `prefers-reduced-motion` support.
 
 **Key Characteristics:**
 - Warm cream paper, sage-green ink, one error red; no other accents.
 - Two type voices: Crimson Text for public display, DM Sans for product UI.
 - Bordered, softly lifted cards on a tinted stage; flat paper everywhere else.
-- One scaling unit per surface (`--u` for framed screens, `--hu` for the homepage).
-- Explicit states: hover tints, 2 px green focus ring, disabled opacity, real error styling.
-- Compact layout at 1024 px and below with 44 px hit targets and stacked columns.
+- Fluid signed-in shell: a 232 px sticky sage rail, reflowing into a compact top bar at 1024 px and a three-row bar at 560 px, beside a content column capped at 1112 px.
+- One scaling unit per surface (`--u` viewport fit on auth, `--u: 1px` on the signed-in shell, `--hu` on the homepage).
+- Explicit states: hover tints, 2 px focus ring, disabled opacity, pending `aria-busy`, real error styling and a skip link.
 
 ## Colors
 
 Sage and sandstone: three neutrals (Sandstone, Morning Haze, Field), one brand green and one error red.
 
 ### Primary
-- **Prickly Sage** (`#294936`, `--auth-ink`, `--home-accent`): the single brand accent. Carries primary button fills, labels, links, active nav text, borders on focused fields, panel headings and the 2 px `:focus-visible` outline.
+- **Prickly Sage** (`#294936`, `--auth-ink`, `--home-accent`): the single brand accent. Carries primary button fills, labels, links, active nav text, borders on focused fields and the 2 px `:focus-visible` outline. On the rail it is the field the cream ink sits on.
 - **Deep Prickly Sage** (`#203d30`, `--brand`): global focus outline and the darkest green step.
 - **On Prickly Sage** (`#f2f2f7`, `--auth-on-ink`): text on primary fills and inbox labels; homepage footer copy uses `#ffffff` (`--home-on-accent`).
 - **Sage Tints**: `rgba(41, 73, 54, 0.04)` hover, `0.06` active, `0.12` press and focus ring.
 
 ### Neutral
-- **Sandstone** (`#e9e3d6`, `--page`): the app canvas behind framed screens; also the base the soft surface lines are mixed from.
-- **Morning Haze** (`#f2f2f7`, `--auth-bg`, `--home-bg`): auth stage, dashboard and management stage, field interiors, secondary button fills, homepage backgrounds.
-- **Field** (`#fffefa`, `--field`): signed-in panels and surfaces that sit on Morning Haze.
-- **Sun-bleached Cream** (`#fff4e0`, `--dash-cream`): active sidebar nav fill, inactive nav borders and dashboard button fills.
+- **Sandstone** (`#e9e3d6`, `--page`): the signed-in shell canvas and the app background behind framed screens; also the base the soft surface lines are mixed from.
+- **Morning Haze** (`#f2f2f7`, `--auth-bg`, `--home-bg`): auth stage, field interiors, secondary button fills, homepage backgrounds.
+- **Field** (`#fffefa`, `--field`): signed-in panels and surfaces that sit on the canvas.
+- **Sun-bleached Cream** (`#fff4e0`, `--dash-cream`): rail ink for wordmark, nav labels, identity, select and Log out; active rail nav fill; avatar disc fill; homepage nav CTA borders and dashboard button fills.
 - **Ink** (`#18271f`, `--ink`): global body ink and panel text; `#000000` (`--auth-text`, `--home-ink`) for auth field text and homepage headings.
-- **Muted** (`#657068`, `--dash-muted`, `--auth-placeholder`): body, label and caption copy, placeholders; homepage muted greys are `#6e6e6e` (section labels) and `#6f6f6f` (point body).
-- **Line** (`#b8b8b8`, `--auth-line`): field, social button and checkbox borders; warm derivatives `--surface-line` (48% line + Sandstone) and `--surface-line-strong` (72% + Sandstone) for management surfaces.
+- **Muted** (`#657068`, `--dash-muted`, `--auth-placeholder`): body, label and caption copy, placeholders; homepage muted greys are `#6e6e6e` (section labels) and `#6f6f6f` (point body). On the rail, muted is 82% cream mixed with sage.
+- **Line** (`#b8b8b8`, `--auth-line`): field, social button and checkbox borders; warm derivatives `--surface-line` (48% line + Sandstone) and `--surface-line-strong` (72% + Sandstone) for management surfaces. Rail controls use `--rail-line` (48% cream over sage, measured 3.4:1 or more) and a decorative `--rail-divider` (28% cream) for the identity rule.
+- **Avatar ink** (`#2f2f2f`, `--dash-avatar-ink`): initials inside the cream avatar disc.
 - **Badge / Table Head**: `#e3ebe3` (`--dash-badge`) for status badges, `#e9ebed` (`--dash-head`) for table headers.
 
 ### Error
@@ -195,9 +219,9 @@ Sage and sandstone: three neutrals (Sandstone, Morning Haze, Field), one brand g
 
 ### Named Rules
 
-**The Green Is Ink Rule.** Prickly Sage `#294936` is the only brand accent and behaves like ink: it carries borders, labels, links, active states and primary fills. Nothing else introduces a hue.
+**The Green Is Ink Rule.** Prickly Sage `#294936` is the only brand accent and behaves like ink: it carries borders, labels, links, active states and primary fills. Nothing else introduces a hue. The sage rail inverts this relationship — sage is the field and cream is the ink.
 
-**The Warm Paper Rule.** Framed products stand on Morning Haze inside a Sandstone canvas; panels and raised cards use Field `#fffefa` with a warm `--surface-line` border. No pure-white surfaces on management screens.
+**The Warm Paper Rule.** Auth frames stand on Morning Haze inside a Sandstone canvas; the signed-in product stands on Sandstone; panels and raised cards use Field `#fffefa` with a warm `--surface-line` border. No pure-white surfaces on management screens.
 
 ## Typography
 
@@ -210,38 +234,44 @@ Sage and sandstone: three neutrals (Sandstone, Morning Haze, Field), one brand g
 - **UI Title** (DM Sans 500, 18 px, line-height 24 px, tracking −0.36 px): panel and section headings; page titles run to 30–50 design px, scales down to 28 px on compact screens.
 - **Body** (DM Sans 400, 15 px, line-height 20 px, tracking −0.3 px): management copy, descriptions, hints; muted `#657068` for secondary copy. Homepage point body is 15 px `--hu` at −0.005em.
 - **Label** (DM Sans 500, 13 px, line-height 16 px, tracking −0.26 px): stacked field labels, badges, meta, filters; table cells and row titles use 14 design px.
+- **Rail Nav** (DM Sans 400, 15 px, line-height 20 px, tracking −0.3 px): the rail's Overview and Projects links; drops to 14 px on the compact bar, where every control is 44 px tall.
+- **Rail Meta** (DM Sans 400, 13 px, line-height 17 px, tracking −0.1 px): the email and rail secondary text; the name above it is 14 px weight 500 at −0.2 px. The email wraps at the `@` rather than ellipsising.
 - **Auth Title / CTA** (DM Sans 400, 25 px, line-height 1.4, tracking −0.05em): primary CTA label and auth headings; compact CTA drops to 14 px weight 500 at −0.28 px.
 - **Nav Display** (Crimson Text 400, 30 px `--hu`, line-height 1.3, tracking −0.05em): homepage nav links and CTA.
 
 ## Layout
 
-Framed screens fit a 1440×1024 design frame that letterboxes on other aspect ratios. The signed-in frame is a 300×1004 textured sidebar plus a 1114×1004 main box with a 6 px gap and 10 px side insets; the main box has a 60 px account bar and a scrollable `.content` column padded 32/40 design px with 28 px gaps. The dashboard splits into a 681 px projects column and a 330 px requests column with a 16 px gap. Management screens use a main column plus a 330 px side column on the same grid; panels pad 20 px with 16 px gaps.
+Auth screens fit a fixed 1440×1024 design frame via `--u` and letterbox in the frame's own Morning Haze on other aspect ratios. The right-hand auth box is 690×986 at (720, 19) with 24/19/30/19 insets; the compact auth layout centres a single-column card.
 
-Auth frames centre a 690×986 right-hand box (24/19/30/19 insets) beside a left card. The homepage is a scrolling page: content is measured in `--hu = min(100vw / 1440, 1px)` and centred in a 1404 px frame.
+The signed-in product is fluid, not a fixed frame: `Workspace` pins `--u` to 1 px and fills the viewport with a 232 px sticky sage rail (22/16/18 px padding, 16 px gaps, full scroll height) beside a content column capped at 1112 px and padded 32 / clamp(20–40) / 56 px with 28 px gaps. Inside that column the dashboard splits into a 681 px projects column and a 330 px requests column with a 16 px gap; management screens use a main column plus a 330 px side column; panels pad 20 px with 16 px gaps. The rail stacks wordmark, project switcher, nav, then pins identity and Log out to the bottom.
 
-At **1024 px and below** the fixed frames reflow: stages become block flow, sidebars collapse into a compact header, columns stack, padding drops to 16–20 px, controls grow to 44–56 px hit targets, and design-px radii become 8/12/16 px. The 1024 px breakpoint is the only breakpoint.
+The homepage is a scrolling page: content is measured in `--hu = min(100vw / 1440, 1px)` and centred in a 1404 px frame.
 
-Spacing rhythm uses one design-px scale through `--u`: 6, 8, 12, 16, 20, 24, 28, 32, 40. Compose every value as `calc(N * var(--u))` (framed screens) or `calc(N * var(--hu))` (homepage); raw px is reserved for the compact breakpoint.
+At **1024 px and below** the rail becomes a static compact top bar you can't scroll away from: brand and project switcher share row one; nav and identity share row two; row one is `brand switch`, row two `nav identity logout`; bar is 118 px tall. At **560 px and below** it reflows to three rows — `brand switch`, `nav nav`, `identity logout` — with the identity's divider restored. DOM order matches that visual order in both layouts (no positive `tabindex`). Columns stack, padding drops to 16–20 px, controls grow to 44 px hit targets, and design-px radii become 8/10 px. The 1024 px breakpoint is the primary one; 560 px refines the compact rail and footer.
+
+Spacing rhythm uses one design-px scale through `--u`: 6, 8, 12, 16, 20, 24, 28, 32, 40. On the signed-in shell `--u` is 1 px so these are plain pixels; auth screens compose `calc(N * var(--u))` against the viewport fit and the homepage uses `calc(N * var(--hu))`.
 
 ## Elevation & Depth
 
-Softly layered, never dramatic. Paper surfaces and form controls are flat; lift is reserved for panels and raised rows.
+Softly layered, never dramatic. Paper surfaces and form controls are flat; lift is reserved for panels and raised rows. The sage rail is flat texture with no shadow; it stays sticky on desktop and static in the compact bar.
 
 **Shadow Vocabulary**
-- **Panel lift** (`--surface-shadow`: `0 1u 2u` muted 5% + `0 10u 28u` muted 8%): management panels and raised cards on Morning Haze.
-- **Row lift** (`--surface-shadow-sm`: `0 1u 2u` muted 6%): task rows, compact cards, homepage point cards on mobile.
-- **CTA lift** (`0 1u 2u` Prickly Sage 20%, hover `0 2u 6u` 22%): compact primary button only.
-- **Focus ring** (`--field-ring`: `0 0 0 3u rgba(41, 73, 54, 0.12)`): stacked fields on focus; error fields swap to `0 0 4u 0 #ab0000`.
-- **Glass nav** (`backdrop-filter: blur(4u)` over `rgba(242, 242, 247, 0.2)` with a gradient tint, falling back to `rgba(242, 242, 247, 0.65)`): homepage navigation pill only.
-- **Textured panels**: sidebar (`panel-texture.svg`), homepage hero base (`hero-panel-texture.svg`) and footer (`footer-panel-texture.svg`) carry grain as background images, not CSS filters. Texture assets are used as exported; never run SVGO on them.
+- **Panel lift** (`--surface-shadow`: `0 1px 2px` muted 5% + `0 10px 28px` muted 8%): management panels and raised cards on the canvas.
+- **Row lift** (`--surface-shadow-sm`: `0 1px 2px` muted 6%): task rows, compact cards, homepage point cards on mobile.
+- **CTA lift** (`0 1px 2px` Prickly Sage 20%, hover `0 2px 6px` 22%): compact primary button only.
+- **Focus ring** (`--field-ring`: `0 0 0 3px rgba(41, 73, 54, 0.12)`): stacked fields on focus; error fields swap to `0 0 4px 0 #ab0000`.
+- **Glass nav** (`backdrop-filter: blur(4px)` over `rgba(242, 242, 247, 0.2)` with a gradient tint, falling back to `rgba(242, 242, 247, 0.65)`): homepage navigation pill only.
+- **Textured panels**: the rail (`panel-texture.svg`), homepage hero base (`hero-panel-texture.svg`) and footer (`footer-panel-texture.svg`) carry grain as background images, not CSS filters. Texture assets are used as exported; never run SVGO on them.
+
+On the sage rail, depth comes from tint and border instead: 12% cream hover, 18% press, 48% cream resting control border, 50–55% on hover; no shadow.
 
 ### Named Rules
 
-**The Paper Stays Flat Rule.** A surface earns `--surface-shadow` only if it is a panel or lifted card. Controls and inputs use borders and the Sage Tint scale instead of shadow.
+**The Paper Stays Flat Rule.** A surface earns `--surface-shadow` only if it is a panel or lifted card. Controls, inputs and the rail use borders and the Sage Tint scale instead of shadow.
 
 ## Shapes
 
-Corner radius follows the medium: auth-frame controls are crisp (3 px fields and primary button, 2 px social buttons, 3 px checkbox); the signed-in management product softens to 6 px controls and links, 8 px rows, 10 px panels and 13 px badge pills. Larger shapes belong to the homepage: 30 px hero panel, 40 px nav pill and footer cap, 18–24 px on compact screens. Borders are always 1 design px; focused fields add an inset ring so the box never changes size. Hit targets stay at least 40 px on the framed product and 44 px on compact screens.
+Corner radius follows the medium: auth-frame controls are crisp (3 px fields and primary button, 2 px social buttons, 3 px checkbox); the signed-in management product softens to 6 px controls and links, 8 px rows and rail controls, 10 px panels and 13 px badge pills. Larger shapes belong to the homepage: 30 px hero panel, 40 px nav pill and footer cap, 18–24 px on compact screens. Borders are always 1 design px; focused fields add an inset ring so the box never changes size. Hit targets stay at least 40 px on desktop (rail controls 40 px, nav items 42 px) and 44 px on compact screens (all rail controls and nav items).
 
 ## Components
 
@@ -253,7 +283,7 @@ Corner radius follows the medium: auth-frame controls are crisp (3 px fields and
 
 **Panel** (`.panel` in management modules): Field background, 1 px `--surface-line` border, 10 px radius, 20 px padding, `--surface-shadow`, with a 16 px gap column; panel headers separate with a 1 px `--surface-line` rule and 12 px bottom padding.
 
-**Navigation**: the sidebar is a textured Prickly Sage block with 28/24 px padding; items are 48 px tall, 4 px radius, Morning Haze text, active item filled Sun-bleached Cream with 20 px medium green text, hover 12% cream tint. The homepage nav is a glass pill (59 px, 40 px radius) with Crimson Text links. `BackLink` is a 34 px Field chip with a soft border that tints on hover. Filter chips for task and request lists are 30 px pills with radius 15 px; active chips take the sage fill.
+**Navigation**: the signed-in shell is a 232 px sticky sage rail with a textured background, 22/16/18 px padding and 16 px gaps. From top to bottom it holds the Catcus wordmark link (148 px wide; 116 px compact, 96 px below 560 px), the project switcher, the Overview and Projects links, the signed-in identity and Log out. Nav items are 42 px tall on desktop (44 px compact), 8 px radius, 12 px side padding (14 px compact), 15 px cream text (14 px compact) with a 12% cream hover and 18% press tint; the active item fills Sun-bleached Cream with sage medium text and `aria-current="page"`. The project switcher is a native select: 200 px wide on desktop (164 px compact, 150 px below 560 px), 40 px tall (44 px compact), 8 px radius, 6% cream fill with a 48% cream border (50% on hover), and each option reads `Project name (Admin)` or `(Team Member)`; a failed or empty project list shows plain rail copy instead of the select. The identity block is a two-column grid — 36 px cream avatar disc (34 px compact) with `#2f2f2f` initials beside the 14 px name, and the 13 px email on its own full-width row that wraps at the `@` instead of ellipsising. Log out is a full-width 40 px outlined control below the identity on desktop (auto-width 44 px compact) with the same 48% border and a disabled, `aria-busy` state while the Server Action is pending. A visually hidden "Skip to main content" link is the first focusable element and moves focus to `#workspace-content`. The homepage nav is a glass pill (59 px, 40 px radius) with Crimson Text links. `BackLink` is a 34 px Field chip with a soft border that tints on hover. Filter chips for task and request lists are 30 px pills with radius 15 px; active chips take the sage fill.
 
 **Checkbox** (`Checkbox`): 20×20 box, 3 px radius, 1 px `#b8b8b8` border, 10 px gap; checked state draws the supplied tick asset, focus shows the 2 px green outline on the box.
 
@@ -264,10 +294,13 @@ Corner radius follows the medium: auth-frame controls are crisp (3 px fields and
 ## Do's and Don'ts
 
 ### Do:
-- **Do** compose every framed size with the project's existing scale unit and tokens (`calc(N * var(--u))` on framed screens, `calc(N * var(--hu))` on the homepage) so the 1440×1024 frame stays exact at 1×.
+- **Do** compose auth sizes with `calc(N * var(--u))` against the viewport fit, compose homepage sizes with `calc(N * var(--hu))`, and keep `--u: 1px` on the fluid signed-in shell so it never scales like a frame.
 - **Do** keep `#294936` as the only accent and `#ab0000` for errors only.
 - **Do** use Morning Haze fill and a 1 px border for management controls, moving to the green border plus `--field-ring` on focus.
+- **Do** keep rail controls at 3:1 or better against sage with `--rail-line` (48% cream) and cream ink, reserving the 28% `--rail-divider` for the decorative identity rule.
+- **Do** keep the compact rail's DOM order equal to its visual order so keyboard focus follows the layout, and keep every compact rail control at 44 px.
 - **Do** raise hit targets to at least 44 px and stack columns at the 1024 px breakpoint.
+- **Do** show pending work with `aria-busy` and a disabled state, and show a distinct error for a failed project load rather than an empty state.
 - **Do** keep the 2 px `:focus-visible` outline (2 px offset) on every interactive element, and any state clear without colour alone.
 - **Do** name lanes honestly in copy: Task Request, checkpoint, To-Do, In-Progress, In-Review, Done.
 
@@ -278,3 +311,4 @@ Corner radius follows the medium: auth-frame controls are crisp (3 px fields and
 - **Don't** run SVGO on exported texture or grain assets, and don't replace supplied Figma assets with CSS equivalents.
 - **Don't** put `backdrop-filter` anywhere but the homepage nav pill, and always keep its opaque fallback.
 - **Don't** introduce page transitions, springy control motion or looping animation outside the existing hero and footer motions; respect `prefers-reduced-motion`.
+- **Don't** use positive `tabindex` to repair focus order, and don't hide the signed-in user's email behind an ellipsis.

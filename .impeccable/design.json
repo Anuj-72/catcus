@@ -1,47 +1,282 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-23T00:00:00Z",
+  "generatedAt": "2026-12-24T00:00:00Z",
   "title": "Design System: CATCUS",
   "extensions": {
     "colorMeta": {
-      "primary": { "role": "primary", "displayName": "Prickly Sage", "canonical": "#294936", "tonalRamp": ["#12261b", "#1c3a2a", "#294936", "#4a6b57", "#7d9888", "#a9bcb0", "#cbd8d0", "#e9f0ec"] },
-      "primary-deep": { "role": "primary", "displayName": "Deep Prickly Sage", "canonical": "#203d30", "tonalRamp": ["#0e1c15", "#162c22", "#203d30", "#3a5a49", "#6b8474", "#a2b4a8", "#cdd8d0", "#e8efea"] },
-      "sandstone": { "role": "neutral", "displayName": "Sandstone", "canonical": "#e9e3d6", "tonalRamp": ["#2a261f", "#4a4439", "#6f695c", "#999284", "#bfb8a9", "#d9d2c4", "#e9e3d6", "#f6f2ea"] },
-      "morning-haze": { "role": "neutral", "displayName": "Morning Haze", "canonical": "#f2f2f7", "tonalRamp": ["#2b2b30", "#4c4c54", "#72727c", "#9a9aa4", "#c2c2ca", "#dcdce3", "#f2f2f7", "#fbfbfd"] },
-      "sun-bleached-cream": { "role": "neutral", "displayName": "Sun-bleached Cream", "canonical": "#fff4e0", "tonalRamp": ["#3b3020", "#665640", "#978468", "#c4b293", "#e3d4b9", "#f5e9d3", "#fff4e0", "#fffaf2"] },
-      "field": { "role": "neutral", "displayName": "Field", "canonical": "#fffefa", "tonalRamp": ["#3a3a36", "#63635d", "#8f8e86", "#bcbbb2", "#deddd6", "#f2f1ec", "#fffefa", "#ffffff"] },
-      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#18271f", "tonalRamp": ["#0b1410", "#18271f", "#2e4439", "#4f695b", "#809588", "#b0bdb4", "#d3dbd6", "#edf1ee"] },
-      "muted": { "role": "neutral", "displayName": "Muted Sage Grey", "canonical": "#657068", "tonalRamp": ["#222824", "#3a433d", "#56615a", "#657068", "#8d9890", "#b4bdb7", "#d5dbd7", "#eef1ef"] },
-      "line": { "role": "neutral", "displayName": "Warm Line", "canonical": "#b8b8b8", "tonalRamp": ["#3a3a3a", "#5d5d5d", "#858585", "#b8b8b8", "#d0d0d0", "#e2e2e2", "#f1f1f1", "#fafafa"] },
-      "badge": { "role": "neutral", "displayName": "Agave Wash", "canonical": "#e3ebe3", "tonalRamp": ["#2a3329", "#465446", "#667a66", "#8fa38f", "#b6c6b6", "#d0dcd0", "#e3ebe3", "#f5f8f5"] },
-      "error": { "role": "tertiary", "displayName": "Signal Red", "canonical": "#ab0000", "tonalRamp": ["#3d0000", "#630000", "#8a0000", "#ab0000", "#d13b3b", "#e68f8f", "#f4caca", "#fbeaea"] }
+      "primary": {
+        "role": "primary",
+        "displayName": "Prickly Sage",
+        "canonical": "#294936",
+        "tonalRamp": [
+          "#12261b",
+          "#1c3a2a",
+          "#294936",
+          "#4a6b57",
+          "#7d9888",
+          "#a9bcb0",
+          "#cbd8d0",
+          "#e9f0ec"
+        ]
+      },
+      "primary-deep": {
+        "role": "primary",
+        "displayName": "Deep Prickly Sage",
+        "canonical": "#203d30",
+        "tonalRamp": [
+          "#0e1c15",
+          "#162c22",
+          "#203d30",
+          "#3a5a49",
+          "#6b8474",
+          "#a2b4a8",
+          "#cdd8d0",
+          "#e8efea"
+        ]
+      },
+      "sandstone": {
+        "role": "neutral",
+        "displayName": "Sandstone",
+        "canonical": "#e9e3d6",
+        "tonalRamp": [
+          "#2a261f",
+          "#4a4439",
+          "#6f695c",
+          "#999284",
+          "#bfb8a9",
+          "#d9d2c4",
+          "#e9e3d6",
+          "#f6f2ea"
+        ]
+      },
+      "morning-haze": {
+        "role": "neutral",
+        "displayName": "Morning Haze",
+        "canonical": "#f2f2f7",
+        "tonalRamp": [
+          "#2b2b30",
+          "#4c4c54",
+          "#72727c",
+          "#9a9aa4",
+          "#c2c2ca",
+          "#dcdce3",
+          "#f2f2f7",
+          "#fbfbfd"
+        ]
+      },
+      "sun-bleached-cream": {
+        "role": "neutral",
+        "displayName": "Sun-bleached Cream",
+        "canonical": "#fff4e0",
+        "tonalRamp": [
+          "#3b3020",
+          "#665640",
+          "#978468",
+          "#c4b293",
+          "#e3d4b9",
+          "#f5e9d3",
+          "#fff4e0",
+          "#fffaf2"
+        ]
+      },
+      "field": {
+        "role": "neutral",
+        "displayName": "Field",
+        "canonical": "#fffefa",
+        "tonalRamp": [
+          "#3a3a36",
+          "#63635d",
+          "#8f8e86",
+          "#bcbbb2",
+          "#deddd6",
+          "#f2f1ec",
+          "#fffefa",
+          "#ffffff"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#18271f",
+        "tonalRamp": [
+          "#0b1410",
+          "#18271f",
+          "#2e4439",
+          "#4f695b",
+          "#809588",
+          "#b0bdb4",
+          "#d3dbd6",
+          "#edf1ee"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Sage Grey",
+        "canonical": "#657068",
+        "tonalRamp": [
+          "#222824",
+          "#3a433d",
+          "#56615a",
+          "#657068",
+          "#8d9890",
+          "#b4bdb7",
+          "#d5dbd7",
+          "#eef1ef"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Warm Line",
+        "canonical": "#b8b8b8",
+        "tonalRamp": [
+          "#3a3a3a",
+          "#5d5d5d",
+          "#858585",
+          "#b8b8b8",
+          "#d0d0d0",
+          "#e2e2e2",
+          "#f1f1f1",
+          "#fafafa"
+        ]
+      },
+      "badge": {
+        "role": "neutral",
+        "displayName": "Agave Wash",
+        "canonical": "#e3ebe3",
+        "tonalRamp": [
+          "#2a3329",
+          "#465446",
+          "#667a66",
+          "#8fa38f",
+          "#b6c6b6",
+          "#d0dcd0",
+          "#e3ebe3",
+          "#f5f8f5"
+        ]
+      },
+      "error": {
+        "role": "tertiary",
+        "displayName": "Signal Red",
+        "canonical": "#ab0000",
+        "tonalRamp": [
+          "#3d0000",
+          "#630000",
+          "#8a0000",
+          "#ab0000",
+          "#d13b3b",
+          "#e68f8f",
+          "#f4caca",
+          "#fbeaea"
+        ]
+      }
     },
     "typographyMeta": {
-      "display": { "displayName": "Hero Display", "purpose": "Homepage hero title only." },
-      "headline": { "displayName": "Section Statement", "purpose": "Homepage section headlines and labels." },
-      "title": { "displayName": "Point Title", "purpose": "Homepage point cards." },
-      "title-ui": { "displayName": "UI Title", "purpose": "Panel and section headings in the signed-in product." },
-      "body": { "displayName": "UI Body", "purpose": "Management copy, descriptions, hints." },
-      "label": { "displayName": "UI Label", "purpose": "Field labels, badges, meta, filters, compact buttons." },
-      "auth-title": { "displayName": "Auth CTA", "purpose": "Primary auth CTA and auth headings." },
-      "nav-display": { "displayName": "Homepage Nav", "purpose": "Homepage nav links and CTA." }
+      "display": {
+        "displayName": "Hero Display",
+        "purpose": "Homepage hero title only."
+      },
+      "headline": {
+        "displayName": "Section Statement",
+        "purpose": "Homepage section headlines and labels."
+      },
+      "title": {
+        "displayName": "Point Title",
+        "purpose": "Homepage point cards."
+      },
+      "title-ui": {
+        "displayName": "UI Title",
+        "purpose": "Panel and section headings in the signed-in product."
+      },
+      "body": {
+        "displayName": "UI Body",
+        "purpose": "Management copy, descriptions, hints."
+      },
+      "label": {
+        "displayName": "UI Label",
+        "purpose": "Field labels, badges, meta, filters, compact buttons."
+      },
+      "auth-title": {
+        "displayName": "Auth CTA",
+        "purpose": "Primary auth CTA and auth headings."
+      },
+      "nav-display": {
+        "displayName": "Homepage Nav",
+        "purpose": "Homepage nav links and CTA."
+      },
+      "rail-nav": {
+        "displayName": "Rail Nav",
+        "purpose": "Signed-in rail Overview/Projects links."
+      },
+      "rail-meta": {
+        "displayName": "Rail Meta",
+        "purpose": "Rail email and secondary rail copy."
+      }
     },
     "shadows": [
-      { "name": "panel-lift", "value": "0 1px 2px rgba(101,112,104,0.05), 0 10px 28px rgba(101,112,104,0.08)", "purpose": "Management panels and raised cards." },
-      { "name": "row-lift", "value": "0 1px 2px rgba(101,112,104,0.06)", "purpose": "Task rows, compact cards, mobile point cards." },
-      { "name": "cta-lift", "value": "0 1px 2px rgba(41,73,54,0.20) (hover 0 2px 6px rgba(41,73,54,0.22))", "purpose": "Compact primary button." },
-      { "name": "field-ring", "value": "0 0 0 3px rgba(41,73,54,0.12)", "purpose": "Stacked field focus ring." },
-      { "name": "error-glow", "value": "0 0 4px 0 #ab0000", "purpose": "Invalid field." },
-      { "name": "focus-outline", "value": "2px solid #203d30, offset 2px", "purpose": "Global :focus-visible." }
+      {
+        "name": "panel-lift",
+        "value": "0 1px 2px rgba(101,112,104,0.05), 0 10px 28px rgba(101,112,104,0.08)",
+        "purpose": "Management panels and raised cards on the Sandstone canvas."
+      },
+      {
+        "name": "row-lift",
+        "value": "0 1px 2px rgba(101,112,104,0.06)",
+        "purpose": "Task rows, compact cards, mobile point cards."
+      },
+      {
+        "name": "cta-lift",
+        "value": "0 1px 2px rgba(41,73,54,0.20) (hover 0 2px 6px rgba(41,73,54,0.22))",
+        "purpose": "Compact primary button."
+      },
+      {
+        "name": "field-ring",
+        "value": "0 0 0 3px rgba(41,73,54,0.12)",
+        "purpose": "Stacked field focus ring."
+      },
+      {
+        "name": "error-glow",
+        "value": "0 0 4px 0 #ab0000",
+        "purpose": "Invalid field."
+      },
+      {
+        "name": "focus-outline",
+        "value": "2px solid #203d30, offset 2px (cream #fff4e0 on the sage rail)",
+        "purpose": "Global :focus-visible."
+      }
     ],
     "motion": [
-      { "name": "control-fast", "value": "120ms ease", "purpose": "Auth field, social button, label transitions." },
-      { "name": "control-medium", "value": "140ms ease", "purpose": "Secondary button, back link, selects, stacked fields." },
-      { "name": "control-slow", "value": "160ms ease", "purpose": "Compact primary button, task rows, task links." },
-      { "name": "hero-rise", "value": "catRise 1s cubic-bezier(0.68, -0.6, 0.32, 1) both", "purpose": "Homepage hero card rises once on load." },
-      { "name": "footer-wordmark", "value": "wordmarkT 3s ease-in-out infinite", "purpose": "Footer wordmark drift; disabled under reduced motion." }
+      {
+        "name": "control-fast",
+        "value": "120ms ease",
+        "purpose": "Auth field, social button, label transitions."
+      },
+      {
+        "name": "control-medium",
+        "value": "140ms ease",
+        "purpose": "Secondary button, back link, selects, stacked fields."
+      },
+      {
+        "name": "control-slow",
+        "value": "160ms ease",
+        "purpose": "Compact primary button, task rows, task links."
+      },
+      {
+        "name": "hero-rise",
+        "value": "catRise 1s cubic-bezier(0.68, -0.6, 0.32, 1) both",
+        "purpose": "Homepage hero card rises once on load."
+      },
+      {
+        "name": "footer-wordmark",
+        "value": "wordmarkT 3s ease-in-out infinite",
+        "purpose": "Footer wordmark drift; disabled under reduced motion."
+      }
     ],
-    "breakpoints": [{ "name": "compact", "value": "1024px" }]
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "1024px"
+      }
+    ]
   },
   "components": [
     {
@@ -98,15 +333,15 @@
       "refersTo": "panel",
       "description": "Field-coloured management card with soft warm lift.",
       "html": "<section class=\"ds-panel\"><header class=\"ds-panel-header\"><h2 class=\"ds-panel-heading\">Members</h2><span class=\"ds-panel-meta\">2 members</span></header></section>",
-      "css": ".ds-panel { display:flex; flex-direction:column; gap:16px; width:100%; padding:20px; border:1px solid #d6d1c6; border-radius:10px; background:#fffefa; box-shadow:0 1px 2px rgba(101,112,104,0.05), 0 10px 28px rgba(101,112,104,0.08); } .ds-panel-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:12px; border-bottom:1px solid #d6d1c6; } .ds-panel-heading { margin:0; font-family:'DM Sans',system-ui,sans-serif; font-size:18px; font-weight:500; line-height:24px; letter-spacing:-0.36px; color:#294936; } .ds-panel-meta { font-family:'DM Sans',system-ui,sans-serif; font-size:13px; line-height:16px; letter-spacing:-0.26px; color:#657068; white-space:nowrap; }"
+      "css": ".ds-panel { display:flex; flex-direction:column; gap:16px; width:100%; padding:20px; border:1px solid #d8d3c8; border-radius:10px; background:#fffefa; box-shadow:0 1px 2px rgba(101,112,104,0.05), 0 10px 28px rgba(101,112,104,0.08); } .ds-panel-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:12px; border-bottom:1px solid #d8d3c8; } .ds-panel-heading { margin:0; font-family:'DM Sans',system-ui,sans-serif; font-size:18px; font-weight:500; line-height:24px; letter-spacing:-0.36px; color:#294936; } .ds-panel-meta { font-family:'DM Sans',system-ui,sans-serif; font-size:13px; line-height:16px; letter-spacing:-0.26px; color:#657068; white-space:nowrap; }"
     },
     {
-      "name": "Sidebar Nav Item",
+      "name": "Rail Nav Item",
       "kind": "nav",
       "refersTo": "nav-item-active",
-      "description": "Sidebar link; active item fills Sun-bleached Cream.",
-      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item\" href=\"#\">Dashboard</a><a class=\"ds-nav-item ds-nav-item-active\" href=\"#\">Projects</a></nav>",
-      "css": ".ds-nav { display:flex; flex-direction:column; gap:8px; } .ds-nav-item { display:flex; align-items:center; height:48px; padding:0 16px; border:1px solid rgba(255,244,224,0.35); border-radius:4px; color:#f2f2f7; font-family:'DM Sans',system-ui,sans-serif; font-size:16px; line-height:24px; text-decoration:none; } .ds-nav-item:hover { background:rgba(255,244,224,0.12); } .ds-nav-item:focus-visible { outline:2px solid #fff4e0; outline-offset:2px; } .ds-nav-item-active { border-color:transparent; background:#fff4e0; color:#294936; font-size:20px; font-weight:500; }"
+      "description": "Signed-in rail link; active item fills Sun-bleached Cream on the sage rail, 44px compact.",
+      "html": "<nav class=\"ds-rail-nav\"><a class=\"ds-rail-nav-item\" href=\"#\">Overview</a><a class=\"ds-rail-nav-item ds-rail-nav-item-active\" href=\"#\" aria-current=\"page\">Projects</a></nav>",
+      "css": ".ds-rail-nav { display:flex; flex-direction:column; gap:4px; width:232px; padding:22px 16px 18px; background:#294936; color:#fff4e0; } .ds-rail-nav-item { display:flex; align-items:center; height:42px; padding:0 12px; border-radius:8px; color:#fff4e0; font-family:'DM Sans',system-ui,sans-serif; font-size:15px; font-weight:400; line-height:20px; letter-spacing:-0.3px; text-decoration:none; transition:background-color 140ms ease, color 140ms ease; } .ds-rail-nav-item:hover { background:rgba(255,244,224,0.12); } .ds-rail-nav-item:active { background:rgba(255,244,224,0.18); } .ds-rail-nav-item:focus-visible { outline:2px solid #fff4e0; outline-offset:2px; } .ds-rail-nav-item-active, .ds-rail-nav-item-active:hover { background:#fff4e0; color:#294936; font-weight:500; } @media (max-width:1024px) { .ds-rail-nav { flex-direction:row; gap:4px; width:auto; padding:0; } .ds-rail-nav-item { height:44px; padding:0 14px; font-size:14px; } }"
     },
     {
       "name": "Back Link",
@@ -122,39 +357,71 @@
       "description": "20px custom checkbox with green focus outline.",
       "html": "<label class=\"ds-check\"><input class=\"ds-check-native\" type=\"checkbox\" /><span class=\"ds-check-box\"></span><span class=\"ds-check-label\">Remember me</span></label>",
       "css": ".ds-check { position:relative; display:flex; align-items:center; gap:10px; cursor:pointer; font-family:'DM Sans',system-ui,sans-serif; font-size:18px; } .ds-check-native { position:absolute; opacity:0; width:20px; height:20px; margin:0; cursor:pointer; } .ds-check-box { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border:1px solid #b8b8b8; border-radius:3px; background:#f2f2f7; } .ds-check-native:checked ~ .ds-check-box { border-color:#294936; background:#294936; box-shadow:inset 0 0 0 4px #f2f2f7; } .ds-check-native:focus-visible ~ .ds-check-box { outline:2px solid #294936; outline-offset:2px; }"
+    },
+    {
+      "name": "Rail Project Switcher",
+      "kind": "input",
+      "refersTo": "rail-control",
+      "description": "Native select on the sage rail; options read “Project name (Admin | Team Member)”.",
+      "html": "<div class=\"ds-switcher\"><select class=\"ds-switcher-select\" aria-label=\"Switch project\"><option value=\"\">Switch project</option><option value=\"28\">Storefront refresh (Admin)</option></select></div>",
+      "css": ".ds-switcher { position:relative; width:100%; } .ds-switcher-select { display:block; width:100%; height:40px; padding:0 30px 0 10px; border:1px solid rgba(255,244,224,0.48); border-radius:8px; background:rgba(255,244,224,0.06); color:#fff4e0; font-family:'DM Sans',system-ui,sans-serif; font-size:14px; font-weight:500; line-height:18px; letter-spacing:-0.2px; text-overflow:ellipsis; white-space:nowrap; appearance:none; cursor:pointer; transition:border-color 140ms ease, background-color 140ms ease; } .ds-switcher-select:hover { border-color:rgba(255,244,224,0.50); background:rgba(255,244,224,0.12); } .ds-switcher-select:active { background:rgba(255,244,224,0.18); } .ds-switcher-select:focus-visible { outline:2px solid #fff4e0; outline-offset:2px; } @media (max-width:1024px) { .ds-switcher { width:164px; } .ds-switcher-select { height:44px; padding:0 30px 0 12px; } }"
+    },
+    {
+      "name": "Rail Logout Button",
+      "kind": "button",
+      "refersTo": "rail-control",
+      "description": "Outlined sage-rail Log out control; disabled + aria-busy while pending.",
+      "html": "<button class=\"ds-logout\" type=\"submit\">Log out</button>",
+      "css": ".ds-logout { display:flex; align-items:center; justify-content:center; width:100%; height:40px; padding:0 12px; border:1px solid rgba(255,244,224,0.48); border-radius:8px; background:transparent; color:#fff4e0; font-family:'DM Sans',system-ui,sans-serif; font-size:14px; font-weight:500; line-height:18px; letter-spacing:-0.2px; white-space:nowrap; cursor:pointer; transition:border-color 140ms ease, background-color 140ms ease; } .ds-logout:hover { border-color:rgba(255,244,224,0.55); background:rgba(255,244,224,0.12); } .ds-logout:active { background:rgba(255,244,224,0.18); } .ds-logout:focus-visible { outline:2px solid #fff4e0; outline-offset:2px; } .ds-logout:disabled { opacity:0.7; cursor:default; } @media (max-width:1024px) { .ds-logout { width:auto; min-width:80px; height:44px; padding:0 14px; } }"
     }
   ],
   "narrative": {
     "northStar": "The Desert Herbarium",
-    "overview": "CATCUS looks like a warm paper herbarium for small teams: Sandstone (`#e9e3d6`) and Morning Haze (`#f2f2f7`) paper, Prickly Sage (`#294936`) ink, and a sun-bleached cream (`#fff4e0`) that marks where the eye should rest. The cactus mascot and the dry, restrained copy set the tone; the interface stays quiet around the work. Public pages carry a large Crimson Text voice and textured panels; the signed-in product uses DM Sans at small sizes, thin warm lines and soft, low-contrast lift.\n\nThe palette is fixed: cream, sage green and the error red, with no second accent. Framed screens (auth, dashboard, projects, tasks, requests) are drawn from 1440×1024 Figma frames and measured in design pixels through the `--u` scale unit; the scrolling homepage uses its own `--hu` unit. Nothing is rebuilt with Tailwind: every screen stays as CSS Modules over the tokens in `frontend/src/app/globals.css`.\n\nDepth is softly layered. Paper surfaces are flat; only panels and raised cards receive the soft warm shadow; controls signal state with border darkening and faint sage tints. Motion is restrained: short 120–160 ms color and border transitions on controls, one scripted rise for the homepage hero card, and full `prefers-reduced-motion` support.",
+    "overview": "CATCUS looks like a warm paper herbarium for small teams: Sandstone (`#e9e3d6`) and Morning Haze (`#f2f2f7`) paper, Prickly Sage (`#294936`) ink, and a sun-bleached cream (`#fff4e0`) that marks where the eye should rest. The cactus mascot and the dry, restrained copy set the tone; the interface stays quiet around the work. Public pages carry a large Crimson Text voice and textured panels; the signed-in product uses DM Sans at small sizes, a textured sage rail, thin warm lines and soft, low-contrast lift.\n\nThe palette is fixed: cream, sage green and the error red, with no second accent. The auth screens are drawn from 1440×1024 Figma frames and measured in design pixels through the `--u` scale unit; the signed-in product replaced its scaled frame with a fluid shell — a slim sage rail beside a centred content column — that pins `--u` to 1 px; the scrolling homepage uses its own `--hu` unit. Nothing is rebuilt with Tailwind: every screen stays as CSS Modules over the tokens in `frontend/src/app/globals.css`.\n\nDepth is softly layered. Paper surfaces are flat; only panels and raised cards receive the soft warm shadow; controls signal state with border darkening and faint sage tints. On the sage rail, cream replaced sage as the ink: controls use a 48% cream border for at least 3:1 non-text contrast, with cream tint fills for hover and press, and a 2 px cream focus ring. Motion is restrained: short 120–160 ms color and border transitions on controls, one scripted rise for the homepage hero card, and full `prefers-reduced-motion` support.",
     "keyCharacteristics": [
       "Warm cream paper, sage-green ink, one error red; no other accents.",
       "Two type voices: Crimson Text for public display, DM Sans for product UI.",
       "Bordered, softly lifted cards on a tinted stage; flat paper everywhere else.",
-      "One scaling unit per surface (`--u` for framed screens, `--hu` for the homepage).",
-      "Explicit states: hover tints, 2 px green focus ring, disabled opacity, real error styling.",
-      "Compact layout at 1024 px and below with 44 px hit targets and stacked columns."
+      "Fluid signed-in shell: a 232 px sticky sage rail, reflowing into a compact top bar at 1024 px and a three-row bar at 560 px, beside a content column capped at 1112 px.",
+      "One scaling unit per surface (`--u` viewport fit on auth, `--u: 1px` on the signed-in shell, `--hu` on the homepage).",
+      "Explicit states: hover tints, 2 px focus ring, disabled opacity, pending `aria-busy`, real error styling and a skip link."
     ],
     "rules": [
-      { "name": "The Green Is Ink Rule", "body": "Prickly Sage `#294936` is the only brand accent and behaves like ink: it carries borders, labels, links, active states and primary fills. Nothing else introduces a hue.", "section": "colors" },
-      { "name": "The Warm Paper Rule", "body": "Framed products stand on Morning Haze inside a Sandstone canvas; panels and raised cards use Field `#fffefa` with a warm `--surface-line` border. No pure-white surfaces on management screens.", "section": "colors" },
-      { "name": "The Paper Stays Flat Rule", "body": "A surface earns `--surface-shadow` only if it is a panel or lifted card. Controls and inputs use borders and the Sage Tint scale instead of shadow.", "section": "elevation" }
+      {
+        "name": "The Green Is Ink Rule",
+        "body": "Prickly Sage `#294936` is the only brand accent and behaves like ink: it carries borders, labels, links, active states and primary fills. Nothing else introduces a hue. The sage rail inverts this relationship — sage is the field and cream is the ink.",
+        "section": "colors"
+      },
+      {
+        "name": "The Warm Paper Rule",
+        "body": "Auth frames stand on Morning Haze inside a Sandstone canvas; the signed-in product stands on Sandstone; panels and raised cards use Field `#fffefa` with a warm `--surface-line` border. No pure-white surfaces on management screens.",
+        "section": "colors"
+      },
+      {
+        "name": "The Paper Stays Flat Rule",
+        "body": "A surface earns `--surface-shadow` only if it is a panel or lifted card. Controls, inputs and the rail use borders and the Sage Tint scale instead of shadow.",
+        "section": "elevation"
+      }
     ],
     "dos": [
-      "Do compose every framed size with the project's existing scale unit and tokens (`calc(N * var(--u))` on framed screens, `calc(N * var(--hu))` on the homepage) so the 1440×1024 frame stays exact at 1×.",
-      "Do keep `#294936` as the only accent and `#ab0000` for errors only.",
-      "Do use Morning Haze fill and a 1 px border for management controls, moving to the green border plus `--field-ring` on focus.",
-      "Do raise hit targets to at least 44 px and stack columns at the 1024 px breakpoint.",
-      "Do keep the 2 px `:focus-visible` outline (2 px offset) on every interactive element, and any state clear without colour alone.",
-      "Do name lanes honestly in copy: Task Request, checkpoint, To-Do, In-Progress, In-Review, Done."
+      "**Do** compose auth sizes with `calc(N * var(--u))` against the viewport fit, compose homepage sizes with `calc(N * var(--hu))`, and keep `--u: 1px` on the fluid signed-in shell so it never scales like a frame.",
+      "**Do** keep `#294936` as the only accent and `#ab0000` for errors only.",
+      "**Do** use Morning Haze fill and a 1 px border for management controls, moving to the green border plus `--field-ring` on focus.",
+      "**Do** keep rail controls at 3:1 or better against sage with `--rail-line` (48% cream) and cream ink, reserving the 28% `--rail-divider` for the decorative identity rule.",
+      "**Do** keep the compact rail's DOM order equal to its visual order so keyboard focus follows the layout, and keep every compact rail control at 44 px.",
+      "**Do** raise hit targets to at least 44 px and stack columns at the 1024 px breakpoint.",
+      "**Do** show pending work with `aria-busy` and a disabled state, and show a distinct error for a failed project load rather than an empty state.",
+      "**Do** keep the 2 px `:focus-visible` outline (2 px offset) on every interactive element, and any state clear without colour alone.",
+      "**Do** name lanes honestly in copy: Task Request, checkpoint, To-Do, In-Progress, In-Review, Done."
     ],
     "donts": [
-      "Don't add Tailwind, a UI kit, or new colour, spacing or radius literals outside `globals.css` tokens.",
-      "Don't add a second accent hue, gradients beyond the nav tint, or hard shadows; depth comes from the soft warm `--surface-shadow` family.",
-      "Don't use Crimson Text inside the signed-in product or the Cactus Sandwich face anywhere except the footer wordmark.",
-      "Don't run SVGO on exported texture or grain assets, and don't replace supplied Figma assets with CSS equivalents.",
-      "Don't put `backdrop-filter` anywhere but the homepage nav pill, and always keep its opaque fallback.",
-      "Don't introduce page transitions, springy control motion or looping animation outside the existing hero and footer motions; respect `prefers-reduced-motion`."
+      "**Don't** add Tailwind, a UI kit, or new colour, spacing or radius literals outside `globals.css` tokens.",
+      "**Don't** add a second accent hue, gradients beyond the nav tint, or hard shadows; depth comes from the soft warm `--surface-shadow` family.",
+      "**Don't** use Crimson Text inside the signed-in product or the Cactus Sandwich face anywhere except the footer wordmark.",
+      "**Don't** run SVGO on exported texture or grain assets, and don't replace supplied Figma assets with CSS equivalents.",
+      "**Don't** put `backdrop-filter` anywhere but the homepage nav pill, and always keep its opaque fallback.",
+      "**Don't** introduce page transitions, springy control motion or looping animation outside the existing hero and footer motions; respect `prefers-reduced-motion`.",
+      "**Don't** use positive `tabindex` to repair focus order, and don't hide the signed-in user's email behind an ellipsis."
     ]
   }
 }
