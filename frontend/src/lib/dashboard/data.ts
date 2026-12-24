@@ -4,6 +4,7 @@
  */
 
 import { BackendError, getJson } from "@/lib/auth/backend";
+import { formatDate } from "@/lib/format";
 
 export type ProjectSummary = {
   id: number;
@@ -47,11 +48,6 @@ type TaskRequestRow = {
 
 const PROJECTS_SHOWN = 3;
 const REQUESTS_SHOWN = 3;
-const DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-});
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -127,7 +123,7 @@ export async function loadDashboard(sessionId: string): Promise<DashboardData> {
       title: request.title,
       projectName,
       statusLabel: statusLabel(request.status),
-      dateLabel: DATE_FORMAT.format(new Date(request.updated_at)),
+      dateLabel: formatDate(request.updated_at),
     }));
 
   return {
@@ -142,7 +138,7 @@ export async function loadDashboard(sessionId: string): Promise<DashboardData> {
       name: project.name,
       description: project.description,
       taskCount: taskCounts.get(project.id) ?? 0,
-      updatedLabel: DATE_FORMAT.format(new Date(project.updated_at)),
+      updatedLabel: formatDate(project.updated_at),
     })),
     taskRequests,
   };

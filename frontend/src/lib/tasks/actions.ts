@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { BackendError, sendJson } from "@/lib/auth/backend";
 import { actionCredentials } from "@/lib/auth/credentials";
+import { MAX_TITLE_LENGTH } from "@/lib/limits";
 
 /**
  * Server Actions for the task UI. The browser posts a form here; this runs on
@@ -26,6 +27,9 @@ function failure(error: unknown): string {
   if (!(error instanceof BackendError)) return GENERIC;
   if (error.kind === "unreachable") return UNREACHABLE;
   if (error.kind === "invalid_token") redirect("/api/auth/clear-session");
+  if (error.status === 429) {
+    return "Too many requests. Wait a moment and try again.";
+  }
   if (error.status === 403) return "You do not have permission to do that.";
   if (error.status === 400) return "That change is not allowed right now.";
   if (error.status === 404) return "That task no longer exists.";
@@ -49,6 +53,11 @@ export async function createTaskAction(
 
   if (projectId === null) return { error: GENERIC };
   if (!title) return { error: "Enter a task title." };
+  if (title.length > MAX_TITLE_LENGTH) {
+    return {
+      error: `Task titles can be ${MAX_TITLE_LENGTH} characters or fewer.`,
+    };
+  }
 
   let task: { id: number } | null;
   try {
@@ -106,6 +115,11 @@ export async function addCheckpointAction(
 
   if (projectId === null || taskId === null) return { error: GENERIC };
   if (!title) return { error: "Enter a checkpoint." };
+  if (title.length > MAX_TITLE_LENGTH) {
+    return {
+      error: `Checkpoints can be ${MAX_TITLE_LENGTH} characters or fewer.`,
+    };
+  }
 
   try {
     await sendJson(

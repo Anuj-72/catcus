@@ -3,6 +3,8 @@
 import { redirect } from "next/navigation";
 import { BackendError, sendJson } from "@/lib/auth/backend";
 import { actionCredentials } from "@/lib/auth/credentials";
+import { isValidEmail } from "@/lib/auth/validation";
+import { MAX_EMAIL_LENGTH, MAX_TITLE_LENGTH } from "@/lib/limits";
 
 /**
  * Server Actions for the projects UI. The browser posts a form here; this runs
@@ -25,6 +27,9 @@ function failure(error: unknown, subject: "project" | "member"): string {
   if (!(error instanceof BackendError)) return GENERIC;
   if (error.kind === "unreachable") return UNREACHABLE;
   if (error.kind === "invalid_token") redirect("/api/auth/clear-session");
+  if (error.status === 429) {
+    return "Too many requests. Wait a moment and try again.";
+  }
   if (error.status === 403) {
     return `Only the project Admin can change this ${subject}.`;
   }
@@ -52,19 +57,26 @@ export async function createProjectAction(
   const values = { name, description };
 
   if (!name) return { error: "Enter a project name.", ...values };
+  if (name.length > MAX_TITLE_LENGTH) {
+    return {
+      error: `Project names can be ${MAX_TITLE_LENGTH} characters or fewer.`,
+      ...values,
+    };
+  }
 
-  let project: { id: number };
+  let project: { id: number } | null;
   try {
-    project = (await sendJson<{ id: number }>(
+    project = await sendJson<{ id: number }>(
       "/api/projects",
       "POST",
       sessionId,
       csrfToken,
       values,
-    ))!;
+    );
   } catch (error) {
     return { error: failure(error, "project"), ...values };
   }
+  if (!project) return { error: GENERIC, ...values };
 
   redirect(`/projects/${project.id}`);
 }
@@ -81,6 +93,12 @@ export async function updateProjectAction(
 
   if (projectId === null) return { error: GENERIC, ...values };
   if (!name) return { error: "Enter a project name.", ...values };
+  if (name.length > MAX_TITLE_LENGTH) {
+    return {
+      error: `Project names can be ${MAX_TITLE_LENGTH} characters or fewer.`,
+      ...values,
+    };
+  }
 
   try {
     await sendJson(
@@ -136,6 +154,12 @@ export async function addMemberAction(
 
   if (projectId === null) return { error: GENERIC, email };
   if (!email) return { error: "Enter an email address.", email };
+  if (email.length > MAX_EMAIL_LENGTH) {
+    return { error: "That email address is too long.", email };
+  }
+  if (!isValidEmail(email)) {
+    return { error: "Enter a valid email address.", email };
+  }
 
   try {
     await sendJson(
