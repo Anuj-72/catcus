@@ -1,9 +1,10 @@
 # Verification results
 
-Last run: 2026-12-19, Next.js 16.4.6 dev server, Chromium (Playwright). All three
-framed screens are captured at their frame size, 1440×1024, with
-`deviceScaleFactor: 2`, so every screenshot is 2880×2048 — the same size as its
-Figma export.
+Last run: 2026-12-24, Next.js 16.4.6 production build (`next start`), Chromium
+(Playwright). Captures are 1440×1024 with `deviceScaleFactor: 2`, so every
+screenshot is 2880×2048 — the same size as its Figma export. The auth screens are
+still captured against their frames; the signed-in dashboard is now the fluid
+sage-rail shell, while its reference still shows the old fixed-frame demo layout.
 
 ## Current totals
 
@@ -12,18 +13,20 @@ Figma export.
 | Django tests | 74/74 pass |
 | V1 verification (`check:v1`, two users, two projects) | 36/36 pass |
 | Functional (`check:functional`) | 70/70 pass |
-| Geometry (`check:geometry`) | 204/204 assertions pass |
+| Geometry (`check:geometry`) | 202/202 assertions pass |
 | Responsive (`check:responsive`) | 88/88 viewport checks pass |
-| Visual (`check:visual`) | signup 5.62 %, login 5.82 %, dashboard 9.30 % differing pixels |
+| Visual (`check:visual`) | signup 5.62 %, login 5.82 %, dashboard 16.74 % differing pixels |
 | Lint / `tsc` / `next build` | 0 errors; 13 `no-img-element` warnings; build pass |
 
-The dashboard figure is larger than the 1.35 % baseline below because the Figma
-reference still shows the pre-live-data dashboard (demo metrics, activity feed,
-reminder and the removed buttons), while the build now renders only the signed-in
-user's persisted data. The detailed sections below are the 2026-12-06 baseline
-analysis of the framed screens; the 2026-12-19 run carries the small additional
-auth delta from raising `--auth-placeholder` from `#b8b8b8` to `#657068` for AA
-contrast (documented in `DEVIATIONS.md`).
+The dashboard figure is larger than the 1.35 % baseline below for two reasons: the
+Figma reference still shows the pre-live-data dashboard (demo metrics, activity
+feed, reminder and the removed buttons), and the build now renders the signed-in
+fluid sage-rail shell (232 px sticky rail, 1112 px content column, shrinking
+681/330 split) instead of the scaled 1440×1024 frame. The diff image records that
+redesign, not a regression. The detailed sections below are the 2026-12-06 baseline
+analysis; the 2026-12-19 run carried the small additional auth delta from raising
+`--auth-placeholder` from `#b8b8b8` to `#657068` for AA contrast (documented in
+`DEVIATIONS.md`).
 
 ## 1. Visual diff vs Figma
 
@@ -163,19 +166,22 @@ walks every glyph left of the shared right edge out of alignment. That is the sa
 class of metric difference the dashboard records, and it is why the label band still
 reads 39/255; it is not the rule.
 
-## 2. Geometry assertions — 211/211 passed
+## 2. Geometry assertions — 202/202 passed
 
-`node scripts/geometry-check.mjs`, tolerance ±0.5 px, every framed screen
-measured at 1440×1024 where `--u` is exactly 1. The dashboard contributes 100 of
-the 211. Highlights:
+`node scripts/geometry-check.mjs`, tolerance ±0.5 px. The auth screens are
+measured against their 1440×1024 frames where `--u` is exactly 1; the signed-in
+dashboard is measured at 1440×1024 in the fluid shell (232 px rail, 1112 px
+content column, 681/330 split, 330×144 cards, 85 px project rows, 102 px request
+entries), with data-dependent rows asserted structurally. Highlights of the auth
+and shared style groups:
 
 | Group | Result |
 |---|---|
 | Auth frame 1440×1024; left panel (24, 19, 690, 986) with the 300×86 logo at (64, 93), the 400 mascot at (64, 249) and the three tagline vectors at (62, 717), (62, 827) and (233, 818) | pass |
 | Login: form box (720, 19, 690, 986); header 221 tall at 103.5; 40px block gaps; socials 250×60 with a 14px gap; divider 28 tall with its label centred; email/password 514×60, 30 apart; checkbox row 23; CTA 514×59, 30 below; footer 28 | pass |
 | Create: same box; header 221.867 tall at 58.066; name row 250×60 with a 14px gap; 30px form rows; footer inside the form | pass |
-| Dashboard: frame 1440×1024; sidebar (10, 10, 300, 1004); wordmark (35, 38, 250, 72); identity row (35, 936, 250, 50) with the avatar (235, 936, 50, 50); main (316, 10, 1114, 1004); account bar (317, 11, 1114, 60) with its breadcrumb inset 40 and Log out (1289, 21, 102, 40); content (317, 71, 1112, 942) | pass |
-| Dashboard sections: welcome (357, 103, 1032, 104) with New project right-aligned at 1389; metrics (357, 235, 1032, 144) with cards at 357 / 708 / 1059; projects column (357, 407, 681, 409) and activity column (1059, 407, 330, 409); both lists at y 464, 681×352 and 330×352; table header 50, project rows 515 / 600 / 685 at 85 tall, badge (801, 73×30); activity entries 102 tall at 465 / 567 / 669; reminder (357, 844, 1032, 115) with Review access right-aligned at 1361 | pass |
+| Dashboard shell: 1440×1024; 232px sage rail at (0,0) with the 148×42.624 wordmark at (20,22), 200×40 `ProjectSwitcher` at (16,80.6), two 200×42 nav rows at y 136.6 / 182.6, identity block (16,878,200,72) with its 36×36 avatar at (16,895) and Log out (16,966,200,40); 1208px main column at x 232; 1112px content column at x 280 | pass |
+| Dashboard sections: welcome (320,32,1032,104); summary (320,164,1032,144) with 330×144 cards at x 320 / 671 / 1022; projects column (320,336,681,409) and requests column (1022,336,330,409); both lists at y 393, 681×352 and 330×352; 41px headings with a 16px heading→list gap; 50px table header at x 321; first 85px project row at y 444; 102px request entry at x 1023 | pass |
 | Computed styles: auth Welcome vector 175×34; instructions 350×19 and 408.435×14.867 with their copy; CTA DM Sans 400; dashboard headline and metric figures DM Sans 200 at 50px, project names 300, `font-variation-settings: "opsz" 14` | pass |
 
 ## 3. Functional checklist — 34/34 passed
@@ -200,16 +206,17 @@ three dashboard identity checks read there rather than from the old header.
 
 ## 4. Responsive / overflow — 88/88 passed
 
-`node scripts/responsive-check.mjs` audits ten views (home, signup, login,
-login-error, dashboard, projects, project detail, task list, task detail,
-request list, request detail) at eight viewport sizes. Five desktop widths
-(1920×1080, 1600×900, 1440×900, 1366×768, 1280×800) keep the fixed frames with
-no document scrollbars and the stage inside the viewport; the homepage is
-allowed to scroll vertically by design. Three compact widths (1024×768,
-768×1024, 390×844) switch to the reflowing layout: no horizontal overflow, the
-stage spans the viewport, visible text is at least 13px and pointer targets are
-at least 44px. The sidebar becomes a top bar, management columns stack, auth
-drops the decorative panel, and the homepage is a single column.
+`node scripts/responsive-check.mjs` audits the homepage, signup, login,
+login-error, dashboard, projects, project detail, task list, task detail, request
+list and request detail (signup/login plus seven signed-in routes; 88 checks) at
+eight viewport sizes. Five desktop widths (1920×1080, 1600×900, 1440×900,
+1366×768, 1280×800) assert no horizontal overflow and the stage inside the client
+width; vertical scrolling is expected on the homepage and the fluid signed-in
+shell. Three compact widths (1024×768, 768×1024, 390×844) switch to the reflowing
+layout: no horizontal overflow, the stage spans the viewport, visible text is at
+least 13px and pointer targets are at least 44px. The sidebar becomes a compact
+top bar (three rows at 560px and below), management columns stack, auth drops the
+decorative panel, and the homepage is a single column.
 
 ## 5. Performance (production build)
 
