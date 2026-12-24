@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { BackendError, sendJson } from "@/lib/auth/backend";
 import { actionCredentials } from "@/lib/auth/credentials";
+import { MAX_TITLE_LENGTH } from "@/lib/limits";
 
 /**
  * Server Actions for the Task Request UI. The browser posts a form here; this
@@ -26,6 +27,9 @@ function failure(error: unknown): string {
   if (!(error instanceof BackendError)) return GENERIC;
   if (error.kind === "unreachable") return UNREACHABLE;
   if (error.kind === "invalid_token") redirect("/api/auth/clear-session");
+  if (error.status === 429) {
+    return "Too many requests. Wait a moment and try again.";
+  }
   if (error.status === 403) return "You do not have permission to do that.";
   if (error.status === 400) return "That request cannot change now.";
   if (error.status === 404) return "That request no longer exists.";
@@ -49,6 +53,11 @@ export async function submitRequestAction(
 
   if (projectId === null) return { error: GENERIC };
   if (!title) return { error: "Enter a request title." };
+  if (title.length > MAX_TITLE_LENGTH) {
+    return {
+      error: `Request titles can be ${MAX_TITLE_LENGTH} characters or fewer.`,
+    };
+  }
   if (!description) return { error: "Describe the request." };
 
   let request: { id: number } | null;
@@ -82,6 +91,11 @@ export async function updateRequestAction(
 
   if (projectId === null || requestId === null) return { error: GENERIC };
   if (!title) return { error: "Enter a request title." };
+  if (title.length > MAX_TITLE_LENGTH) {
+    return {
+      error: `Request titles can be ${MAX_TITLE_LENGTH} characters or fewer.`,
+    };
+  }
   if (!description) return { error: "Describe the request." };
 
   try {

@@ -6,6 +6,10 @@
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+export function isValidEmail(value: string): boolean {
+  return EMAIL.test(value.trim());
+}
+
 export type SignupInput = {
   firstName: string;
   lastName: string;
@@ -17,7 +21,7 @@ export type SignupInput = {
 export function validateSignup(input: SignupInput): string | null {
   if (!input.firstName.trim()) return "Enter your first name.";
   if (!input.lastName.trim()) return "Enter your last name.";
-  if (!EMAIL.test(input.email.trim())) return "Enter a valid email address.";
+  if (!isValidEmail(input.email)) return "Enter a valid email address.";
   if (input.password.length < 8) {
     return "Password must be at least 8 characters.";
   }

@@ -60,18 +60,8 @@ export async function fetchAll<T>(path: string, sessionId: string): Promise<T[]>
   }
 }
 
-const DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-});
-
 export function roleLabel(role: ProjectRole): string {
   return role === "admin" ? "Admin" : "Team Member";
-}
-
-export function formatDate(value: string): string {
-  return DATE_FORMAT.format(new Date(value));
 }
 
 export function listProjects(sessionId: string): Promise<Project[]> {
