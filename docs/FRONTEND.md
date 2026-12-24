@@ -311,16 +311,20 @@ column; each section is its own component under `components/dashboard/`:
   sage rail and the scrolling content column. The dashboard, project, task and request
   screens render inside it, so the shell lives in `Workspace.module.css` once.
 - `Sidebar.tsx` — the 232px textured sage rail: the 148px-wide wordmark (250:72 ratio) inside
-  a brand link to `/dashboard`, the `ProjectSwitcher`, a `<nav>` with two 42px rows (Overview,
-  Projects; the current one filled cream), and the identity block plus Log out button pinned
-  to the bottom edge — the 36px initials disc, name and address (wrapped before the `@`).
+  a brand link to `/dashboard` with hover and press rail tints, the `ProjectSwitcher`, a
+  `<nav aria-label="Primary">` with two 42px rows (Overview, Projects; the current one filled
+  cream), and the identity block plus Log out button pinned to the bottom edge — the 36px
+  initials disc, name and address (wrapped before the `@`).
 - `ProjectSwitcher.tsx` — a labelled select of the user's projects that navigates to the
-  chosen project; shows an error message and "Try again" (`router.refresh()`) when the
-  project list failed to load, and an empty state with a "Create one" link when there are no
-  projects.
+  chosen project. The picked project stays shown while the route transition runs, the select
+  is disabled and `aria-busy` until it lands, and its `title` names the current project and
+  role. Shows an error message and "Try again" (`router.refresh()`) when the project list
+  failed to load, and an empty state with a "Create one" link when there are no projects.
 - `WelcomeHeader.tsx` — the 50px ExtraLight headline and its subline.
 - `StatCard.tsx` — one of three 330×144 summary cards: the user's project, task and task
-  request counts. Cards shrink below 330px so the row never overflows the content column.
+  request counts. Cards shrink below 330px so the row never overflows the content column,
+  and in the compact layout they size to their content instead of inheriting the desktop
+  flex-basis as a height.
 - `ProjectTable.tsx` — the 681×352 bordered list: a `#E9EBED` header row, up to three 85px
   project rows (name, description, task count, last updated) and the 45px footnote. Each name
   links to `/projects/[id]`. Rows carry table roles. With no projects it renders one
@@ -397,6 +401,8 @@ labels, while status badges and filter pills are fully rounded. `/projects` adds
 header with the project count, a monogram tile per project, the role badge and a trailing
 arrow. `/projects/[id]` makes Tasks the filled header CTA beside the outline Requests link,
 shows the member count in the Members header and gives each member an initials avatar. The
+member address wraps before the `@` and anywhere else it does not fit instead of
+ellipsising, so the full email and join date stay legible at compact widths; the
 Delete project panel keeps the neutral card surface and only reveals the error border on
 hover or focus-within; its confirm button stays an outline until enabled and hovered/active.
 Back links are 34 px bordered chips.
