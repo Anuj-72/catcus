@@ -9,18 +9,19 @@ stores accounts in PostgreSQL and owns the session and authorization.
 | Homepage | `4:2` | `/` (public, no session) |
 | Create Account | `82:673` | `/signup` |
 | Login | `45:234` | `/login` |
-| Dashboard | `144:125` | `/dashboard` (session required) |
-| Projects | none; reuses the dashboard frame | `/projects` (session required) |
-| Project detail | none; reuses the dashboard frame | `/projects/[id]` (session required) |
-| Tasks | none; reuses the dashboard frame | `/projects/[id]/tasks` (session required) |
-| Task detail | none; reuses the dashboard frame | `/projects/[id]/tasks/[taskId]` (session required) |
-| Task Requests | none; reuses the dashboard frame | `/projects/[id]/requests` (session required) |
-| Task Request detail | none; reuses the dashboard frame | `/projects/[id]/requests/[requestId]` (session required) |
+| Dashboard | `144:125` (redesigned) | `/dashboard` (session required) |
+| Projects | none; signed-in shell | `/projects` (session required) |
+| Project detail | none; signed-in shell | `/projects/[id]` (session required) |
+| Tasks | none; signed-in shell | `/projects/[id]/tasks` (session required) |
+| Task detail | none; signed-in shell | `/projects/[id]/tasks/[taskId]` (session required) |
+| Task Requests | none; signed-in shell | `/projects/[id]/requests` (session required) |
+| Task Request detail | none; signed-in shell | `/projects/[id]/requests/[requestId]` (session required) |
 
-The login, create account and dashboard frames are all 1440×1024 at 1×, so their Figma px are
-CSS px as written. The homepage is a 1440-wide scrolling page at 1× with its own scale unit.
-There is no error-state frame in the current design; the red border and message are covered in
-`DEVIATIONS.md`.
+The login and create account frames are 1440×1024 at 1×, so their Figma px are CSS px as
+written. The signed-in product replaced its scaled `144:125` frame with a fluid sage-rail shell
+(`--u` pinned to 1 px), described under "The `--u` scale unit". The homepage is a 1440-wide
+scrolling page at 1× with its own scale unit. There is no error-state frame in the current
+design; the red border and message are covered in `DEVIATIONS.md`.
 
 ## Run it
 
@@ -66,7 +67,7 @@ src/
     auth/                   AuthPanel, AuthHeader, DividerOr, SignupForm, LoginForm
     ui/                     TextField, Checkbox, PrimaryButton, SecondaryButton,
                             SocialButton, Badge, BackLink, FormError
-    dashboard/              Workspace, Sidebar, AccountBar, WelcomeHeader, StatCard,
+    dashboard/              Workspace, Sidebar, ProjectSwitcher, WelcomeHeader, StatCard,
                             ProjectTable, TaskRequestList, SectionHeading, LogoutButton
     projects/               ProjectForm, AddMemberForm, RemoveMemberForm,
                             DeleteProjectForm
@@ -141,8 +142,9 @@ dashboard therefore ships no bitmap at all. `frontend/design/dashboard/README.md
 ## The `--u` scale unit
 
 **Every framed screen is 1440×1024 at 1×**, so its Figma px are CSS px as
-written: the login (`45:234`), create account (`82:673`) and dashboard
-(`144:125`) frames.
+written: the login (`45:234`) and create account (`82:673`) frames. The
+signed-in product is fluid and pins `--u` to `1px` in `Workspace.module.css`, so
+its design px are plain CSS px too.
 
 ```css
 :root {
@@ -155,8 +157,7 @@ Every dimension is written as `calc(<framePx> * var(--u))`, so the whole design
 scales proportionally with the window. Because the unit is the **smaller** of the
 two fits, the frame always fits both axes.
 
-The auth subtree and the dashboard each override `--u` with the same fit on their
-own stage:
+The auth subtree overrides `--u` with the same fit on its own stage:
 
 ```css
 .stage {
@@ -171,10 +172,12 @@ The stage is `position: fixed; inset: 0`, so it always covers the window and any
 letterboxing is the frame's own `#F2F2F7`, not the cream app background. Inside
 it the 1440×1024 frame is centred, so every value is a plain frame coordinate:
 the auth frames hold the shared 690×986 left panel at (24,19) and the 690×986
-form box at (720,19), and the dashboard holds its 300×1004 sidebar at (10,10) and
-1114×1004 main box at (316,10).
+form box at (720,19). The signed-in shell is not fixed: `Workspace` fills the viewport
+with a 232 px sticky sage rail and a content column capped at 1112 px, and the page scrolls
+vertically when the content is taller than the window (the management routes scroll at every
+desktop height; the dashboard scrolls below 801 px tall).
 
-| Window | Auth and dashboard `--u` | Frame |
+| Window | Auth `--u` | Auth frame |
 |---|---|---|
 | 1440×1024 | 1px | 1440×1024, pixel-exact |
 | 1366×768 | 0.75px | 1080×768, centred horizontally |
@@ -183,29 +186,33 @@ form box at (720,19), and the dashboard holds its 300×1004 sidebar at (10,10) a
 
 A width-only unit (`100vw / 1440`) overflowed vertically as soon as the window
 was shorter than the frame, and that vertical scrollbar then made `100vw` wider
-than the client area, adding a horizontal one too. Above 1024px nothing overflows,
-so no scrollbars appear at any size; `npm run check:responsive` asserts that on the
-three auth views, the dashboard and the project, task and request routes across
-five desktop viewports, and the compact rules below at 1024, 768 and 390.
+than the client area, adding a horizontal one too. Above 1024px the auth frames fit
+both axes; the signed-in shell and the homepage scroll vertically by design and must show
+no horizontal overflow. `npm run check:responsive` asserts that on the three auth views,
+the homepage, the dashboard and the project, task and request routes across five desktop
+viewports, and the compact rules below at 1024, 768 and 390.
 
-Every 1× frame draws its 1px strokes as one CSS px, so borders are
+Every auth frame draws its 1px strokes as one CSS px, so borders are
 `calc(1 * var(--u))` throughout. The homepage is a scrolling page and is the one
 place that uses a different unit (`--hu`, below).
 
 ## Compact layout (`max-width: 1024px`)
 
-Below desktop the fixed 1440×1024 frames reflow instead of scaling down to unreadable
-sizes. `Workspace` and the auth stage become normal scrolling columns with a readable base
-unit (`--u: 1.05px` in the signed-in views, `1px` in the auth forms): the sidebar becomes a
-two-row top bar (wordmark + nav, then identity), the account bar keeps its rule at 100%
-width, and each management screen's 681/330 columns stack into one 100% column capped at
-860px. Auth hides the decorative `AuthPanel` and centres the form in a 480px card with
-stacked social buttons and name fields. The homepage switches to a single-column flow:
-logo and CTA only in the header (the nav pill is hidden), fluid hero title and aspect-ratio
-scene, wrapped trusted logos, stacked point cards and a stacked footer without the
-decorative cactus. Compact controls are at least 44px tall, visible text is at least 13px,
-and the tokens and focus rings are unchanged. Desktop geometry and visuals above 1024px are
-untouched.
+Below desktop the fixed auth frames reflow instead of scaling down to unreadable
+sizes, and the signed-in rail becomes a compact top bar. The auth stage stays a normal
+scrolling column with a readable base unit (`1px` in the auth forms). The signed-in
+`Workspace` already works in plain pixels: the 232 px rail becomes a static top bar with
+two rows (`brand switch`, then `nav identity logout`), and at **560 px and below** it
+reflows to three rows (`brand switch`, `nav nav`, `identity logout`) with the identity
+divider restored. DOM order matches that visual order in both layouts. The management
+screens' 681/330 columns stack into one 100% column capped at 860 px. Auth hides the
+decorative `AuthPanel` and centres the form in a 480 px card with stacked social buttons
+and name fields. The homepage switches to a single-column flow: logo and CTA only in the
+header (the nav pill is hidden), fluid hero title and aspect-ratio scene, wrapped trusted
+logos, stacked point cards and a stacked footer without the decorative cactus. Compact
+controls are at least 44 px tall (including the skip link), visible text is at least 13 px,
+and the tokens and focus rings are unchanged. Desktop geometry and visuals above 1024 px are
+untouched by the compact rules.
 
 ## Homepage
 
@@ -294,24 +301,26 @@ is the only spacing difference between the two.
 
 ## Dashboard
 
-`/dashboard` is session-gated and keeps the `144:125` layout and visual language while
-rendering only the signed-in user's persisted data. `Dashboard.module.css` holds the fixed
-stage, the 1440×1024 frame, the 1114×1004 main box and the 1032-wide content column at x 357;
-each section is its own component under `components/dashboard/`:
+`/dashboard` is session-gated and renders the signed-in fluid shell in place of the old
+scaled `144:125` frame, keeping the same visual language (DM Sans, cream/sage, bordered
+panels) while rendering only the signed-in user's persisted data. `Workspace.module.css` holds
+the shell (`--u: 1px`, `min-height: 100vh`), the 232px sage rail and the 1112px-capped content
+column; each section is its own component under `components/dashboard/`:
 
-- `Workspace.tsx` — the shared signed-in frame: the fixed 1440×1024 stage, sidebar, 60px
-  account bar and the scrolling 1032-wide content column. The dashboard and both projects
-  screens render inside it, so the measured boxes live in `Workspace.module.css` once.
-- `Sidebar.tsx` — the 300×1004 textured panel: the 250×72 wordmark, a `<nav>` with two
-  250×48 rows, Overview and Projects (the current one filled cream), and the signed-in identity
-  block pinned to the bottom edge — the initials disc (50×50) on the left of the user's name and
-  address.
-- `AccountBar.tsx` — the 60px top bar: the breadcrumb passed by the page ("Workspace / Overview"
-  on the dashboard), "Personal account" and the 102×40 Log out button, which is the real
-  `logoutAction` form; its bottom rule uses `--auth-line`.
+- `Workspace.tsx` — the shared signed-in shell: a "Skip to main content" link, the sticky
+  sage rail and the scrolling content column. The dashboard, project, task and request
+  screens render inside it, so the shell lives in `Workspace.module.css` once.
+- `Sidebar.tsx` — the 232px textured sage rail: the 148px-wide wordmark (250:72 ratio) inside
+  a brand link to `/dashboard`, the `ProjectSwitcher`, a `<nav>` with two 42px rows (Overview,
+  Projects; the current one filled cream), and the identity block plus Log out button pinned
+  to the bottom edge — the 36px initials disc, name and address (wrapped before the `@`).
+- `ProjectSwitcher.tsx` — a labelled select of the user's projects that navigates to the
+  chosen project; shows an error message and "Try again" (`router.refresh()`) when the
+  project list failed to load, and an empty state with a "Create one" link when there are no
+  projects.
 - `WelcomeHeader.tsx` — the 50px ExtraLight headline and its subline.
 - `StatCard.tsx` — one of three 330×144 summary cards: the user's project, task and task
-  request counts.
+  request counts. Cards shrink below 330px so the row never overflows the content column.
 - `ProjectTable.tsx` — the 681×352 bordered list: a `#E9EBED` header row, up to three 85px
   project rows (name, description, task count, last updated) and the 45px footnote. Each name
   links to `/projects/[id]`. Rows carry table roles. With no projects it renders one
@@ -319,6 +328,12 @@ each section is its own component under `components/dashboard/`:
 - `TaskRequestList.tsx` — the 330×352 bordered list of up to three recent 102px task request
   entries (title, project, status and date) and a 44px footer.
 - `SectionHeading.tsx` — the two 41px column headings.
+
+The dashboard's two content columns (681 and 330, 21 apart) and the management screens'
+`.mainColumn`/`.sideColumn` (`flex: 0 1 auto`) shrink below their design width when the
+content column is narrower than their sum, so 1280–1366 px desktop windows show no horizontal
+overflow; the page scrolls vertically instead. The rail stays sticky, so its identity and Log
+out remain in view while the content scrolls.
 
 `lib/dashboard/data.ts` runs on the server: `loadDashboard()` calls `GET /api/projects` with the
 stored session, pages through the project list, and reads each project's task and task request
@@ -336,7 +351,7 @@ tracking value.
 ## Projects
 
 There is no Figma frame for these routes. Both pages render inside `Workspace`, so they keep the
-dashboard's frame, sidebar, account bar, 1032-wide content column, type scale and tokens. All
+signed-in sage rail, content column, type scale and tokens. All
 mutation goes through Server Actions; the browser never calls Django.
 
 - `/projects` lists every project the signed-in user belongs to, each row linking to its detail
@@ -388,8 +403,8 @@ Back links are 34 px bordered chips.
 
 ## Tasks
 
-There is no Figma frame for these routes; they reuse the projects pages' `Workspace` frame,
-1032-wide content column, panels and tokens. The browser never calls Django: reads are Server
+There is no Figma frame for these routes; they reuse the projects pages' `Workspace` shell,
+content column, panels and tokens. The browser never calls Django: reads are Server
 Components and every mutation is a Server Action.
 
 - `/projects/[id]/tasks` loads the project, its members and the task list server-side. Rows carry
@@ -428,7 +443,7 @@ Components and every mutation is a Server Action.
 
 ## Task Requests
 
-These routes reuse the same `Workspace` frame, card headers, task rows, badges and thread styles,
+These routes reuse the same `Workspace` shell, card headers, task rows, badges and thread styles,
 including author avatars in the thread and a ruled "Task request list" header with count above the
 status toolbar. Reads are Server Components; every mutation is a Server Action.
 
@@ -467,20 +482,22 @@ Start the full stack first (`cd frontend && npm run up`, default port 3000). The
 default to `BASE_URL=http://localhost:3100`; override it if your port differs.
 
 ```bash
-BASE_URL=http://localhost:3000 npm run check:geometry     # 204 box/style assertions, +-0.5 px
+BASE_URL=http://localhost:3000 npm run check:geometry     # 202 box/style assertions, +-0.5 px
 BASE_URL=http://localhost:3000 npm run check:functional   # auth, projects and task journey
 BASE_URL=http://localhost:3000 npm run check:visual       # frame-size screenshots + pixelmatch
-BASE_URL=http://localhost:3000 npm run check:responsive   # desktop frames + compact reflow (8 sizes)
+BASE_URL=http://localhost:3000 npm run check:responsive   # fluid shell + compact reflow (8 sizes)
 BASE_URL=http://localhost:3000 npm run check:v1           # two users, two projects, API matrix and UI journeys
 ```
 
-`check:geometry` measures every framed screen at 1440×1024 (its frame size, where `--u` is
-exactly 1) and asserts its boxes and computed styles. The dashboard's data-dependent rows are
-asserted structurally (row height, empty state, one to three task request entries) rather than
-by a fixed row count. The projects, tasks and task request screens have no reference frame, so
-they have no frame-coordinate assertions; the geometry script checks only their shared control
-heights (compact CTA, filter pill, form field and select) and the form's top clearance
-(8 px), and the functional journey and responsive audit cover the rest.
+`check:geometry` measures the auth frames at 1440×1024 (their frame size, where `--u` is exactly
+1) and the signed-in dashboard at 1440×1024 in the fluid shell (232px rail, 1112px content
+column, 681/330 split, 330×144 summary cards), asserting its boxes and computed styles. The
+dashboard's data-dependent rows are asserted structurally (row height, empty state, one to
+three task request entries) rather than by a fixed row count. The projects, tasks and task
+request screens have no reference frame, so they have no frame-coordinate assertions; the
+geometry script checks only their shared control heights (compact CTA, filter pill, form field
+and select) and the form's top clearance (8 px), and the functional journey and responsive
+audit cover the rest.
 
 `check:functional` also drives the project, task and task request journeys through the UI: create
 and edit a project, add a member, see the dashboard row link, create a task with an assignee, add
@@ -491,9 +508,11 @@ it into an assigned task, reject another with a reason, remove the member to see
 unassigned and their request history retained, and delete the project through the typed-name
 form. `check:responsive` seeds a project, task and request through the API (registering a
 throwaway Team Member for the request), audits the home, auth, dashboard, project list/detail,
-task list/detail and request list/detail routes at five desktop and three compact viewports
-(no desktop scrollbars; compact no horizontal overflow, text >= 13px and 44px targets), and
-removes the project again. `check:v1` signs up two fresh users, gives each a project of
+task list/detail and request list/detail routes at five desktop and three compact viewports.
+On desktop the shell is fluid: the routes must have no horizontal overflow, the stage must sit
+inside the client width and no scrollbar may widen the content column; vertical scrolling is
+expected. Compact viewports assert no horizontal overflow, text >= 13px and 44px targets.
+The script removes the project again. `check:v1` signs up two fresh users, gives each a project of
 their own, joins one to the other's project, and asserts the permission matrix and project isolation
 through the API (`401` without a session, `404` for non-members, `403` for Admin-only actions) and
 through the interface. It then drives the full Task Request lifecycle and task review flow through
@@ -502,8 +521,9 @@ the project to verify the cascade while the other project stays intact. `check:v
 `deviceScaleFactor: 2`, so each screenshot is 2880×2048, and writes
 `frontend/visual-checks/mine/<view>.png`; each view also gets a diff at
 `frontend/visual-checks/diff/<view>.png` and a percentage of differing pixels. The dashboard's
-reference export shows demo content, so its diff now records the live-data difference rather than
-a regression.
+reference export shows demo content and the old fixed-frame shell, while the build now renders
+the live data inside the fluid sage-rail shell, so its diff records the redesign difference
+rather than a regression.
 
 Expected acceptable differences: font anti-aliasing, grain speckle (phase, not
 amplitude) and sub-pixel border snapping.

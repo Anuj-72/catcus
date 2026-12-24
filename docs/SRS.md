@@ -41,7 +41,7 @@ The dashboard now reads persisted project, task and task request data. The earli
 
 ### 2.3 Existing verification and deployment notes
 
-The repository includes Django tests and frontend scripts for authentication and route/cookie behavior, geometry, visual comparison, responsive overflow and the signed-in project, task and Task Request journeys. V1 verification is complete: 74 Django tests, 36 two-user checks across two projects (`check:v1`), 70 functional checks, 204 geometry assertions and 88 responsive viewport checks pass, and the visual diffs are recorded in `frontend/visual-checks/RESULTS.md`.
+The repository includes Django tests and frontend scripts for authentication and route/cookie behavior, geometry, visual comparison, responsive overflow and the signed-in project, task and Task Request journeys. V1 verification is complete: 74 Django tests, 36 two-user checks across two projects (`check:v1`), 70 functional checks, 202 geometry assertions and 88 responsive viewport checks pass, and the visual diffs are recorded in `frontend/visual-checks/RESULTS.md`.
 
 Production runs on Vercel Services (public Next.js `web`, private Django `api`) with Neon PostgreSQL, and the authentication port is verified end to end. Preview deployments cannot authenticate unless Preview-scoped database and secret variables are added.
 
