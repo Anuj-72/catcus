@@ -1,8 +1,11 @@
 /**
- * Responsive check. Desktop widths (above 1024px) keep the fixed frames and
- * must show no document scrollbars. Compact widths (1024px and below) reflow
- * into a scrolling page and must have no horizontal overflow, readable text
- * (>= 13px) and 44px touch targets.
+ * Responsive check. The signed-in shell is fluid: desktop widths (above
+ * 1024px) keep a sticky 232px sage rail beside a content column capped at
+ * 1112px, and the content scrolls vertically by design, like the homepage.
+ * Desktop must show no horizontal overflow and keep the stage inside the
+ * client width (no unit/viewport mismatch). Compact widths (1024px and below)
+ * reflow into a scrolling page and must have no horizontal overflow, readable
+ * text (>= 13px) and 44px touch targets.
  * Usage: node scripts/responsive-check.mjs
  */
 import { chromium } from "@playwright/test";
@@ -118,19 +121,14 @@ const audit = async (label, viewport, path) => {
   const m = await measure();
 
   const overflowX = m.scrollWidth > m.clientWidth || (compact && m.mainOverflowX);
-  // Desktop keeps no scrollbars. Homepage scrolls by design; compact pages
-  // scroll vertically by design.
-  const overflowY = m.scrollHeight > m.clientHeight;
+  // Vertical scrolling is by design on every route: the homepage and the
+  // fluid signed-in shell both grow past short desktop viewports.
   const unitFits = m.innerWidth - m.clientWidth <= 0;
   const stageFits =
     m.stage !== null &&
     m.stage.left >= -0.5 &&
     m.stage.top >= -0.5 &&
     m.stage.left + m.stage.width <= m.clientWidth + 0.5;
-  const stageFitsDesktop =
-    stageFits &&
-    m.stage.top + m.stage.height <= m.clientHeight + 0.5 &&
-    !overflowY;
 
   const fontOk = !compact || (m.minFont !== null && m.minFont >= MIN_FONT);
   const targetsOk = !compact || m.smallTargets.length === 0;
@@ -138,10 +136,8 @@ const audit = async (label, viewport, path) => {
   let pass;
   if (compact) {
     pass = !overflowX && stageFits && fontOk && targetsOk;
-  } else if (label === "home") {
-    pass = !overflowX && stageFits;
   } else {
-    pass = !overflowX && unitFits && stageFitsDesktop;
+    pass = !overflowX && unitFits && stageFits;
   }
   if (!pass) failures += 1;
 
