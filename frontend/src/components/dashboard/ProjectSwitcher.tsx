@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useOptimistic, useTransition } from "react";
 import type { Project } from "@/lib/projects/data";
 import styles from "./ProjectSwitcher.module.css";
 
@@ -19,6 +20,15 @@ export function ProjectSwitcher({
   const router = useRouter();
   const pathname = usePathname();
   const current = pathname.match(/^\/projects\/(\d+)/)?.[1] ?? "";
+  const [pending, startTransition] = useTransition();
+  /* Shows the picked project while the route transition runs and falls back to
+     the routed project automatically when the transition settles. */
+  const [shown, setShown] = useOptimistic(current);
+
+  const selected = projects.find((project) => String(project.id) === current);
+  const selectedLabel = selected
+    ? `${selected.name} (${selected.role === "admin" ? "Admin" : "Team Member"})`
+    : "Switch project";
 
   if (error) {
     return (
@@ -53,11 +63,17 @@ export function ProjectSwitcher({
       <select
         className={styles.select}
         aria-label="Switch project"
-        value={current}
+        title={selectedLabel}
+        value={shown}
+        disabled={pending}
+        aria-busy={pending}
         onChange={(event) => {
-          if (event.target.value) {
-            router.push(`/projects/${event.target.value}`);
-          }
+          const next = event.target.value;
+          if (!next || next === current) return;
+          startTransition(() => {
+            setShown(next);
+            router.push(`/projects/${next}`);
+          });
         }}
       >
         <option value="">Switch project</option>

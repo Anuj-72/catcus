@@ -36,6 +36,11 @@
   background: var(--rail-tint-press);
 }
 
+.select:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
 .select option {
   background: var(--field);
   color: var(--ink);
