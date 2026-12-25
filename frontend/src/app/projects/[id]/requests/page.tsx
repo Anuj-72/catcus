@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { MascotEmpty } from "@/components/dashboard/MascotEmpty";
 import { Workspace } from "@/components/dashboard/Workspace";
 import { RequestCreateForm } from "@/components/requests/RequestCreateForm";
 import { BackLink } from "@/components/ui/BackLink";
@@ -74,11 +75,16 @@ export default async function RequestsPage({
 
   let project: Project;
   let requests: TaskRequest[];
+  let requestsHasAny = true;
   try {
     [project, requests] = await Promise.all([
       getProject(sessionId, projectId),
       listTaskRequests(sessionId, projectId, status),
     ]);
+    if (status && requests.length === 0) {
+      const all = await listTaskRequests(sessionId, projectId);
+      requestsHasAny = all.length > 0;
+    }
   } catch (error) {
     if (error instanceof BackendError && error.kind === "invalid_token") {
       redirect("/api/auth/clear-session");
@@ -165,9 +171,28 @@ export default async function RequestsPage({
             </div>
 
             {requests.length === 0 ? (
-              <p className={projectStyles.empty}>
-                No task requests match this filter yet.
-              </p>
+              requestsHasAny ? (
+                <MascotEmpty
+                  sentence="No task requests match this filter. Clear it to see every request in this project."
+                  action={{ href: base, label: "Show all requests" }}
+                />
+              ) : (
+                <MascotEmpty
+                  sentence={
+                    project.role === "team_member"
+                      ? "No task requests yet. Ask for what you need from the Admin."
+                      : "No task requests yet. Team Members submit them here for your review."
+                  }
+                  action={
+                    project.role === "team_member"
+                      ? { href: "#new-request", label: "Submit a request" }
+                      : {
+                          href: `/projects/${projectId}/tasks`,
+                          label: "See the task list",
+                        }
+                  }
+                />
+              )
             ) : (
               <ul className={styles.taskList}>
                 {requests.map((request) => (
@@ -195,7 +220,11 @@ export default async function RequestsPage({
         </div>
 
         <aside className={projectStyles.sideColumn}>
-          <section className={projectStyles.panel} aria-label="New request">
+          <section
+            id="new-request"
+            className={projectStyles.panel}
+            aria-label="New request"
+          >
             <div className={projectStyles.panelHeader}>
               <h2 className={projectStyles.panelHeading}>New request</h2>
             </div>

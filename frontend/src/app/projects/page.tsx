@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { MascotEmpty } from "@/components/dashboard/MascotEmpty";
 import { Workspace } from "@/components/dashboard/Workspace";
 import { ProjectForm } from "@/components/projects/ProjectForm";
 import { Badge } from "@/components/ui/Badge";
@@ -64,9 +65,10 @@ export default async function ProjectsPage() {
             </span>
           </div>
           {projects.length === 0 ? (
-            <p className={styles.empty}>
-              You are not a member of any project yet.
-            </p>
+            <MascotEmpty
+              sentence="You are not a member of any project yet. Create one to start tending your bed."
+              action={{ href: "#new-project", label: "Create a project" }}
+            />
           ) : (
             <ul className={styles.projectList}>
               {projects.map((project) => (
@@ -100,7 +102,11 @@ export default async function ProjectsPage() {
         </section>
 
         <aside className={styles.sideColumn}>
-          <section className={styles.panel} aria-label="New project">
+          <section
+            id="new-project"
+            className={styles.panel}
+            aria-label="New project"
+          >
             <div className={styles.panelHeader}>
               <h2 className={styles.panelHeading}>New project</h2>
             </div>
