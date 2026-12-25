@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Workspace } from "@/components/dashboard/Workspace";
+import { MascotEmpty } from "@/components/dashboard/MascotEmpty";
+import { PipelineStrip } from "@/components/dashboard/PipelineStrip";
 import { TaskCreateForm } from "@/components/tasks/TaskCreateForm";
 import { BackLink } from "@/components/ui/BackLink";
 import { Badge } from "@/components/ui/Badge";
+import { CactusSpine } from "@/components/ui/CactusSpine";
 import { SecondaryButton } from "@/components/ui/SecondaryButton";
 import projectStyles from "@/components/projects/Projects.module.css";
 import styles from "@/components/tasks/Tasks.module.css";
@@ -26,6 +29,7 @@ import {
 import {
   isTaskStatus,
   listTasks,
+  pipelineCounts,
   TASK_STATUSES,
   type Task,
   type TaskStatus,
@@ -84,10 +88,12 @@ export default async function TasksPage({
   let project: Project;
   let members: Member[];
   let tasks: Task[];
+  let allTasks: Task[];
   try {
-    [project, members] = await Promise.all([
+    [project, members, allTasks] = await Promise.all([
       getProject(sessionId, projectId),
       listMembers(sessionId, projectId),
+      listTasks(sessionId, projectId),
     ]);
     tasks = await listTasks(sessionId, projectId, {
       status,
@@ -123,6 +129,7 @@ export default async function TasksPage({
   const statusHref = (value?: TaskStatus) =>
     value ? `${base}?status=${encodeURIComponent(value)}` : base;
   const hasFilters = Boolean(status || assigneeId || unassigned);
+  const counts = pipelineCounts(allTasks);
 
   return (
     <Workspace
@@ -151,6 +158,11 @@ export default async function TasksPage({
                 {formatCount(tasks.length)} {tasks.length === 1 ? "task" : "tasks"}
               </span>
             </div>
+            <PipelineStrip
+              projectId={projectId}
+              counts={counts}
+              active={status}
+            />
             <div className={styles.toolbar}>
               <div className={styles.toolbarRow}>
                 <div
@@ -231,14 +243,36 @@ export default async function TasksPage({
             </div>
 
             {tasks.length === 0 ? (
-              <p className={projectStyles.empty}>
-                No tasks match this filter yet.
-              </p>
+              allTasks.length === 0 ? (
+                <MascotEmpty
+                  sentence="No tasks in this project yet. The Admin defines them with up to five checkpoints."
+                  action={
+                    isAdmin
+                      ? {
+                          href: `${base}#new-task`,
+                          label: "Create the first task",
+                        }
+                      : {
+                          href: `/projects/${projectId}/requests`,
+                          label: "Submit a request",
+                        }
+                  }
+                />
+              ) : (
+                <MascotEmpty
+                  sentence="No tasks match these filters. Clear them to see the whole project."
+                  action={{ href: base, label: "Show all tasks" }}
+                />
+              )
             ) : (
               <ul className={styles.taskList}>
                 {tasks.map((task) => (
                   <li key={task.id}>
-                    <Link href={`${base}/${task.id}`} className={styles.taskRow}>                      <span className={styles.taskText}>
+                    <Link
+                      href={`${base}/${task.id}`}
+                      className={styles.taskRow}
+                    >
+                      <span className={styles.taskText}>
                         <span className={styles.taskTitle} dir="auto">
                           {task.title}
                         </span>
@@ -260,23 +294,10 @@ export default async function TasksPage({
                             {task.assignee?.full_name ?? "Unassigned"}
                           </span>
                           <span>
-                            {task.checkpoints_total > 0 ? (
-                              <span className={styles.meter} aria-hidden="true">
-                                {Array.from(
-                                  { length: task.checkpoints_total },
-                                  (_, index) => (
-                                    <span
-                                      key={index}
-                                      className={`${styles.meterDot} ${
-                                        index < task.checkpoints_complete
-                                          ? styles.meterOn
-                                          : ""
-                                      }`}
-                                    />
-                                  ),
-                                )}
-                              </span>
-                            ) : null}
+                            <CactusSpine
+                              total={task.checkpoints_total}
+                              complete={task.checkpoints_complete}
+                            />
                             {task.checkpoints_complete}/
                             {task.checkpoints_total} checkpoints
                           </span>
@@ -294,7 +315,11 @@ export default async function TasksPage({
 
         {isAdmin ? (
           <aside className={projectStyles.sideColumn}>
-            <section className={projectStyles.panel} aria-label="New task">
+            <section
+              id="new-task"
+              className={projectStyles.panel}
+              aria-label="New task"
+            >
               <div className={projectStyles.panelHeader}>
                 <h2 className={projectStyles.panelHeading}>New task</h2>
               </div>
