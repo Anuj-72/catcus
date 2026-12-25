@@ -13,6 +13,7 @@ import {
 } from "@/components/tasks/TaskControls";
 import { BackLink } from "@/components/ui/BackLink";
 import { Badge } from "@/components/ui/Badge";
+import { CactusSpine } from "@/components/ui/CactusSpine";
 import projectStyles from "@/components/projects/Projects.module.css";
 import styles from "@/components/tasks/Tasks.module.css";
 import {
@@ -184,24 +185,12 @@ export default async function TaskPage({
             <div className={projectStyles.panelHeader}>
               <h2 className={projectStyles.panelHeading}>Checkpoints</h2>
               <span className={styles.checkpointSummary}>
-                {task.checkpoints_total > 0 ? (
-                  <span className={styles.meter} aria-hidden="true">
-                    {Array.from(
-                      { length: task.checkpoints_total },
-                      (_, index) => (
-                        <span
-                          key={index}
-                          className={`${styles.meterDot} ${
-                            index < task.checkpoints_complete
-                              ? styles.meterOn
-                              : ""
-                          }`}
-                        />
-                      ),
-                    )}
-                  </span>
-                ) : null}
-                {formatCount(task.checkpoints_complete)} of {formatCount(task.checkpoints_total)} complete
+                <CactusSpine
+                  total={task.checkpoints_total}
+                  complete={task.checkpoints_complete}
+                />
+                {formatCount(task.checkpoints_complete)} of{" "}
+                {formatCount(task.checkpoints_total)} complete
               </span>
             </div>
             <p className={projectStyles.hint}>
@@ -283,34 +272,81 @@ export default async function TaskPage({
           </section>
         </div>
 
-        {isAdmin || isAssignee ? (
-          <aside className={projectStyles.sideColumn}>
-            {isAdmin ? (
-              <section
-                className={projectStyles.panel}
-                aria-label="Assignment"
-              >
-                <div className={projectStyles.panelHeader}>
-                  <h2 className={projectStyles.panelHeading}>Assignment</h2>
-                </div>
-                <p className={projectStyles.hint}>
-                  Only Team Members can be assigned. Unassigning returns the
-                  task to To-Do.
-                </p>
-                <AssignmentForm
-                  projectId={project.id}
-                  taskId={task.id}
-                  assigneeId={task.assignee?.id ?? null}
-                  teamMembers={teamMembers}
-                />
-              </section>
-            ) : null}
+        <aside
+          className={`${projectStyles.sideColumn} ${styles.rail}${
+            statusActions.length > 0 ? ` ${styles.railHasBar}` : ""
+          }`}
+        >
+          <section
+            className={projectStyles.panel}
+            aria-label="Task details"
+          >
+            <div className={projectStyles.panelHeader}>
+              <h2 className={projectStyles.panelHeading}>Details</h2>
+            </div>
+            <dl className={styles.detailList}>
+              <div className={styles.detailRow}>
+                <dt className={styles.detailTerm}>Status</dt>
+                <dd className={styles.detailValue}>{task.status}</dd>
+              </div>
+              <div className={styles.detailRow}>
+                <dt className={styles.detailTerm}>Assignee</dt>
+                <dd className={styles.detailValue} dir="auto">
+                  {task.assignee?.full_name ?? "Unassigned"}
+                </dd>
+              </div>
+              <div className={styles.detailRow}>
+                <dt className={styles.detailTerm}>Issuer</dt>
+                <dd className={styles.detailValue} dir="auto">
+                  {task.issuer.full_name}
+                </dd>
+              </div>
+              <div className={styles.detailRow}>
+                <dt className={styles.detailTerm}>Project</dt>
+                <dd className={styles.detailValue}>
+                  <Link
+                    href={`/projects/${project.id}`}
+                    className={styles.detailLink}
+                  >
+                    {project.name}
+                  </Link>
+                </dd>
+              </div>
+            </dl>
+          </section>
 
+          {isAdmin ? (
+            <section
+              className={projectStyles.panel}
+              aria-label="Assignment"
+            >
+              <div className={projectStyles.panelHeader}>
+                <h2 className={projectStyles.panelHeading}>Assignment</h2>
+              </div>
+              <p className={projectStyles.hint}>
+                Only Team Members can be assigned. Unassigning returns the
+                task to To-Do.
+              </p>
+              <AssignmentForm
+                projectId={project.id}
+                taskId={task.id}
+                assigneeId={task.assignee?.id ?? null}
+                teamMembers={teamMembers}
+              />
+            </section>
+          ) : null}
+
+          <section
+            className={`${projectStyles.panel} ${
+              statusActions.length > 0 ? styles.actionPanel : ""
+            }`}
+            aria-label="Task actions"
+          >
+            <div className={projectStyles.panelHeader}>
+              <h2 className={projectStyles.panelHeading}>Actions</h2>
+            </div>
             {statusActions.length > 0 ? (
-              <section className={projectStyles.panel} aria-label="Task status">
-                <div className={projectStyles.panelHeader}>
-                  <h2 className={projectStyles.panelHeading}>Status</h2>
-                </div>
+              <>
                 {isAdmin && task.status === "In-Review" && incomplete ? (
                   <p className={projectStyles.hint}>
                     Every checkpoint must be complete before Done.
@@ -321,19 +357,18 @@ export default async function TaskPage({
                   taskId={task.id}
                   actions={statusActions}
                 />
-              </section>
+              </>
             ) : isAssignee && task.status === "In-Review" ? (
-              <section className={projectStyles.panel} aria-label="Task status">
-                <div className={projectStyles.panelHeader}>
-                  <h2 className={projectStyles.panelHeading}>Status</h2>
-                </div>
-                <p className={projectStyles.hint}>
-                  Waiting for the Admin to review this task.
-                </p>
-              </section>
-            ) : null}
-          </aside>
-        ) : null}
+              <p className={projectStyles.hint}>
+                Waiting for the Admin to review this task.
+              </p>
+            ) : (
+              <p className={projectStyles.hint}>
+                No actions are available to you at this status.
+              </p>
+            )}
+          </section>
+        </aside>
       </div>
     </Workspace>
   );
