@@ -1,0 +1,29 @@
+/* Cactus checkpoint spine: 1–5 slots, one per real checkpoint. Single colour
+   (sage ink) and small; filled slots brighten with the same ink at full
+   strength, empty slots stay a soft tint. */
+.spine {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 14px;
+  vertical-align: middle;
+}
+
+.slot {
+  display: block;
+  width: 4px;
+  height: 12px;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--auth-ink) 22%, transparent);
+  transition: background-color 160ms ease;
+}
+
+.on {
+  background: var(--auth-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slot {
+    transition: none;
+  }
+}
