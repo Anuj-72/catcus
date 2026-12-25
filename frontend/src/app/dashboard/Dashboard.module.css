@@ -1,50 +1,385 @@
 /*
- * Dashboard content, inside the shared Workspace frame. The sections come to
- * 856 in the 942-tall content column, so 22px is left above the bottom edge,
- * exactly as the `144:125` frame has it.
+ * Dashboard: the cross-project "Needs you" queue is the largest element at the
+ * top; below it only the user's project cards with their pipeline strip.
  */
 
-/* Projects (681) and Recent activity (330) share one 1032 row, 21 apart. */
-.split {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: calc(21 * var(--u));
-  width: 100%;
-}
-
-/* Each column carries a 41px heading and its list, 16 apart. */
-.projects,
-.requests {
+.pageHead {
   display: flex;
   flex-direction: column;
-  gap: calc(16 * var(--u));
+  gap: 8px;
   min-width: 0;
 }
 
-.projects {
-  flex: 0 1 calc(681 * var(--u));
-  max-width: 100%;
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
 }
 
-.requests {
-  flex: 0 1 calc(330 * var(--u));
-  max-width: 100%;
+.title {
+  margin: 0;
+  font-size: 38px;
+  font-weight: 200;
+  line-height: 46px;
+  letter-spacing: -0.03em;
+  color: var(--auth-ink);
+  overflow-wrap: anywhere;
 }
-@media (max-width: 1024px) {
-  .split {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 16px;
-  }
 
-  .projects,
-  .requests {
-    flex: 1 1 100%;
-    width: 100%;
-    max-width: none;
-    gap: 12px;
-  }
+.subtitle {
+  margin: 0;
+  max-width: 68ch;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 22px;
+  letter-spacing: -0.01em;
+  color: var(--app-muted);
+}
+
+/* Needs you queue ------------------------------------------------------- */
+.queuePanel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px 24px 24px;
+  border: 1px solid var(--surface-line);
+  border-radius: 10px;
+  background: var(--field);
+  box-shadow: var(--surface-shadow);
+}
+
+.queueHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--surface-line);
+}
+
+.queueTitle {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 300;
+  line-height: 32px;
+  letter-spacing: -0.02em;
+  color: var(--auth-ink);
+}
+
+.queueCount {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+  color: var(--app-muted);
+  white-space: nowrap;
+}
+
+.queueList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.queueList > li {
+  min-width: 0;
+}
+
+.queueRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 68px;
+  padding: 14px 16px;
+  border: 1px solid var(--surface-line);
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--auth-ink);
+  text-decoration: none;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.queueRow:hover {
+  border-color: var(--auth-ink);
+  background: var(--auth-ink-tint);
+}
+
+.queueRow:active {
+  background: var(--auth-ink-tint-strong);
+}
+
+.queueRow:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.queueText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.queueTitleText {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.queueMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--app-muted);
+}
+
+.queueProject {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  min-width: 0;
+  font-weight: 500;
+  color: var(--auth-ink);
+  overflow-wrap: anywhere;
+}
+
+.queueProject::after {
+  content: "·";
+  margin-left: 4px;
+  font-weight: 400;
+  color: var(--app-muted);
+}
+
+.queueReason {
+  overflow-wrap: anywhere;
+}
+
+.queueAction {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--surface-line-strong);
+  border-radius: 6px;
+  background: var(--field);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: -0.01em;
+  color: var(--auth-ink);
+  white-space: nowrap;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.queueRow:hover .queueAction {
+  border-color: var(--auth-ink);
+  background: var(--auth-ink);
+  color: var(--dash-cream);
+}
+
+/* Project cards --------------------------------------------------------- */
+.projectsSection {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.projectsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.projectsTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 26px;
+  letter-spacing: -0.01em;
+  color: var(--auth-ink);
+}
+
+.projectsCount {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--app-muted);
+  white-space: nowrap;
+}
+
+.projectGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.projectCard {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px 20px 20px;
+  border: 1px solid var(--surface-line);
+  border-radius: 10px;
+  background: var(--field);
+  box-shadow: var(--surface-shadow-sm);
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+
+.projectCard:hover {
+  border-color: var(--surface-line-strong);
+}
+
+.projectTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.projectName {
+  margin: 0;
+  min-width: 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 26px;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.projectLink {
+  color: var(--auth-ink);
+  text-decoration: none;
+}
+
+.projectLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.projectLink:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.projectDescription {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  letter-spacing: -0.01em;
+  color: var(--app-muted);
+  overflow-wrap: anywhere;
+}
+
+.projectFoot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 2px;
+}
+
+.projectOpen {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--surface-line-strong);
+  border-radius: 6px;
+  background: var(--field);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: -0.01em;
+  color: var(--auth-ink);
+  text-decoration: none;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.projectOpen:hover {
+  border-color: var(--auth-ink);
+  background: var(--auth-ink-tint);
+}
+
+.projectOpen:active {
+  background: var(--auth-ink-tint-strong);
+}
+
+.projectOpen:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.viewAll {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--surface-line-strong);
+  border-radius: 6px;
+  background: var(--field);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: -0.01em;
+  color: var(--auth-ink);
+  text-decoration: none;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+}
+
+.viewAll:hover {
+  border-color: var(--auth-ink);
+  background: var(--auth-ink-tint);
+}
+
+.viewAll:active {
+  background: var(--auth-ink-tint-strong);
+}
+
+.viewAll:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
 }
 
 /* Full-page error / not-found message, matching the management screens. */
@@ -75,10 +410,83 @@
 }
 
 @media (max-width: 1024px) {
+  .title {
+    font-size: 28px;
+    line-height: 36px;
+  }
+
+  .queuePanel {
+    gap: 14px;
+    padding: 18px 16px 18px;
+  }
+
+  .queueTitle {
+    font-size: 22px;
+    line-height: 28px;
+  }
+
+  .queueRow {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    min-height: 44px;
+    padding: 14px;
+  }
+
+  .queueAction {
+    width: 100%;
+    height: 44px;
+    justify-content: center;
+  }
+
+  .queueRow:hover .queueAction {
+    border-color: var(--surface-line-strong);
+    background: var(--field);
+    color: var(--auth-ink);
+  }
+
+  .projectOpen {
+    min-height: 44px;
+  }
+
+  .projectGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .viewAll {
+    min-height: 44px;
+  }
+
   .message {
     padding: 24px 16px;
     font-size: 16px;
     line-height: 24px;
     letter-spacing: -0.01em;
+  }
+}
+
+@media (max-width: 560px) {
+  .titleRow {
+    gap: 6px 10px;
+  }
+
+  .queueMeta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .queueProject::after {
+    content: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .queueRow,
+  .queueAction,
+  .projectCard,
+  .projectOpen,
+  .viewAll {
+    transition: none;
   }
 }
