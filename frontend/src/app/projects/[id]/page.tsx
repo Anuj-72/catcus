@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { PipelineStrip } from "@/components/dashboard/PipelineStrip";
 import { Workspace } from "@/components/dashboard/Workspace";
 import { AddMemberForm } from "@/components/projects/AddMemberForm";
 import { DeleteProjectForm } from "@/components/projects/DeleteProjectForm";
@@ -13,6 +14,7 @@ import { BackendError, getCurrentUser, type BackendUser } from "@/lib/auth/backe
 import { readSessionToken } from "@/lib/auth/session";
 import { initialsFor } from "@/lib/auth/user";
 import { formatCount, formatDate } from "@/lib/format";
+import { listTasks, pipelineCounts, type Task } from "@/lib/tasks/data";
 import {
   getProject,
   listMembers,
@@ -56,10 +58,12 @@ export default async function ProjectPage({
 
   let project: Project;
   let members: Member[];
+  let tasks: Task[];
   try {
-    [project, members] = await Promise.all([
+    [project, members, tasks] = await Promise.all([
       getProject(sessionId, projectId),
       listMembers(sessionId, projectId),
+      listTasks(sessionId, projectId),
     ]);
   } catch (error) {
     if (error instanceof BackendError && error.kind === "invalid_token") {
@@ -83,6 +87,7 @@ export default async function ProjectPage({
   }
 
   const isAdmin = project.role === "admin";
+  const counts = pipelineCounts(tasks);
 
   return (
     <Workspace
@@ -119,6 +124,16 @@ export default async function ProjectPage({
 
       <div className={styles.layout}>
         <div className={styles.mainColumn}>
+          <section className={styles.panel} aria-label="Task pipeline">
+            <div className={styles.panelHeader}>
+              <h2 className={styles.panelHeading}>Task pipeline</h2>
+              <span className={styles.panelMeta}>
+                {formatCount(tasks.length)} {tasks.length === 1 ? "task" : "tasks"}
+              </span>
+            </div>
+            <PipelineStrip projectId={project.id} counts={counts} />
+          </section>
+
           {isAdmin ? (
             <section className={styles.panel} aria-label="Project details">
               <div className={styles.panelHeader}>
