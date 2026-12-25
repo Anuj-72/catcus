@@ -201,42 +201,96 @@ export default async function RequestPage({
           </section>
         </div>
 
-        {editable ? (
-          <aside className={projectStyles.sideColumn}>
-            <section className={projectStyles.panel} aria-label="Your request">
-              <div className={projectStyles.panelHeader}>
-                <h2 className={projectStyles.panelHeading}>Your request</h2>
+        <aside
+          className={`${projectStyles.sideColumn} ${styles.rail}${
+            editable || reviewable ? ` ${styles.railHasBar}` : ""
+          }`}
+        >
+          <section
+            className={projectStyles.panel}
+            aria-label="Request details"
+          >
+            <div className={projectStyles.panelHeader}>
+              <h2 className={projectStyles.panelHeading}>Details</h2>
+            </div>
+            <dl className={styles.detailList}>
+              <div className={styles.detailRow}>
+                <dt className={styles.detailTerm}>Status</dt>
+                <dd className={styles.detailValue}>
+                  {statusLabel(request.status)}
+                </dd>
               </div>
-              <p className={projectStyles.hint}>
-                The Admin asked for changes. Edit the request, then resubmit it
-                as open.
-              </p>
-              <RequestEditForm
-                projectId={project.id}
-                requestId={request.id}
-                title={request.title}
-                description={request.description}
-              />
-              <RequestResubmitForm
-                projectId={project.id}
-                requestId={request.id}
-              />
-            </section>
-          </aside>
-        ) : reviewable ? (
-          <aside className={projectStyles.sideColumn}>
-            <section className={projectStyles.panel} aria-label="Review">
-              <div className={projectStyles.panelHeader}>
-                <h2 className={projectStyles.panelHeading}>Review</h2>
+              <div className={styles.detailRow}>
+                <dt className={styles.detailTerm}>Requester</dt>
+                <dd className={styles.detailValue} dir="auto">
+                  {request.requester.full_name}
+                </dd>
               </div>
+              <div className={styles.detailRow}>
+                <dt className={styles.detailTerm}>Project</dt>
+                <dd className={styles.detailValue}>
+                  <Link
+                    href={`/projects/${project.id}`}
+                    className={styles.detailLink}
+                  >
+                    {project.name}
+                  </Link>
+                </dd>
+              </div>
+              <div className={styles.detailRow}>
+                <dt className={styles.detailTerm}>Opened</dt>
+                <dd className={styles.detailValue}>
+                  {formatDate(request.created_at)}
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          <section
+            className={`${projectStyles.panel} ${
+              editable || reviewable ? styles.actionPanel : ""
+            }`}
+            aria-label="Allowed actions"
+          >
+            <div className={projectStyles.panelHeader}>
+              <h2 className={projectStyles.panelHeading}>
+                {editable ? "Your request" : reviewable ? "Review" : "Actions"}
+              </h2>
+            </div>
+            {editable ? (
+              <>
+                <p className={projectStyles.hint}>
+                  The Admin asked for changes. Edit the request, then resubmit
+                  it as open.
+                </p>
+                <RequestEditForm
+                  projectId={project.id}
+                  requestId={request.id}
+                  title={request.title}
+                  description={request.description}
+                />
+                <RequestResubmitForm
+                  projectId={project.id}
+                  requestId={request.id}
+                />
+              </>
+            ) : reviewable ? (
+              <>
+                <p className={projectStyles.hint}>
+                  Request changes keeps the request with the requester.
+                  Accepting creates a task assigned to them.
+                </p>
+                <ReviewForm projectId={project.id} requestId={request.id} />
+              </>
+            ) : (
               <p className={projectStyles.hint}>
-                Request changes keeps the request with the requester. Accepting
-                creates a task assigned to them.
+                {isAdmin
+                  ? "No review action is open for this request."
+                  : "No action is needed from you on this request right now."}
               </p>
-              <ReviewForm projectId={project.id} requestId={request.id} />
-            </section>
-          </aside>
-        ) : null}
+            )}
+          </section>
+        </aside>
       </div>
     </Workspace>
   );
