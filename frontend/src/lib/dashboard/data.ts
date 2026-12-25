@@ -1,145 +1,290 @@
 /**
- * Server-loaded dashboard data. Every figure comes from the signed-in user's
- * projects, tasks and task requests; nothing here is prototype content.
+ * Server-loaded dashboard data. The "Needs you" queue and the per-project
+ * pipeline counts come from the signed-in user's projects, tasks and task
+ * requests across every page; nothing here is prototype content.
  */
 
-import { BackendError, getJson } from "@/lib/auth/backend";
-import { formatDate } from "@/lib/format";
+import {
+  listProjects,
+  type Project,
+  type ProjectRole,
+} from "@/lib/projects/data";
+import {
+  listTaskRequests,
+  type TaskRequest,
+} from "@/lib/requests/data";
+import {
+  listTasks,
+  pipelineCounts,
+  type PipelineCounts,
+  type Task,
+} from "@/lib/tasks/data";
 
-export type ProjectSummary = {
+export type { PipelineCounts };
+
+export type DashboardProject = {
   id: number;
   name: string;
   description: string;
-  taskCount: number;
-  updatedLabel: string;
+  role: ProjectRole;
+  counts: PipelineCounts;
 };
 
-export type TaskRequestSummary = {
-  id: number;
+export type QueueGroup =
+  | "approve"
+  | "review"
+  | "return"
+  | "changes"
+  | "in-progress"
+  | "todo";
+
+export type QueueItem = {
+  key: string;
   title: string;
+  projectId: number;
   projectName: string;
-  statusLabel: string;
-  dateLabel: string;
+  href: string;
+  /** Why this item needs the user now, in plain words. */
+  reason: string;
+  /** Action word at the end of the row. */
+  action: string;
+  group: QueueGroup;
 };
+
+export type QueueAction = { href: string; label: string };
 
 export type DashboardData = {
+  queue: QueueItem[];
+  projects: DashboardProject[];
   projectCount: number;
-  taskCount: number;
-  taskRequestCount: number;
-  projects: ProjectSummary[];
-  taskRequests: TaskRequestSummary[];
+  emptyAction: QueueAction;
 };
 
-type Page<T> = { count: number; results: T[] };
+const PROJECTS_SHOWN = 6;
 
-type ProjectRow = {
-  id: number;
-  name: string;
-  description: string;
-  updated_at: string;
-};
+/** Order of the queue: Admin items first, then Member work, oldest first. */
+const GROUP_ORDER: QueueGroup[] = [
+  "approve",
+  "review",
+  "return",
+  "changes",
+  "in-progress",
+  "todo",
+];
 
-type TaskRequestRow = {
-  id: number;
-  title: string;
-  status: string;
-  updated_at: string;
-};
-
-const PROJECTS_SHOWN = 3;
-const REQUESTS_SHOWN = 3;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
+function firstName(user: { full_name: string; email: string }): string {
+  const name = user.full_name.trim();
+  return name || user.email;
 }
 
-/** A DRF page, validated at the service boundary. */
-async function fetchPage<T>(path: string, sessionId: string): Promise<Page<T>> {
-  const body = await getJson<unknown>(path, sessionId);
-  if (
-    !isRecord(body) ||
-    typeof body.count !== "number" ||
-    !Array.isArray(body.results)
-  ) {
-    throw new BackendError("invalid_response");
-  }
-  return { count: body.count, results: body.results as T[] };
+function sortOldest(items: QueueRow[]): QueueRow[] {
+  return items.sort((a, b) => a.updatedAt.localeCompare(b.updatedAt));
 }
 
-async function fetchProjects(sessionId: string): Promise<ProjectRow[]> {
-  const projects: ProjectRow[] = [];
-  for (let page = 1; ; page += 1) {
-    const result = await fetchPage<ProjectRow>(
-      `/api/projects?page=${page}`,
-      sessionId,
-    );
-    projects.push(...result.results);
-    if (result.results.length === 0 || projects.length >= result.count) {
-      return projects;
+type QueueRow = QueueItem & { updatedAt: string };
+
+function adminRows(
+  project: Project,
+  tasks: Task[],
+  requests: TaskRequest[],
+): QueueRow[] {
+  const taskBase = `/projects/${project.id}/tasks`;
+  const requestBase = `/projects/${project.id}/requests`;
+  const rows: QueueRow[] = [];
+
+  for (const task of tasks) {
+    const complete = task.checkpoints_complete >= task.checkpoints_total;
+    const owner = task.assignee
+      ? `${firstName(task.assignee)}'s task`
+      : "An unassigned task";
+
+    if (complete) {
+      rows.push({
+        key: `task-approve-${task.id}`,
+        title: task.title,
+        projectId: project.id,
+        projectName: project.name,
+        href: `${taskBase}/${task.id}`,
+        reason: `${owner} is waiting on your approval`,
+        action: "Review",
+        group: "approve",
+        updatedAt: task.updated_at,
+      });
+    } else {
+      rows.push({
+        key: `task-return-${task.id}`,
+        title: task.title,
+        projectId: project.id,
+        projectName: project.name,
+        href: `${taskBase}/${task.id}`,
+        reason: `${owner} was submitted with checkpoints still open`,
+        action: "Review",
+        group: "return",
+        updatedAt: task.updated_at,
+      });
     }
   }
+
+  for (const request of requests) {
+    rows.push({
+      key: `request-review-${request.id}`,
+      title: request.title,
+      projectId: project.id,
+      projectName: project.name,
+      href: `${requestBase}/${request.id}`,
+      reason: `${firstName(request.requester)}'s request needs your review`,
+      action: "Review",
+      group: "review",
+      updatedAt: request.updated_at,
+    });
+  }
+
+  return rows;
 }
 
-function statusLabel(status: string): string {
-  return status.charAt(0).toUpperCase() + status.slice(1);
+function memberRows(
+  project: Project,
+  changesRequested: TaskRequest[],
+  inProgress: Task[],
+  todo: Task[],
+): QueueRow[] {
+  const taskBase = `/projects/${project.id}/tasks`;
+  const requestBase = `/projects/${project.id}/requests`;
+  const rows: QueueRow[] = [];
+
+  for (const request of changesRequested) {
+    rows.push({
+      key: `request-changes-${request.id}`,
+      title: request.title,
+      projectId: project.id,
+      projectName: project.name,
+      href: `${requestBase}/${request.id}`,
+      reason: "Your request was sent back for changes",
+      action: "Revise",
+      group: "changes",
+      updatedAt: request.updated_at,
+    });
+  }
+
+  for (const task of inProgress) {
+    rows.push({
+      key: `task-progress-${task.id}`,
+      title: task.title,
+      projectId: project.id,
+      projectName: project.name,
+      href: `${taskBase}/${task.id}`,
+      reason: "Your task is in progress",
+      action: "Continue",
+      group: "in-progress",
+      updatedAt: task.updated_at,
+    });
+  }
+
+  for (const task of todo) {
+    rows.push({
+      key: `task-todo-${task.id}`,
+      title: task.title,
+      projectId: project.id,
+      projectName: project.name,
+      href: `${taskBase}/${task.id}`,
+      reason: "Your task is ready to start",
+      action: "Start",
+      group: "todo",
+      updatedAt: task.updated_at,
+    });
+  }
+
+  return rows;
 }
 
-export async function loadDashboard(sessionId: string): Promise<DashboardData> {
-  const projects = await fetchProjects(sessionId);
+function emptyAction(
+  projects: Project[],
+): QueueAction {
+  const admin = projects.find((project) => project.role === "admin");
+  if (admin) {
+    return {
+      href: `/projects/${admin.id}/tasks`,
+      label: "Open your tasks",
+    };
+  }
+  const member = projects.find((project) => project.role === "team_member");
+  if (member) {
+    return {
+      href: `/projects/${member.id}/requests`,
+      label: "Submit a request",
+    };
+  }
+  return { href: "/projects", label: "Create a project" };
+}
 
-  // Counts come from each project's paginated `count`, so they stay exact
-  // beyond the first page. shortcut: 2 requests per project; a workspace with
-  // hundreds of projects needs an aggregate endpoint, add one when it does.
+export async function loadDashboard(
+  sessionId: string,
+  userId: string,
+): Promise<DashboardData> {
+  const projects = await listProjects(sessionId);
+
   const perProject = await Promise.all(
     projects.map(async (project) => {
-      const [tasks, requests] = await Promise.all([
-        fetchPage<unknown>(`/api/projects/${project.id}/tasks`, sessionId),
-        fetchPage<TaskRequestRow>(
-          `/api/projects/${project.id}/task-requests`,
-          sessionId,
-        ),
+      const pipeline = listTasks(sessionId, project.id);
+      if (project.role === "admin") {
+        const [tasks, inReview, openRequests] = await Promise.all([
+          pipeline,
+          listTasks(sessionId, project.id, { status: "In-Review" }),
+          listTaskRequests(sessionId, project.id, "open"),
+        ]);
+        return {
+          project,
+          counts: pipelineCounts(tasks),
+          rows: adminRows(project, inReview, openRequests),
+        };
+      }
+      const [tasks, changesRequested, inProgress, todo] = await Promise.all([
+        pipeline,
+        listTaskRequests(sessionId, project.id, "changes requested", userId),
+        listTasks(sessionId, project.id, {
+          status: "In-Progress",
+          assigneeId: userId,
+        }),
+        listTasks(sessionId, project.id, {
+          status: "To-Do",
+          assigneeId: userId,
+        }),
       ]);
       return {
         project,
-        taskCount: tasks.count,
-        requestCount: requests.count,
-        requests: requests.results,
+        counts: pipelineCounts(tasks),
+        rows: memberRows(project, changesRequested, inProgress, todo),
       };
     }),
   );
 
-  const taskCounts = new Map(
-    perProject.map(({ project, taskCount }) => [project.id, taskCount]),
-  );
-
-  const taskRequests = perProject
-    .flatMap(({ project, requests }) =>
-      requests.map((request) => ({ request, projectName: project.name })),
-    )
-    .sort((a, b) => b.request.updated_at.localeCompare(a.request.updated_at))
-    .slice(0, REQUESTS_SHOWN)
-    .map(({ request, projectName }) => ({
-      id: request.id,
-      title: request.title,
-      projectName,
-      statusLabel: statusLabel(request.status),
-      dateLabel: formatDate(request.updated_at),
-    }));
+  const rows = perProject.flatMap((entry) => entry.rows);
+  const queue: QueueItem[] = [];
+  for (const group of GROUP_ORDER) {
+    for (const row of sortOldest(rows.filter((entry) => entry.group === group))) {
+      queue.push({
+        key: row.key,
+        title: row.title,
+        projectId: row.projectId,
+        projectName: row.projectName,
+        href: row.href,
+        reason: row.reason,
+        action: row.action,
+        group: row.group,
+      });
+    }
+  }
 
   return {
-    projectCount: projects.length,
-    taskCount: perProject.reduce((sum, entry) => sum + entry.taskCount, 0),
-    taskRequestCount: perProject.reduce(
-      (sum, entry) => sum + entry.requestCount,
-      0,
-    ),
-    projects: projects.slice(0, PROJECTS_SHOWN).map((project) => ({
+    queue,
+    projects: perProject.slice(0, PROJECTS_SHOWN).map(({ project, counts }) => ({
       id: project.id,
       name: project.name,
       description: project.description,
-      taskCount: taskCounts.get(project.id) ?? 0,
-      updatedLabel: formatDate(project.updated_at),
+      role: project.role,
+      counts,
     })),
-    taskRequests,
+    projectCount: projects.length,
+    emptyAction: emptyAction(projects),
   };
 }

@@ -54,10 +54,14 @@ export function listTaskRequests(
   sessionId: string,
   projectId: number,
   status?: RequestStatus,
+  requesterId?: string,
 ): Promise<TaskRequest[]> {
-  const query = status ? `?status=${encodeURIComponent(status)}` : "";
+  const params = new URLSearchParams();
+  if (status) params.set("status", status);
+  if (requesterId) params.set("requester_id", requesterId);
+  const query = params.toString();
   return fetchAll<TaskRequest>(
-    `/api/projects/${projectId}/task-requests${query}`,
+    `/api/projects/${projectId}/task-requests${query ? `?${query}` : ""}`,
     sessionId,
   );
 }

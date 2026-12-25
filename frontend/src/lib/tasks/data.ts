@@ -66,6 +66,30 @@ export function isTaskStatus(value: unknown): value is TaskStatus {
   return TASK_STATUSES.includes(value as TaskStatus);
 }
 
+export type PipelineCounts = {
+  todo: number;
+  inProgress: number;
+  inReview: number;
+  done: number;
+};
+
+/** Real per-status counts for the four-segment pipeline strip. */
+export function pipelineCounts(tasks: Task[]): PipelineCounts {
+  const counts: PipelineCounts = {
+    todo: 0,
+    inProgress: 0,
+    inReview: 0,
+    done: 0,
+  };
+  for (const task of tasks) {
+    if (task.status === "To-Do") counts.todo += 1;
+    else if (task.status === "In-Progress") counts.inProgress += 1;
+    else if (task.status === "In-Review") counts.inReview += 1;
+    else if (task.status === "Done") counts.done += 1;
+  }
+  return counts;
+}
+
 export function listTasks(
   sessionId: string,
   projectId: number,
