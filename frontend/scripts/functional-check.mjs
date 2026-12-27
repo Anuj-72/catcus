@@ -275,6 +275,23 @@ record(
   (await page.locator("main").innerText()).includes(editedName),
 );
 
+const pipelineSegs = page.locator(
+  'main section[aria-label="Task pipeline"] nav[aria-label="Task pipeline"] a',
+);
+const pipelineCount = await pipelineSegs.count();
+const pipelineLinksTasks = await Promise.all(
+  Array.from({ length: pipelineCount }, (_, i) =>
+    pipelineSegs.nth(i).getAttribute("href"),
+  ),
+);
+record(
+  "project detail shows the four-segment pipeline strip linking to filtered tasks",
+  pipelineCount === 4 &&
+    pipelineLinksTasks.every((href) =>
+      /^\/projects\/\d+\/tasks\?status=/.test(href ?? ""),
+    ),
+);
+
 await page.fill("#member-email", newEmail);
 await page.click('button:has-text("Add member")');
 await page.waitForFunction(
@@ -316,6 +333,14 @@ await settle();
 record(
   "project detail links to its task list",
   page.url().endsWith(`/projects/${projectId}/tasks`),
+);
+const listStrip = page.locator(
+  'main section[aria-label="Task list"] nav[aria-label="Task pipeline"] a',
+);
+const listStripCount = await listStrip.count();
+record(
+  "task list shows the four-segment pipeline strip",
+  listStripCount === 4,
 );
 
 const taskTitle = `Functional task ${Date.now()}`;
@@ -402,6 +427,10 @@ await page.waitForFunction(() =>
 );
 record("a Team Member can comment on a task", true);
 
+record(
+  "task detail shows one cactus spine slot per checkpoint",
+  (await page.locator("main span[aria-hidden='true'] > span").count()) >= 5,
+);
 for (let i = 1; i <= 5; i += 1) {
   await page.click(`button[aria-label='Mark "Checkpoint ${i}" complete']`);
   await page.waitForFunction(
@@ -436,6 +465,13 @@ record(
   "the Admin sees the review controls",
   (await page.getByRole("button", { name: "Approve and mark Done" }).count()) ===
     1,
+);
+record(
+  "task detail has a right rail with details and actions",
+  (await page.locator("main aside section[aria-label='Task details']").count()) ===
+    1 &&
+    (await page.locator("main aside section[aria-label='Task actions']").count()) ===
+      1,
 );
 
 await page.getByRole("button", { name: "Approve and mark Done" }).click();
@@ -512,6 +548,13 @@ record(
   "the Admin sees the review controls",
   (await page.getByRole("button", { name: "Accept and create task" }).count()) ===
     1,
+);
+record(
+  "request detail has a right rail with details and allowed actions",
+  (await page.locator("main aside section[aria-label='Request details']").count()) ===
+    1 &&
+    (await page.locator("main aside section[aria-label='Allowed actions']").count()) ===
+      1,
 );
 
 await page.fill("#review-comment", "Please add acceptance criteria.");

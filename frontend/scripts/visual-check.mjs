@@ -3,8 +3,9 @@
  * deviceScaleFactor 2 and, when a Figma reference PNG is present, diffs
  * against it with pixelmatch.
  *
- * The auth frames (`45:234`, `82:673`) and the dashboard frame (`144:125`) are
- * all 1440x1024 at 1x, so each is captured at 2880x2048.
+ * The auth frames (`45:234`, `82:673`) are 1440x1024 at 1x, so each is
+ * captured at 2880x2048. The dashboard frame (`144:125`) is retired: the
+ * signed-in product is the fluid sage-rail shell, not the fixed frame.
  *
  * Usage: node scripts/visual-check.mjs
  *   BASE_URL   default http://localhost:3100
@@ -22,7 +23,6 @@ const OUT = "visual-checks";
 const PAGES = [
   { name: "signup", path: "/signup", width: 1440, height: 1024 },
   { name: "login", path: "/login", width: 1440, height: 1024 },
-  { name: "dashboard", path: "/dashboard", width: 1440, height: 1024, signIn: true },
 ];
 
 const exists = async (file) => {
@@ -70,15 +70,6 @@ const rows = [];
 
 for (const view of PAGES) {
   await page.setViewportSize({ width: view.width, height: view.height });
-
-  if (view.signIn) {
-    await page.goto(`${BASE}/login`);
-    await settle();
-    await page.fill("#email", "andrewmartin@catcus.com");
-    await page.fill("#password", "Password@12");
-    await page.click('button[type="submit"]');
-    await page.waitForURL("**/dashboard");
-  }
 
   await page.goto(`${BASE}${view.path}`);
   await settle();

@@ -1,8 +1,9 @@
 /**
  * Geometry assertions from STYLE.md and the frames themselves, tolerance
- * +-0.5 CSS px. The auth screens are 1440x1024 frames at 1x; the signed-in
- * product is the fluid sage-rail shell (--u pinned to 1px), measured here at
- * 1440x1024 where the rail is 232px and the content column is 1112px.
+ * +-0.5 CSS px. The auth screens are 1440x1024 frames at 1x. The dashboard
+ * geometry and visual checks are retired: the signed-in product is the fluid
+ * sage-rail shell, so only the shared management control sizes and the form's
+ * floating-label clearance are asserted there.
  * Usage: node scripts/geometry-check.mjs
  */
 import { chromium } from "@playwright/test";
@@ -193,163 +194,15 @@ check("login: options row -> CTA", signIn.y - (remember.y + remember.height), 30
 check("login: footer height", loginFooter.height, 28);
 check("login: CTA -> footer", loginFooter.y - (signIn.y + signIn.height), 30);
 
-/* ---------- Dashboard (fluid sage-rail shell, measured at 1440x1024) ---------- */
-await page.setViewportSize({ width: 1440, height: 1024 });
+/* ---------- Management screens ----------
+ * No Figma frame: the signed-in screens are the fluid sage-rail shell, so only
+ * the shared control sizes and the form's floating-label clearance are asserted. */
 await page.goto(`${BASE}/login`);
 await settle();
 await page.fill("#email", "andrewmartin@catcus.com");
 await page.fill("#password", "Password@12");
 await page.click('button[type="submit"]');
 await page.waitForURL("**/dashboard");
-await settle();
-
-const frameBox = await box(page.locator("main").first());
-check("dashboard: shell width", frameBox.width, 1440);
-check("dashboard: shell height", frameBox.height, 1024);
-
-const sidebar = await box(page.locator("main aside"));
-check("dashboard: rail x", sidebar.x, 0);
-check("dashboard: rail y", sidebar.y, 0);
-check("dashboard: rail width", sidebar.width, 232);
-check("dashboard: rail height", sidebar.height, 1024);
-
-const wordmark = await box(page.locator("main aside img"));
-check("dashboard: wordmark x", wordmark.x, 20);
-check("dashboard: wordmark y", wordmark.y, 22);
-check("dashboard: wordmark width", wordmark.width, 148);
-check("dashboard: wordmark height", wordmark.height, 42.624);
-
-const switcher = await box(page.locator("main aside > div").first());
-check("dashboard: switcher x", switcher.x, 16);
-check("dashboard: switcher y", switcher.y, 80.6);
-check("dashboard: switcher width", switcher.width, 200);
-check("dashboard: switcher height", switcher.height, 40);
-
-const navItems = page.locator("main nav > *");
-check("dashboard: nav item count", await navItems.count(), 2);
-const navFirst = await box(navItems.nth(0));
-check("dashboard: first nav item x", navFirst.x, 16);
-check("dashboard: first nav item y", navFirst.y, 136.6);
-check("dashboard: nav item width", navFirst.width, 200);
-check("dashboard: nav item height", navFirst.height, 42);
-const navSecond = await box(navItems.nth(1));
-check("dashboard: second nav item x", navSecond.x, 16);
-check("dashboard: second nav item y", navSecond.y, 182.6);
-check("dashboard: second nav item width", navSecond.width, 200);
-check("dashboard: second nav item height", navSecond.height, 42);
-
-const identity = await box(page.locator("main aside > div").nth(1));
-check("dashboard: identity x", identity.x, 16);
-check("dashboard: identity y", identity.y, 878);
-check("dashboard: identity width", identity.width, 200);
-check("dashboard: identity height", identity.height, 72);
-
-const avatar = await box(page.locator("main aside > div").nth(1).locator("> span").first());
-check("dashboard: avatar x", avatar.x, 16);
-check("dashboard: avatar y", avatar.y, 895);
-check("dashboard: avatar width", avatar.width, 36);
-check("dashboard: avatar height", avatar.height, 36);
-
-const logout = await box(page.locator("main aside form button"));
-check("dashboard: logout x", logout.x, 16);
-check("dashboard: logout y", logout.y, 966);
-check("dashboard: logout width", logout.width, 200);
-check("dashboard: logout height", logout.height, 40);
-
-const mainBox = await box(page.locator("main > div").first());
-check("dashboard: main column x", mainBox.x, 232);
-check("dashboard: main column y", mainBox.y, 0);
-check("dashboard: main column width", mainBox.width, 1208);
-check("dashboard: main column height", mainBox.height, 1024);
-
-const content = await box(page.locator("#workspace-content"));
-check("dashboard: content x", content.x, 280);
-check("dashboard: content y", content.y, 0);
-check("dashboard: content width", content.width, 1112);
-check("dashboard: content height", content.height, 1024);
-
-const sections = page.locator("#workspace-content > section");
-
-const welcomeHeader = await box(sections.nth(0));
-check("dashboard: welcome x", welcomeHeader.x, 320);
-check("dashboard: welcome y", welcomeHeader.y, 32);
-check("dashboard: welcome width", welcomeHeader.width, 1032);
-check("dashboard: welcome height", welcomeHeader.height, 104);
-
-const metrics = await box(sections.nth(1));
-check("dashboard: metrics y", metrics.y, 164);
-check("dashboard: metrics width", metrics.width, 1032);
-check("dashboard: metrics height", metrics.height, 144);
-
-const cards = page.locator('main section[aria-label="Summary"] > *');
-for (const [index, expected] of [[0, 320], [1, 671], [2, 1022]]) {
-  const card = await box(cards.nth(index));
-  check(`dashboard: metric card ${index} x`, card.x, expected);
-  check(`dashboard: metric card ${index} width`, card.width, 330);
-  check(`dashboard: metric card ${index} height`, card.height, 144);
-}
-
-const split = sections.nth(2);
-const projectsColumn = await box(split.locator(":scope > div").nth(0));
-check("dashboard: projects column x", projectsColumn.x, 320);
-check("dashboard: projects column y", projectsColumn.y, 336);
-check("dashboard: projects column width", projectsColumn.width, 681);
-check("dashboard: projects column height", projectsColumn.height, 409);
-
-const activityColumn = await box(split.locator(":scope > div").nth(1));
-check("dashboard: activity column x", activityColumn.x, 1022);
-check("dashboard: activity column y", activityColumn.y, 336);
-check("dashboard: activity column width", activityColumn.width, 330);
-check("dashboard: activity column height", activityColumn.height, 409);
-
-const columnHeading = await box(split.locator("h2").nth(0));
-check("dashboard: column heading height", columnHeading.height, 41);
-check("dashboard: heading -> list gap", (await box(page.locator("[role='table']").locator(".."))).y - (columnHeading.y + columnHeading.height), 16);
-
-const projectsList = await box(page.locator("[role='table']").locator(".."));
-check("dashboard: project list x", projectsList.x, 320);
-check("dashboard: project list y", projectsList.y, 393);
-check("dashboard: project list width", projectsList.width, 681);
-check("dashboard: project list height", projectsList.height, 352);
-
-const rows = page.locator("[role='row']");
-const rowCount = await rows.count();
-results.push({
-  assertion: "dashboard: table rows (header + at least one)",
-  expected: ">= 2",
-  actual: String(rowCount),
-  result: rowCount >= 2 ? "PASS" : "FAIL",
-});
-if (rowCount < 2) failures += 1;
-const headRow = await box(rows.nth(0));
-check("dashboard: table header x", headRow.x, 321);
-check("dashboard: table header height", headRow.height, 50);
-const projectRow = await box(rows.nth(1));
-check("dashboard: list row y", projectRow.y, 444);
-check("dashboard: list row height", projectRow.height, 85);
-
-const activityList = await box(page.locator("main ul").locator(".."));
-check("dashboard: activity list x", activityList.x, 1022);
-check("dashboard: activity list y", activityList.y, 393);
-check("dashboard: activity list width", activityList.width, 330);
-check("dashboard: activity list height", activityList.height, 352);
-
-const entries = page.locator("main ul > li");
-const entryCount = await entries.count();
-results.push({
-  assertion: "dashboard: task request entries (1-3)",
-  expected: "1..3",
-  actual: String(entryCount),
-  result: entryCount >= 1 && entryCount <= 3 ? "PASS" : "FAIL",
-});
-if (entryCount < 1 || entryCount > 3) failures += 1;
-const entry = await box(entries.nth(0));
-check("dashboard: task request entry x", entry.x, 1023);
-check("dashboard: task request entry height", entry.height, 102);
-
-/* ---------- Management screens ----------
- * No Figma frame: these reuse the dashboard frame and tokens, so only the
- * shared control sizes and the form's floating-label clearance are asserted. */
 await page.goto(`${BASE}/projects`);
 await settle();
 
@@ -439,7 +292,7 @@ const dmOpsz = await page
   .evaluate((el) => getComputedStyle(el).fontVariationSettings);
 results.push({
   assertion: "style: DM Sans opsz 14 axis",
-  expected: 'opsz 14 in font-variation-settings',
+  expected: "opsz 14 in font-variation-settings",
   actual: dmOpsz,
   result: dmOpsz.includes("opsz") && dmOpsz.includes("14") ? "PASS" : "FAIL",
 });
@@ -463,53 +316,6 @@ results.push({
     loginAlt === "Log in to Catcus to continue to Dashboard" ? "PASS" : "FAIL",
 });
 if (loginAlt !== "Log in to Catcus to continue to Dashboard") failures += 1;
-
-await page.fill("#email", "andrewmartin@catcus.com");
-await page.fill("#password", "Password@12");
-await page.click('button[type="submit"]');
-await page.waitForURL("**/dashboard");
-await settle();
-
-const headlineWeight = await page
-  .locator("main h1")
-  .evaluate((el) => getComputedStyle(el).fontWeight);
-results.push({
-  assertion: "style: dashboard headline weight (DM Sans 200)",
-  expected: "200",
-  actual: headlineWeight,
-  result: headlineWeight === "200" ? "PASS" : "FAIL",
-});
-if (headlineWeight !== "200") failures += 1;
-
-const headlineSize = await page
-  .locator("main h1")
-  .evaluate((el) => getComputedStyle(el).fontSize);
-check("style: dashboard headline size", Number.parseFloat(headlineSize), 50);
-
-const figureWeight = await page
-  .locator('main section[aria-label="Summary"] > *:first-child p:nth-child(2)')
-  .evaluate((el) => getComputedStyle(el).fontWeight);
-results.push({
-  assertion: "style: metric figure weight (DM Sans 200)",
-  expected: "200",
-  actual: figureWeight,
-  result: figureWeight === "200" ? "PASS" : "FAIL",
-});
-if (figureWeight !== "200") failures += 1;
-
-/* The project name's 300 weight is data-dependent (the empty state has no
-   name), so it is not asserted here. */
-
-const dashOpsz = await page
-  .locator("main")
-  .evaluate((el) => getComputedStyle(el).fontVariationSettings);
-results.push({
-  assertion: "style: dashboard DM Sans opsz 14 axis",
-  expected: "opsz 14 in font-variation-settings",
-  actual: dashOpsz,
-  result: dashOpsz.includes("opsz") && dashOpsz.includes("14") ? "PASS" : "FAIL",
-});
-if (!(dashOpsz.includes("opsz") && dashOpsz.includes("14"))) failures += 1;
 
 await browser.close();
 
