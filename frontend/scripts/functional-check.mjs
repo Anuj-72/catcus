@@ -474,6 +474,37 @@ record(
       1,
 );
 
+/* Compact task detail: the Actions panel leaves the rail and fixes to the
+   viewport bottom, and the rail's bottom padding keeps the Assignment panel
+   above it at the end of the page. */
+await page.setViewportSize({ width: 390, height: 844 });
+const taskCompactBar = await page.evaluate(() => {
+  const bar = document.querySelector("section[aria-label='Task actions']");
+  window.scrollTo(0, document.documentElement.scrollHeight);
+  const rail = bar?.closest("aside");
+  if (!rail || !bar) return null;
+  const prev = bar.previousElementSibling;
+  return {
+    position: getComputedStyle(bar).position,
+    barTop: bar.getBoundingClientRect().top,
+    barBottom: bar.getBoundingClientRect().bottom,
+    viewport: window.innerHeight,
+    railPad: parseFloat(getComputedStyle(rail).paddingBottom),
+    barHeight: bar.getBoundingClientRect().height,
+    prevBottom: prev ? prev.getBoundingClientRect().bottom : null,
+  };
+});
+record(
+  "at compact the task actions fix to the bottom and the rail clears them",
+  taskCompactBar !== null &&
+    taskCompactBar.position === "fixed" &&
+    Math.abs(taskCompactBar.barBottom - taskCompactBar.viewport) <= 1 &&
+    taskCompactBar.railPad >= taskCompactBar.barHeight &&
+    taskCompactBar.prevBottom <= taskCompactBar.barTop + 0.5,
+  JSON.stringify(taskCompactBar),
+);
+await page.setViewportSize({ width: 1440, height: 900 });
+
 await page.getByRole("button", { name: "Approve and mark Done" }).click();
 await page.waitForFunction(
   () => document.querySelector("main header h1 + span")?.textContent === "Done",
@@ -556,6 +587,37 @@ record(
     (await page.locator("main aside section[aria-label='Allowed actions']").count()) ===
       1,
 );
+
+/* Compact request detail: the Review bar carries a textarea and can reach the
+   60vh cap, so the rail reserves the full bar height and the Details panel
+   stays above the bar at the end of the page. */
+await page.setViewportSize({ width: 390, height: 844 });
+const requestCompactBar = await page.evaluate(() => {
+  const bar = document.querySelector("section[aria-label='Allowed actions']");
+  window.scrollTo(0, document.documentElement.scrollHeight);
+  const rail = bar?.closest("aside");
+  if (!rail || !bar) return null;
+  const prev = bar.previousElementSibling;
+  return {
+    position: getComputedStyle(bar).position,
+    barTop: bar.getBoundingClientRect().top,
+    barBottom: bar.getBoundingClientRect().bottom,
+    viewport: window.innerHeight,
+    railPad: parseFloat(getComputedStyle(rail).paddingBottom),
+    barHeight: bar.getBoundingClientRect().height,
+    prevBottom: prev ? prev.getBoundingClientRect().bottom : null,
+  };
+});
+record(
+  "at compact the request review fixes to the bottom and the rail clears it",
+  requestCompactBar !== null &&
+    requestCompactBar.position === "fixed" &&
+    Math.abs(requestCompactBar.barBottom - requestCompactBar.viewport) <= 1 &&
+    requestCompactBar.railPad >= requestCompactBar.barHeight &&
+    requestCompactBar.prevBottom <= requestCompactBar.barTop + 0.5,
+  JSON.stringify(requestCompactBar),
+);
+await page.setViewportSize({ width: 1440, height: 900 });
 
 await page.fill("#review-comment", "Please add acceptance criteria.");
 await page.click('button:has-text("Request changes")');
