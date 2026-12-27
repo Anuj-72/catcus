@@ -66,9 +66,9 @@ src/
     homepage/               SiteNav, Hero, TrustedBy, Benefits, Points, SiteFooter
     auth/                   AuthPanel, AuthHeader, DividerOr, SignupForm, LoginForm
     ui/                     TextField, Checkbox, PrimaryButton, SecondaryButton,
-                            SocialButton, Badge, BackLink, FormError
-    dashboard/              Workspace, Sidebar, ProjectSwitcher, WelcomeHeader, StatCard,
-                            ProjectTable, TaskRequestList, SectionHeading, LogoutButton
+                            SocialButton, Badge, BackLink, FormError, CactusSpine
+    dashboard/              Workspace, Sidebar, ProjectSwitcher, LogoutButton,
+                            PipelineStrip, MascotEmpty
     projects/               ProjectForm, AddMemberForm, RemoveMemberForm,
                             DeleteProjectForm
     tasks/                  TaskCreateForm, TaskControls, CheckpointControls,
@@ -132,12 +132,15 @@ CSS `background` where the frame uses an image fill). **Never run SVGO on them**
 the mascot contains a grain filter that breaks when optimised.
 `public/assets/auth/` holds the auth screens' wordmark, "Welcome", logo, mascot,
 tagline, provider icons, eye and tick; the mascot's filter is retuned so Chromium
-renders it (see `DEVIATIONS.md`). `public/assets/dashboard/` holds one asset, the
-250×72 sidebar wordmark: the dashboard's textured panels — the sidebar and the
-"Security reminder" — are drawn from the same contour crops the homepage and auth
-panels use, and its "New project" button is a flat `var(--auth-ink)`. The
-dashboard therefore ships no bitmap at all. `frontend/design/dashboard/README.md`
-§5 lists the three slots and the file each one takes.
+renders it (see `DEVIATIONS.md`). `public/assets/dashboard/` holds two vectors: the 250×72 sidebar wordmark and
+`mascot-cat-cactus.svg`, the 290×280 cat-cactus mascot used by empty states. It is
+derived from `auth/panel-mascot.svg` — illustration paths and the four paint
+gradients only, dropping the auth panel background, the wordmark and the grain
+filter, with `viewBox="60 60 290 280"`. The dashboard's textured panels — the
+sidebar and the "Security reminder" — are drawn from the same contour crops the
+homepage and auth panels use. The signed-in product ships no bitmap of its own.
+`frontend/design/dashboard/README.md` §5 lists the three slots and the file each
+one takes.
 
 ## The `--u` scale unit
 
@@ -305,7 +308,8 @@ is the only spacing difference between the two.
 scaled `144:125` frame, keeping the same visual language (DM Sans, cream/sage, bordered
 panels) while rendering only the signed-in user's persisted data. `Workspace.module.css` holds
 the shell (`--u: 1px`, `min-height: 100vh`), the 232px sage rail and the 1112px-capped content
-column; each section is its own component under `components/dashboard/`:
+column. The dashboard follows the "Needs you first" order: the largest element at the top is the
+cross-project queue, and below it only the user's project cards.
 
 - `Workspace.tsx` — the shared signed-in shell: a "Skip to main content" link, the sticky
   sage rail and the scrolling content column. The dashboard, project, task and request
@@ -320,37 +324,47 @@ column; each section is its own component under `components/dashboard/`:
   is disabled and `aria-busy` until it lands, and its `title` names the current project and
   role. Shows an error message and "Try again" (`router.refresh()`) when the project list
   failed to load, and an empty state with a "Create one" link when there are no projects.
-- `WelcomeHeader.tsx` — the 50px ExtraLight headline and its subline.
-- `StatCard.tsx` — one of three 330×144 summary cards: the user's project, task and task
-  request counts. Cards shrink below 330px so the row never overflows the content column,
-  and in the compact layout they size to their content instead of inheriting the desktop
-  flex-basis as a height.
-- `ProjectTable.tsx` — the 681×352 bordered list: a `#E9EBED` header row, up to three 85px
-  project rows (name, description, task count, last updated) and the 45px footnote. Each name
-  links to `/projects/[id]`. Rows carry table roles. With no projects it renders one
-  empty-state row in the same 85px slot.
-- `TaskRequestList.tsx` — the 330×352 bordered list of up to three recent 102px task request
-  entries (title, project, status and date) and a 44px footer.
-- `SectionHeading.tsx` — the two 41px column headings.
+- `PipelineStrip.tsx` — four equal segments (To-Do, In-Progress, In-Review, Done), count above
+  label, each a link to `/projects/[id]/tasks?status=<status>`; the active segment fills sage
+  with cream text and carries `aria-current="page"`. It reflows to a 2×2 grid at 560 px and
+  below. Used on the dashboard project cards, the project detail and the task list.
+- `MascotEmpty.tsx` — the shared empty state: the cat-cactus mascot, one sentence and one
+  role-aware link (`min-height: 44 px` and full-width up to 320 px on compact).
+- The queue panel (`Needs you`) lists only items the signed-in user can act on now, across every
+  project and merged per project role: for Admin projects, In-Review tasks with all checkpoints
+  complete (approvable), open requests, and In-Review tasks with incomplete checkpoints (can be
+  sent back, not approved); for Team Member projects, the user's own requests in
+  `changes requested` plus their own To-Do and In-Progress tasks. A Member's In-Review task is
+  never listed. Order is Admin items first (approve, review, return), then `changes requested`,
+  In-Progress and To-Do, oldest `updated_at` first inside each group. Each row names the item,
+  its project and the blocker in plain words (`Rosa's task is waiting on your approval`,
+  `Rosa's request needs your review`, `An unassigned task was submitted with checkpoints still
+  open`, `Your request was sent back for changes`, `Your task is in progress`, `Your task is
+  ready to start`) and links to the item ending in Review / Revise / Continue / Start; there is
+  no inline approve. An empty queue shows "Nothing is waiting on you right now…" in
+  `MascotEmpty` with one role-aware action (`Open your tasks`
+  for an Admin, `Submit a request` for a Team Member, `Create a project` for a user with no
+  projects).
+- The project cards show up to six projects with role badge, description, the `PipelineStrip`
+  counts and `Open project →`; a `View all projects` link appears when the user belongs to more
+  than six.
+- The old summary cards, project table, task request list, column headings, welcome headline
+  and inert demo panels (Access keys, Activity, Settings, Review access, Security reminder) are
+  removed rather than left dead. The sidebar's Projects row links to `/projects`.
+  `frontend/design/dashboard/README.md` remains the measured spec for the boxes, type and
+  colour the build keeps, plus the one calibrated tracking value.
 
-The dashboard's two content columns (681 and 330, 21 apart) and the management screens'
-`.mainColumn`/`.sideColumn` (`flex: 0 1 auto`) shrink below their design width when the
-content column is narrower than their sum, so 1280–1366 px desktop windows show no horizontal
-overflow; the page scrolls vertically instead. The rail stays sticky, so its identity and Log
-out remain in view while the content scrolls.
+The dashboard's project grid is two columns at desktop (fluid, `minmax(0, 1fr)` pairs), so
+1280–1366 px desktop windows show no horizontal overflow; the page scrolls vertically instead.
+The rail stays sticky, so its identity and Log out remain in view while the content scrolls.
 
 `lib/dashboard/data.ts` runs on the server: `loadDashboard()` calls `GET /api/projects` with the
-stored session, pages through the project list, and reads each project's task and task request
-lists for their paginated `count` and most recent entries. It returns display-ready summaries,
-so the components hold no copy or figures of their own. A Django rejection or an unavailable API
-renders the dashboard's error panel; a rejected session goes through
-`/api/auth/clear-session`, exactly as the identity call does.
-
-The inert demo controls are gone: Access keys, Activity and Settings, the "Review access" button,
-the activity feed and the security reminder panel are removed rather than left dead. The
-sidebar's Projects row is restored as a real link to `/projects`. `frontend/design/dashboard/README.md`
-remains the measured spec for the boxes, type and colour the build keeps, plus the one calibrated
-tracking value.
+stored session, pages through the project list, then reads each project's tasks and task
+requests across every DRF page (status, assignee, requester and unassigned filters stay
+server-side) and derives the per-project `PipelineCounts` and the merged queue. The API is
+unchanged; no endpoint was added. A Django rejection or an unavailable API renders the
+dashboard's error panel; a rejected session goes through `/api/auth/clear-session`, exactly as
+the identity call does.
 
 ## Projects
 
@@ -360,11 +374,16 @@ mutation goes through Server Actions; the browser never calls Django.
 
 - `/projects` lists every project the signed-in user belongs to, each row linking to its detail
   page and carrying the caller's role badge. A 330-wide "New project" panel renders
-  `ProjectForm`; creating one redirects to its detail page.
-- `/projects/[id]` loads the project and its members server-side. Admin controls are shown only
-  when the project payload's `role` is `admin`: an edit form, the members' Remove buttons, the
-  add-by-email form and the typed-name delete panel. A Team Member sees the project, its details
-  and the member list read-only. Django still rejects any mutation the role does not permit.
+  `ProjectForm`; creating one redirects to its detail page. With no projects the list shows
+  `MascotEmpty` ("You are not a member of any project yet…") with a `Create a project` link to
+  the form.
+- `/projects/[id]` loads the project and its members server-side. The main column opens with a
+  "Task pipeline" panel carrying `PipelineStrip` (real counts across every task, each segment
+  linking to the task list filtered to that status). Admin controls are shown only when the
+  project payload's `role` is `admin`: an edit form, the members' Remove buttons, the
+  add-by-email form and the typed-name delete panel. A Team Member sees the project, its details,
+  the pipeline strip and the member list read-only. Django still rejects any mutation the role
+  does not permit.
 - The delete button stays disabled until the typed name matches the project name; the action
   sends it as `confirm_name`, and Django validates it again.
 - `lib/projects/actions.ts` holds `createProjectAction`, `updateProjectAction`,
@@ -437,15 +456,27 @@ Components and every mutation is a Server Action.
   detail routes; errors return a message for `useActionState`.
 - The project detail header links to the task list, and the task list states the member-removal
   effect: removing a member unassigns their tasks and returns them to `To-Do`.
-- `/projects/[id]/tasks` opens with a Task list header (heading plus result count) and a filter
-  toolbar: the active status pill carries `aria-current="page"`, a `Clear filters` link appears
-  while any filter is active, and the assignee select sits beside its visible label and a
-  `SecondaryButton`. Task rows show the assignee's initials avatar, a segmented checkpoint meter
-  beside the count and the status `Badge` centred on the right.
-- `/projects/[id]/tasks/[taskId]` uses the same card headers: Checkpoints shows the completion
-  count and meter in its header, comments carry author avatars, and the Assignment and Status
-  side panels stack full-width controls with the forward status transition as the compact
-  primary CTA.
+- `/projects/[id]/tasks` opens with a Task list header (heading plus result count), the
+  four-segment `PipelineStrip` (same counts as the project detail, the active status segment
+  filled and `aria-current="page"`) and a filter toolbar: the active status pill carries
+  `aria-current="page"`, a `Clear filters` link appears while any filter is active, and the
+  assignee select sits beside its visible label and a `SecondaryButton`. Task rows show the
+  assignee's initials avatar, the `CactusSpine` (one slot per real checkpoint, filled as they
+  complete; nothing at zero) beside the `complete/total checkpoints` count and the status `Badge`
+  centred on the right. A project with no tasks shows `MascotEmpty` with a role-aware action
+  (Admin `Create the first task` to the new-task panel, Team Member `Submit a request`); a
+  filter that matches nothing shows `MascotEmpty` with `Show all tasks`.
+- `/projects/[id]/tasks/[taskId]` shows the description, checkpoints and flat comment thread in
+  the left column and a right rail (desktop) with Details (Status, Assignee, Issuer, linked
+  Project), the Admin-only Assignment form and Actions (the status transitions, or a plain hint
+  when none apply). The Checkpoints header pairs the `CactusSpine` with the completion count. At
+  1024 px and below the rail stacks after the content and the Actions panel becomes a fixed
+  bottom bar (the rail reserves `padding-bottom` for it) holding the same buttons, so the
+  decision stays reachable while the top bar stays static and the two never collide. The
+  approval button is disabled while a checkpoint is incomplete with the hint "Every checkpoint
+  must be complete before Done", and Django independently rejects the transition. A Team Member
+  sees "Waiting for the Admin to review this task" while it is In-Review; other roles/statuses
+  read "No actions are available to you at this status".
 
 ## Task Requests
 
@@ -456,10 +487,20 @@ status toolbar. Reads are Server Components; every mutation is a Server Action.
 - `/projects/[id]/requests` lists the project's task requests with plain-link status filters
   (`open`, `changes requested`, `accepted`, `rejected`). Rows show the requester, date and status.
   Team Members get the 330-wide "New request" panel with a title, description and optional first
-  comment; the Admin sees the list with a note that requests come from Team Members.
-- `/projects/[id]/requests/[requestId]` shows the description and the threaded comment history.
-  Replies are indented under their parent; every comment carries its author and date, and the
-  Admin's request-changes and rejection reasons append to the same thread.
+  comment; the Admin sees the list with a note that requests come from Team Members. With no
+  requests the list shows `MascotEmpty`: a Team Member gets "No task requests yet. Ask for what
+  you need from the Admin." with a `Submit a request` link to the form; an Admin gets "No task
+  requests yet. Team Members submit them here for your review." with `See the task list`. A
+  status filter that matches nothing shows `MascotEmpty` with `Show all requests`.
+- `/projects/[id]/requests/[requestId]` shows the description and the threaded comment history in
+  the left column and, on desktop, a right rail with Details (Status, Requester, linked Project,
+  Opened) and the allowed actions: the requester's edit form and Resubmit request button while
+  the request is `changes requested`, or the Admin's Review form (request changes, reject, accept)
+  while it is `open`; other states show a plain hint. Replies are indented under their parent;
+  every comment carries its author and date, and the Admin's request-changes and rejection
+  reasons append to the same thread. At 1024 px and below the rail stacks and the actions panel
+  becomes a fixed bottom bar; the rail reserves the full bar height (up to 60 vh plus 24 px) so
+  the Details panel above it is never hidden behind the bar.
 - A Team Member can comment and reply on any request; only the requester can edit (title and
   description) and resubmit, and only while the status is `changes requested`. The Admin's review
   panel appears while the request is `open`: request changes (comment required), reject (optional
@@ -471,7 +512,10 @@ status toolbar. Reads are Server Components; every mutation is a Server Action.
   and `addRequestCommentAction`; they reuse `lib/auth/credentials.ts` and revalidate the list and
   detail routes. The optional first comment is omitted from the payload when blank because Django
   rejects an explicitly blank value.
-- The project detail header links to the request list beside the task list.
+- The project detail header links to the request list beside the task list. The project detail's
+  "Task pipeline" panel and the task list's pipeline strip link each segment to
+  `/projects/[id]/tasks?status=<status>`; the request list carries no pipeline strip because the
+  counts cover tasks only.
 
 ## Auth flow
 
@@ -488,22 +532,25 @@ Start the full stack first (`cd frontend && npm run up`, default port 3000). The
 default to `BASE_URL=http://localhost:3100`; override it if your port differs.
 
 ```bash
-BASE_URL=http://localhost:3000 npm run check:geometry     # 202 box/style assertions, +-0.5 px
-BASE_URL=http://localhost:3000 npm run check:functional   # auth, projects and task journey
-BASE_URL=http://localhost:3000 npm run check:visual       # frame-size screenshots + pixelmatch
+BASE_URL=http://localhost:3000 npm run check:geometry     # auth frame assertions, +-0.5 px
+BASE_URL=http://localhost:3000 npm run check:functional   # auth, dashboard, projects, tasks and requests
+BASE_URL=http://localhost:3000 npm run check:visual       # auth frame screenshots + pixelmatch
 BASE_URL=http://localhost:3000 npm run check:responsive   # fluid shell + compact reflow (8 sizes)
 BASE_URL=http://localhost:3000 npm run check:v1           # two users, two projects, API matrix and UI journeys
 ```
 
 `check:geometry` measures the auth frames at 1440×1024 (their frame size, where `--u` is exactly
-1) and the signed-in dashboard at 1440×1024 in the fluid shell (232px rail, 1112px content
-column, 681/330 split, 330×144 summary cards), asserting its boxes and computed styles. The
-dashboard's data-dependent rows are asserted structurally (row height, empty state, one to
-three task request entries) rather than by a fixed row count. The projects, tasks and task
-request screens have no reference frame, so they have no frame-coordinate assertions; the
-geometry script checks only their shared control heights (compact CTA, filter pill, form field
-and select) and the form's top clearance (8 px), and the functional journey and responsive
-audit cover the rest.
+1) and the management screens' shared control heights. The dashboard's geometry and visual
+checks are retired: the signed-in product is the fluid sage-rail shell, not a fixed frame, so
+the dashboard is covered by the functional journey, the responsive audit and the v1 run instead.
+The projects, tasks and task request screens have no reference frame, so they have no
+frame-coordinate assertions; the geometry script checks only their shared control heights
+(compact CTA, filter pill, form field and select) and the form's top clearance (8 px), and the
+functional journey and responsive audit cover the rest: the project detail and task list
+pipeline strips (four links to filtered task lists), the task detail and request detail right
+rails (Details and Actions panels), the compact fixed action bars (at 390×844 the bar sits on
+the viewport bottom and the rail's padding keeps the panel above it clear) and the cactus
+spine (one slot per checkpoint).
 
 `check:functional` also drives the project, task and task request journeys through the UI: create
 and edit a project, add a member, see the dashboard row link, create a task with an assignee, add
@@ -523,13 +570,11 @@ their own, joins one to the other's project, and asserts the permission matrix a
 through the API (`401` without a session, `404` for non-members, `403` for Admin-only actions) and
 through the interface. It then drives the full Task Request lifecycle and task review flow through
 the UI as both users, removes the member to verify unassignment and retained history, and deletes
-the project to verify the cascade while the other project stays intact. `check:visual` captures all three framed views at 1440×1024 with
-`deviceScaleFactor: 2`, so each screenshot is 2880×2048, and writes
-`frontend/visual-checks/mine/<view>.png`; each view also gets a diff at
-`frontend/visual-checks/diff/<view>.png` and a percentage of differing pixels. The dashboard's
-reference export shows demo content and the old fixed-frame shell, while the build now renders
-the live data inside the fluid sage-rail shell, so its diff records the redesign difference
-rather than a regression.
+the project to verify the cascade while the other project stays intact. `check:visual` captures
+the two framed auth views at 1440×1024 with `deviceScaleFactor: 2`, so each screenshot is
+2880×2048, and writes `frontend/visual-checks/mine/<view>.png`; each view also gets a diff at
+`frontend/visual-checks/diff/<view>.png` and a percentage of differing pixels. The dashboard frame
+is no longer captured; its reference export shows the retired fixed-frame demo layout.
 
 Expected acceptable differences: font anti-aliasing, grain speckle (phase, not
 amplitude) and sub-pixel border snapping.

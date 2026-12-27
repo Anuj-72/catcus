@@ -1,10 +1,11 @@
 # Verification results
 
-Last run: 2026-12-24, Next.js 16.4.6 production build (`next start`), Chromium
+Last run: 2026-12-27, Next.js 16.4.6 dev server on `localhost:3100`, Chromium
 (Playwright). Captures are 1440×1024 with `deviceScaleFactor: 2`, so every
 screenshot is 2880×2048 — the same size as its Figma export. The auth screens are
-still captured against their frames; the signed-in dashboard is now the fluid
-sage-rail shell, while its reference still shows the old fixed-frame demo layout.
+still captured against their frames. The signed-in app is reviewed as rendered
+screens, not against the old fixed-frame demo layout: the dashboard reference
+frame was retired with the signed-in adapt.
 
 ## Current totals
 
@@ -12,29 +13,28 @@ sage-rail shell, while its reference still shows the old fixed-frame demo layout
 |---|---|
 | Django tests | 74/74 pass |
 | V1 verification (`check:v1`, two users, two projects) | 36/36 pass |
-| Functional (`check:functional`) | 70/70 pass |
-| Geometry (`check:geometry`) | 202/202 assertions pass |
+| Functional (`check:functional`) | 77/77 pass |
+| Geometry (`check:geometry`) | 113/113 assertions pass |
 | Responsive (`check:responsive`) | 88/88 viewport checks pass |
-| Visual (`check:visual`) | signup 5.62 %, login 5.82 %, dashboard 16.74 % differing pixels |
+| Visual (`check:visual`) | signup 5.62 %, login 5.82 % differing pixels |
 | Lint / `tsc` / `next build` | 0 errors; 13 `no-img-element` warnings; build pass |
 
-The dashboard figure is larger than the 1.35 % baseline below for two reasons: the
-Figma reference still shows the pre-live-data dashboard (demo metrics, activity
-feed, reminder and the removed buttons), and the build now renders the signed-in
-fluid sage-rail shell (232 px sticky rail, 1112 px content column, shrinking
-681/330 split) instead of the scaled 1440×1024 frame. The diff image records that
-redesign, not a regression. The detailed sections below are the 2026-12-06 baseline
-analysis; the 2026-12-19 run carried the small additional auth delta from raising
-`--auth-placeholder` from `#b8b8b8` to `#657068` for AA contrast (documented in
-`DEVIATIONS.md`).
+The detailed sections below are the 2026-12-06 baseline analysis, kept for the
+auth screens and the homepage; later runs carried the small additional auth delta
+from raising `--auth-placeholder` from `#b8b8b8` to `#657068` for AA contrast
+(documented in `DEVIATIONS.md`). The dashboard geometry and visual rows were
+retired: the dashboard is the fluid sage-rail shell with the "Needs you" queue,
+pipeline-strip project cards and the mascot empty state, and `check:geometry` and
+`check:visual` no longer measure it. Its screens are reviewed by hand from
+`.impeccable/review/`.
 
 ## 1. Visual diff vs Figma
 
 | View | Route | Reference | Diff |
 |---|---|---|---|
-| Create Account | `/signup` | 2880×2048 | 5.58% differing pixels |
-| Login | `/login` | 2880×2048 | 5.80% differing pixels |
-| Dashboard | `/dashboard` | 2880×2048 | **1.35%** differing pixels |
+| Create Account | `/signup` | 2880×2048 | 5.62% differing pixels |
+| Login | `/login` | 2880×2048 | 5.82% differing pixels |
+| Dashboard | `/dashboard` | retired | not measured (signed-in adapt) |
 
 ### The auth screens
 
@@ -49,7 +49,7 @@ Chromium, so it is retuned to a continuous alpha-noise chain that matches the
 reference's mean but not its grain phase or contrast (std 10.4 against 19.3). See
 `DEVIATIONS.md`. Diff artefacts are in `visual-checks/diff/`.
 
-### The dashboard
+### The dashboard (retired 2026-12-27, kept as the 2026-12-06 baseline)
 
 The dashboard's 1.35% is almost entirely glyph anti-aliasing. The diff image
 (`visual-checks/diff/dashboard.png`) shows no structural difference: every
@@ -166,7 +166,9 @@ walks every glyph left of the shared right edge out of alignment. That is the sa
 class of metric difference the dashboard records, and it is why the label band still
 reads 39/255; it is not the rule.
 
-## 2. Geometry assertions — 202/202 passed
+## 2. Geometry assertions — 113/113 passed (2026-12-27)
+
+The rows below are the 2026-12-06 baseline (202/202) and include the retired dashboard frame; the current script measures the auth frames and the shared management control sizes (113/113).
 
 `node scripts/geometry-check.mjs`, tolerance ±0.5 px. The auth screens are
 measured against their 1440×1024 frames where `--u` is exactly 1; the signed-in
@@ -184,9 +186,9 @@ and shared style groups:
 | Dashboard sections: welcome (320,32,1032,104); summary (320,164,1032,144) with 330×144 cards at x 320 / 671 / 1022; projects column (320,336,681,409) and requests column (1022,336,330,409); both lists at y 393, 681×352 and 330×352; 41px headings with a 16px heading→list gap; 50px table header at x 321; first 85px project row at y 444; 102px request entry at x 1023 | pass |
 | Computed styles: auth Welcome vector 175×34; instructions 350×19 and 408.435×14.867 with their copy; CTA DM Sans 400; dashboard headline and metric figures DM Sans 200 at 50px, project names 300, `font-variation-settings: "opsz" 14` | pass |
 
-## 3. Functional checklist — 34/34 passed
+## 3. Functional checklist — 77/77 passed
 
-`node scripts/functional-check.mjs`:
+`node scripts/functional-check.mjs`. Later features added checks for the dashboard, projects, tasks, requests, the pipeline strip, the cactus spine, the detail rails and the compact fixed action bars (two assertions: the bar sits on the viewport bottom and the rail padding keeps the panel above it clear at 390×844); the rows below are the auth baseline:
 
 | Check | Result |
 |---|---|
