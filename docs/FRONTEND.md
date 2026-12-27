@@ -9,7 +9,7 @@ stores accounts in PostgreSQL and owns the session and authorization.
 | Homepage | `4:2` | `/` (public, no session) |
 | Create Account | `82:673` | `/signup` |
 | Login | `45:234` | `/login` |
-| Dashboard | `144:125` (redesigned) | `/dashboard` (session required) |
+| Dashboard | none; signed-in shell (old `144:125` frame retired) | `/dashboard` (session required) |
 | Projects | none; signed-in shell | `/projects` (session required) |
 | Project detail | none; signed-in shell | `/projects/[id]` (session required) |
 | Tasks | none; signed-in shell | `/projects/[id]/tasks` (session required) |
@@ -66,7 +66,7 @@ src/
     homepage/               SiteNav, Hero, TrustedBy, Benefits, Points, SiteFooter
     auth/                   AuthPanel, AuthHeader, DividerOr, SignupForm, LoginForm
     ui/                     TextField, Checkbox, PrimaryButton, SecondaryButton,
-                            SocialButton, Badge, BackLink, FormError, CactusSpine
+                            SocialButton, Badge, BackLink, Arrow, FormError, CactusSpine
     dashboard/              Workspace, Sidebar, ProjectSwitcher, LogoutButton,
                             PipelineStrip, MascotEmpty
     projects/               ProjectForm, AddMemberForm, RemoveMemberForm,
@@ -208,7 +208,7 @@ scrolling column with a readable base unit (`1px` in the auth forms). The signed
 two rows (`brand switch`, then `nav identity logout`), and at **560 px and below** it
 reflows to three rows (`brand switch`, `nav nav`, `identity logout`) with the identity
 divider restored. DOM order matches that visual order in both layouts. The management
-screens' 681/330 columns stack into one 100% column capped at 860 px. Auth hides the
+screens' main and side columns stack into one 100% column capped at 860 px; the dashboard's project grid drops to one column. Auth hides the
 decorative `AuthPanel` and centres the form in a 480 px card with stacked social buttons
 and name fields. The homepage switches to a single-column flow: logo and CTA only in the
 header (the nav pill is hidden), fluid hero title and aspect-ratio scene, wrapped trusted
@@ -341,12 +341,12 @@ cross-project queue, and below it only the user's project cards.
   `Rosa's request needs your review`, `An unassigned task was submitted with checkpoints still
   open`, `Your request was sent back for changes`, `Your task is in progress`, `Your task is
   ready to start`) and links to the item ending in Review / Revise / Continue / Start; there is
-  no inline approve. An empty queue shows "Nothing is waiting on you right now…" in
+  no inline approve. An empty queue shows "Nothing needs you right now…" in
   `MascotEmpty` with one role-aware action (`Open your tasks`
   for an Admin, `Submit a request` for a Team Member, `Create a project` for a user with no
   projects).
 - The project cards show up to six projects with role badge, description, the `PipelineStrip`
-  counts and `Open project →`; a `View all projects` link appears when the user belongs to more
+  counts and `Open project` with an arrow; a `View all projects` link with an arrow appears when the user belongs to more
   than six.
 - The old summary cards, project table, task request list, column headings, welcome headline
   and inert demo panels (Access keys, Activity, Settings, Review access, Security reminder) are
@@ -458,9 +458,10 @@ Components and every mutation is a Server Action.
   effect: removing a member unassigns their tasks and returns them to `To-Do`.
 - `/projects/[id]/tasks` opens with a Task list header (heading plus result count), the
   four-segment `PipelineStrip` (same counts as the project detail, the active status segment
-  filled and `aria-current="page"`) and a filter toolbar: the active status pill carries
-  `aria-current="page"`, a `Clear filters` link appears while any filter is active, and the
-  assignee select sits beside its visible label and a `SecondaryButton`. Task rows show the
+  filled and `aria-current="page"`), which is also the status filter (each segment links to
+  `?status=<status>`). The toolbar below it holds only the `All` and `Unassigned` pills (each
+  carrying `aria-current="page"` when active), a `Clear filters` link while any filter is
+  active, and the assignee select beside its visible label and a `SecondaryButton`. Task rows show the
   assignee's initials avatar, the `CactusSpine` (one slot per real checkpoint, filled as they
   complete; nothing at zero) beside the `complete/total checkpoints` count and the status `Badge`
   centred on the right. A project with no tasks shows `MascotEmpty` with a role-aware action
