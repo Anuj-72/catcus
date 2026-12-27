@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { MascotEmpty } from "@/components/dashboard/MascotEmpty";
+import { Arrow } from "@/components/ui/Arrow";
 import { PipelineStrip } from "@/components/dashboard/PipelineStrip";
 import { Workspace } from "@/components/dashboard/Workspace";
 import { Badge } from "@/components/ui/Badge";
@@ -62,7 +63,7 @@ export default async function DashboardPage() {
 
         {queue.length === 0 ? (
           <MascotEmpty
-            sentence="Nothing is waiting on you right now. Pick up where your projects left off."
+            sentence="Nothing needs you right now. Pick up where your projects left off."
             action={emptyAction}
           />
         ) : (
@@ -83,7 +84,7 @@ export default async function DashboardPage() {
                   </span>
                   <span className={styles.queueAction} aria-hidden="true">
                     {item.action}
-                    <span aria-hidden="true">→</span>
+                    <Arrow />
                   </span>
                 </Link>
               </li>
@@ -130,7 +131,7 @@ export default async function DashboardPage() {
                     href={`/projects/${project.id}`}
                     className={styles.projectOpen}
                   >
-                    Open project <span aria-hidden="true">→</span>
+                    Open project <Arrow />
                   </Link>
                 </div>
               </li>
@@ -140,7 +141,7 @@ export default async function DashboardPage() {
 
         {projectCount > projects.length ? (
           <Link href="/projects" className={styles.viewAll}>
-            View all projects <span aria-hidden="true">→</span>
+            View all projects <Arrow />
           </Link>
         ) : null}
       </section>

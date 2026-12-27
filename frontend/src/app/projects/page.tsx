@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { MascotEmpty } from "@/components/dashboard/MascotEmpty";
+import { Arrow } from "@/components/ui/Arrow";
 import { Workspace } from "@/components/dashboard/Workspace";
 import { ProjectForm } from "@/components/projects/ProjectForm";
 import { Badge } from "@/components/ui/Badge";
@@ -91,7 +92,7 @@ export default async function ProjectsPage() {
                     <span className={styles.projectMeta}>
                       <Badge>{roleLabel(project.role)}</Badge>
                       <span className={styles.rowArrow} aria-hidden="true">
-                        →
+                        <Arrow />
                       </span>
                     </span>
                   </Link>

@@ -30,7 +30,6 @@ import {
   isTaskStatus,
   listTasks,
   pipelineCounts,
-  TASK_STATUSES,
   type Task,
   type TaskStatus,
 } from "@/lib/tasks/data";
@@ -138,7 +137,7 @@ export default async function TasksPage({
       active="projects"
     >
       <header className={projectStyles.pageHead}>
-        <BackLink href={`/projects/${projectId}`}>← {project.name}</BackLink>
+        <BackLink href={`/projects/${projectId}`}>{project.name}</BackLink>
         <div className={projectStyles.titleRow}>
           <h1 className={projectStyles.title}>Tasks</h1>
           <Badge align="start">{roleLabel(project.role)}</Badge>
@@ -183,18 +182,6 @@ export default async function TasksPage({
                   >
                     All
                   </Link>
-                  {TASK_STATUSES.map((value) => (
-                    <Link
-                      key={value}
-                      href={statusHref(value)}
-                      className={`${styles.filter} ${
-                        status === value ? styles.filterActive : ""
-                      }`}
-                      aria-current={status === value ? "page" : undefined}
-                    >
-                      {value}
-                    </Link>
-                  ))}
                   <Link
                     href={`${base}?unassigned=1`}
                     className={`${styles.filter} ${

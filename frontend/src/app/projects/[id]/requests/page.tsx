@@ -116,7 +116,7 @@ export default async function RequestsPage({
       active="projects"
     >
       <header className={projectStyles.pageHead}>
-        <BackLink href={`/projects/${projectId}`}>← {project.name}</BackLink>
+        <BackLink href={`/projects/${projectId}`}>{project.name}</BackLink>
         <div className={projectStyles.titleRow}>
           <h1 className={projectStyles.title}>Task Requests</h1>
           <Badge align="start">{roleLabel(project.role)}</Badge>
