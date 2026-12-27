@@ -7,6 +7,7 @@ import { AddMemberForm } from "@/components/projects/AddMemberForm";
 import { DeleteProjectForm } from "@/components/projects/DeleteProjectForm";
 import { ProjectForm } from "@/components/projects/ProjectForm";
 import { RemoveMemberForm } from "@/components/projects/RemoveMemberForm";
+import { Arrow } from "@/components/ui/Arrow";
 import { BackLink } from "@/components/ui/BackLink";
 import { Badge } from "@/components/ui/Badge";
 import styles from "@/components/projects/Projects.module.css";
@@ -96,7 +97,7 @@ export default async function ProjectPage({
       active="projects"
     >
       <header className={styles.pageHead}>
-        <BackLink href="/projects">← All projects</BackLink>
+        <BackLink href="/projects">All projects</BackLink>
         <div className={styles.titleRow}>
           <h1 className={styles.title} dir="auto">
             {project.name}
@@ -107,13 +108,15 @@ export default async function ProjectPage({
               href={`/projects/${project.id}/requests`}
               className={styles.taskLink}
             >
-              Requests →
+              Requests
+              <Arrow />
             </Link>
             <Link
               href={`/projects/${project.id}/tasks`}
               className={`${styles.taskLink} ${styles.taskLinkPrimary}`}
             >
-              Tasks →
+              Tasks
+              <Arrow />
             </Link>
           </span>
         </div>

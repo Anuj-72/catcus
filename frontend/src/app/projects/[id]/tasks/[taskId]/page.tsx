@@ -154,7 +154,7 @@ export default async function TaskPage({
       active="projects"
     >
       <header className={projectStyles.pageHead}>
-        <BackLink href={base}>← Tasks</BackLink>
+        <BackLink href={base}>Tasks</BackLink>
         <div className={projectStyles.titleRow}>
           <h1 className={projectStyles.title} dir="auto">
             {task.title}

@@ -54,6 +54,7 @@
 .taskLink {
   display: inline-flex;
   align-items: center;
+  gap: calc(6 * var(--u));
   height: calc(40 * var(--u));
   padding: 0 calc(16 * var(--u));
   border: calc(1 * var(--u)) solid var(--auth-line);

@@ -2,6 +2,7 @@
 .back {
   display: inline-flex;
   align-items: center;
+  gap: calc(6 * var(--u));
   align-self: flex-start;
   height: calc(34 * var(--u));
   max-width: 100%;

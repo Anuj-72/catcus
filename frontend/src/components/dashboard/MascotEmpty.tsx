@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Arrow } from "@/components/ui/Arrow";
 import styles from "./MascotEmpty.module.css";
 
 /**
@@ -27,7 +28,8 @@ export function MascotEmpty({
       />
       <p className={styles.text}>{sentence}</p>
       <Link href={action.href} className={styles.action}>
-        {action.label} →
+        {action.label}
+        <Arrow />
       </Link>
     </div>
   );

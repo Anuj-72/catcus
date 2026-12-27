@@ -351,6 +351,7 @@
 .viewAll {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   align-self: flex-start;
   min-height: 40px;
   padding: 0 14px;
