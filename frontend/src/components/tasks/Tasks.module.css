@@ -728,7 +728,13 @@
   }
 
   .railHasBar {
-    padding-bottom: 140px;
+    padding-bottom: 200px;
+  }
+
+  /* Request review/edit bars carry a textarea and can reach the 60vh cap, so the
+     rail reserves the full bar height above the page bottom. */
+  .railHasForm {
+    padding-bottom: calc(60vh + 24px);
   }
 
   /* Fixed to the viewport bottom on compact widths: the top bar is static,

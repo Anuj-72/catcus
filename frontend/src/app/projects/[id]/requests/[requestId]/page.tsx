@@ -203,7 +203,9 @@ export default async function RequestPage({
 
         <aside
           className={`${projectStyles.sideColumn} ${styles.rail}${
-            editable || reviewable ? ` ${styles.railHasBar}` : ""
+            editable || reviewable
+              ? ` ${styles.railHasBar} ${styles.railHasForm}`
+              : ""
           }`}
         >
           <section
